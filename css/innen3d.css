@@ -1,0 +1,137 @@
+/* Komponenten-Simulation (js/innen3d.js): Bühne mit 3D-Ansicht und Beschriftungen, Auswahlkarte, Leiste mit Szenen und Erklärung.
+   Farben und Schriften nur über die Variablen aus theme.css, damit hell und dunkel stimmen.
+   Aufbau: 1 Bühne · 2 Beschriftungen · 3 Auswahlkarte · 4 Leiste · 5 Diagramm (2D) · 6 Schmal · 7 Touch · 8 Bewegung */
+
+/* 1 Bühne: senkrechtes Wischen scrollt die Seite, ein Finger dreht waagerecht, zwei Finger zoomen (wie die Landkarte) */
+.in-root{position:relative;display:flex;flex-direction:column;min-width:0;container:inroot/inline-size}
+.in-stage{position:relative;height:var(--in-h,460px);min-height:260px;overflow:hidden;container:instage/inline-size;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.in-cv{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.in-cv:active{cursor:grabbing}
+img.in-cv{pointer-events:none}
+.in-load{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--ink2);font-size:14px}
+.in-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.in-reset{position:absolute;z-index:3;top:10px;left:10px;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px 0 11px;border:0;border-radius:999px;background:var(--bg);color:var(--ink);font:400 13.5px/1 var(--f);box-shadow:inset 0 0 0 1px var(--line),var(--shadow);cursor:pointer}
+.in-reset[hidden]{display:none}
+.in-reset .ico{width:16px;height:16px}
+.in-reset:hover{box-shadow:inset 0 0 0 1.5px var(--accent),var(--shadow)}
+.in-hint{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);padding:9px 16px;border-radius:999px;background:color-mix(in srgb,var(--ink) 86%,transparent);color:var(--bg);font:400 14px/1.2 var(--f);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}
+.in-hint.on{opacity:1}
+
+/* 2 Beschriftungen: Lage per transform aus js/innen3d.js; drei Formen: ganz, nur Titel (f-c), Kurzform (f-s) */
+.in-lab{position:absolute;left:0;top:0;max-width:196px;padding:4px 8px;border-radius:9px;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);box-shadow:inset 0 0 0 1px var(--hair),0 1px 3px color-mix(in srgb,var(--ink) 8%,transparent);font:700 12.5px/1.22 var(--f);color:var(--ink);text-align:center;pointer-events:auto;cursor:pointer;transition:background-color .15s,color .15s,opacity .2s}
+.in-root:not(.in-on3d) .in-lab,.in-root:not(.in-on3d) .in-plat{opacity:0}
+.in-lab .in-lt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.in-lab small{display:block;max-width:100%;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:400;color:var(--ink2)}
+.in-lab .in-ls{display:none;white-space:nowrap}
+.in-lab.f-c small{display:none}
+.in-lab.f-s .in-lt,.in-lab.f-s small{display:none}
+.in-lab.f-s .in-ls{display:inline}
+.in-lab.x{max-width:170px;font-size:11.5px;color:var(--ink2);background:color-mix(in srgb,var(--bg) 66%,transparent)}
+.in-lab:hover,.in-lab.hov{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.in-lab.from{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 65%,transparent)}
+.in-lab.hl{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.in-lab.hl small{color:color-mix(in srgb,var(--on-accent) 86%,transparent)}
+.in-lab.sel{z-index:2;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--accent),var(--shadow)}
+.in-lab.sel.hl{background:var(--accent);color:var(--on-accent)}
+.in-lab.far{opacity:.55}
+.in-lab.far:hover,.in-lab.far:focus-visible{opacity:1}
+.in-lab.cl{opacity:0;pointer-events:none}
+.in-lab.cl:focus{opacity:1}
+.in-lab:focus-visible{outline:2px solid var(--focus);outline-offset:2px;z-index:3}
+.in-plat{position:absolute;left:0;top:0;font:700 11px/1 var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);white-space:nowrap;transition:opacity .2s}
+.in-plat.cl{opacity:0}
+/* Nachricht des Schritts am Band oder neben dem Teil */
+.in-msg{position:absolute;left:0;top:0;z-index:2;display:flex;align-items:center;gap:6px;max-width:300px;padding:4px 10px 4px 4px;border-radius:999px;background:var(--top);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1.5px var(--accent),var(--shadow);font:700 12px/1.25 var(--f);color:var(--ink);white-space:nowrap;pointer-events:none;transition:opacity .2s}
+.in-msg:not(:has(.in-pk)){padding-left:10px}
+.in-msg .in-pk{flex:none;padding:2px 7px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 10.5px/1.25 var(--fm)}
+.in-msg .in-mt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.in-msg.cl{opacity:0}
+
+/* 3 Auswahlkarte: Teil oder Nachbar, mit „Teil öffnen“ */
+.in-sel{position:absolute;z-index:4;top:12px;right:12px;width:min(310px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;padding:14px 16px 14px;border-radius:var(--r3);background:var(--top);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:inset 0 0 0 1px var(--hair),var(--shadow-lg);-webkit-user-select:text;user-select:text}
+.in-sel[hidden]{display:none}
+.in-sel.left{right:auto;left:12px}
+.in-sel .in-x{position:absolute;top:6px;right:6px}
+.in-k{margin:0 0 4px;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3)}
+.in-h{margin:0 34px 2px 0;font:700 18px/1.25 var(--fd)}
+.in-sub{margin:0 0 8px;font-size:13.5px;line-height:1.4;color:var(--ink2)}
+.in-sd{margin:0 0 8px;font-size:14px;line-height:1.45}
+.in-sd.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.in-cnt{margin:0 0 10px;font-size:13px;color:var(--ink2)}
+.in-acts{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.in-or{font-size:13px;color:var(--ink3)}
+
+/* 4 Leiste unter der Bühne: Szenen, Schritt mit Erklärung und AFOs, Zurück, Abspielen, Weiter */
+.in-dock{display:flex;flex-direction:column;gap:12px;padding:14px 18px 14px;border-radius:var(--r3);background:var(--bg);box-shadow:inset 0 0 0 1px var(--hair),var(--shadow)}
+.in-scen{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.in-scen .in-sc{flex:none}
+.in-scl{margin-right:4px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.in-sc{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--bg);color:var(--ink);font:400 14px/1.2 var(--f);text-align:left;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.in-sc:hover{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.in-sc[aria-pressed=true]{background:var(--accent);color:var(--on-accent);font-weight:700;box-shadow:none}
+.in-cap{min-width:0}
+.in-meta{display:flex;flex-wrap:wrap;gap:2px 12px;margin:0 0 3px;font-size:13px;line-height:1.4;color:var(--ink2)}
+.in-stp{font-weight:700;font-variant-numeric:tabular-nums}
+.in-m{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:0 0 4px;font:700 18px/1.3 var(--fd)}
+.in-m .in-pk{flex:none;align-self:center;padding:3px 8px;border-radius:999px;background:var(--accent-bg);color:var(--link);font:700 11.5px/1.2 var(--fm)}
+.in-d{max-width:78ch;margin:0;font-size:15px;line-height:1.5}
+.in-af{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0}
+.in-afl{margin-right:2px;font-size:12.5px;color:var(--ink2)}
+.in-afo{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:999px;background:var(--panel);color:var(--link);font:400 12px/1 var(--fm);box-shadow:inset 0 0 0 1px var(--hair)}
+.in-afo:hover{text-decoration:none;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.in-lern{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;background:var(--orange-bg);color:var(--orange);font-size:12.5px;font-weight:700}
+.in-ctl{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.in-ctl .btn .ico{width:15px;height:15px}
+.in-prog{flex:1 1 60px;min-width:40px;height:3px;border-radius:2px;background:var(--hair);overflow:hidden;opacity:0;transition:opacity .2s}
+.in-prog.on{opacity:1}
+.in-prog i{display:block;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left center}
+.in-none{display:flex;align-items:flex-start;gap:8px;margin:12px 0 0;font-size:14px;line-height:1.45;color:var(--ink2)}
+.in-none .ico{flex:none;width:16px;height:16px;margin-top:2px;color:var(--accent)}
+
+/* 5 Diagramm (2D, ohne WebGL immer): die Teile des Schritts in der Akzentfarbe */
+.in-root[data-mode="2d"] .in-stage{height:auto;min-height:0;overflow:visible;touch-action:auto;-webkit-user-select:auto;user-select:auto}
+.in-root[data-mode="2d"] :is(.in-cv,.in-labels,.in-reset,.in-hint,.in-sel,.in-load){display:none}
+.in-2d[hidden]{display:none}
+.in-2d .eb-dia.side{margin:0 auto}
+.in-2d :is(.eb-part,.eb-ext).in-src,.in-2d :is(.eb-part,.eb-ext).in-dst,.in-2d :is(.eb-part,.eb-ext).in-bei{box-shadow:inset 0 0 0 2px var(--accent)}
+.in-2d span.eb-ext:is(.in-src,.in-dst,.in-bei){border-color:var(--accent)}
+.in-2d .eb-part:is(.in-dst,.in-bei){background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+.in-2d .eb-lines g.in-on{opacity:1}
+.in-2d .eb-lines g.in-on path{stroke:var(--accent);stroke-width:2.5}
+.in-2d .eb-lines g.in-on circle{fill:var(--accent)}
+
+/* 6 Schmale Bühne: Auswahlkarte unten, Beschriftungen ohne Untertitel */
+@container instage (max-width:559px){
+  .in-sel{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:calc(100% - 16px);padding:12px 14px}
+  .in-sel.left{left:8px}
+  .in-sel .in-sd{-webkit-line-clamp:2}
+  .in-h{font-size:17px}
+  .in-lab{max-width:150px;padding:3px 7px;border-radius:7px;font-size:11.5px}
+  .in-lab small{display:none}
+  .in-lab.x{max-width:120px;font-size:11px}
+  .in-msg{max-width:190px;font-size:11.5px}
+  .in-reset span{display:none}
+  .in-reset{padding:0 10px}
+}
+@container inroot (max-width:559px){
+  .in-dock{gap:10px;padding:12px 14px}
+  .in-m{font-size:17px}
+  .in-d{font-size:14.5px}
+  .in-ctl .btn{flex:1 1 auto}
+  .in-prog{flex-basis:100%;order:-1}
+}
+
+/* 7 Touch: Ziele mindestens 44 Pixel, Beschriftungen mit größerer Tippfläche */
+@media (pointer:coarse){
+  .in-sc{min-height:44px;padding:0 16px}
+  .in-afo{min-height:44px;padding:0 12px}
+  .in-reset{min-height:44px}
+  .in-sel .in-x{top:2px;right:2px;width:44px;height:44px}
+  .in-sel .btn{min-height:44px}
+  .in-lab::after{content:"";position:absolute;inset:-9px -4px}
+}
+
+/* 8 Reduzierte Bewegung */
+@media (prefers-reduced-motion:reduce){
+  .in-lab,.in-plat,.in-msg,.in-hint,.in-prog{transition:none}
+}

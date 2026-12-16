@@ -32,6 +32,10 @@ window.TI = (function () {
     afosims: AFOSIMS,
     afosim(d) { if (!d || !d.id) return; if (AFOSIMS[d.id]) console.warn('Prüfstand doppelt:', d.id); d.afos = arr(d.afos); AFOSIMS[d.id] = d; },
     afosimFor(id) { return Object.keys(AFOSIMS).filter(k => AFOSIMS[k].afos.includes(id)); },
+    /* Komponenten-Simulationen der Landkarte (data/innen*.js, Engine js/innen3d.js): TI.innen({node, szenen:[…]}) je Baustein.
+       Mehrere Aufrufe für denselben Baustein hängen ihre Szenen an. */
+    innenSim: {},
+    innen(d) { if (!d || !d.node) return; const o = this.innenSim[d.node] || (this.innenSim[d.node] = { node: d.node, szenen: [] }); Object.keys(d).forEach(k => { if (k !== 'szenen' && k !== 'node') o[k] = d[k]; }); (d.szenen || []).forEach(z => o.szenen.push(z)); },
     /* AFO-Listen der Steckbriefe (data/produkte.js, erzeugt von tools/quellen-update.mjs); Quellenstand in TI.stand, Register in TI.register */
     produkteAll(o) { Object.keys(o || {}).forEach(k => (produkte[k] = o[k])); },
     ordered() {
