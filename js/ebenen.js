@@ -1,5 +1,6 @@
 /* Ebenen-Ansicht der Landkarte (Drill-down): Landkarte → Baustein → Teil → AFO.
-   EBENEN.attach(cfg)                      hängt die Ebenen an eine Bühne aus js/ti3d.js (Pfadleiste, Auswahl, Innenansicht)
+   EBENEN.attach(cfg)                      hängt die Ebenen an eine Bühne aus js/ti3d.js (Pfadleiste, Auswahl, Innenansicht).
+                                           Ebene 1 zeigt zuerst die Komponenten-Simulation (js/innen3d.js), daneben oder darunter den Überblick.
    EBENEN.afoCard(id, ctx?)                HTML einer AFO-Karte (auch für den Ablauf-Simulator)
    EBENEN.afoPage(main, arg, { enhance })  AFO-Verzeichnis (#afo) und Einzelseite (#afo:<ID>)
    Daten nur lesend: TI.ebenen, TI.afos, TI.sources, TI.flows, TI3D.N, TI3D.SCEN. */
@@ -323,7 +324,7 @@ window.EBENEN = (function () {
     const { wrap, body, st3, bar, opt } = cfg;
     const uid = 'eb' + (++UID);
     const emb = typeof opt.onNav !== 'function';        // eingebettet (Modul): Die Innenansicht öffnet sich in der Landkarte
-    const S = { k: null, p: null, a: null, sel0: null, from: null, last: null, hot: null, layout: '', api: null, tok: 0, tid: 0, edges: [], cols: 1, note: '', navT: 0 };
+    const S = { k: null, p: null, a: null, sel0: null, from: null, last: null, hot: null, layout: '', api: null, tok: 0, tid: 0, edges: [], cols: 1, note: '', navT: 0, innen: null, auto: false, intro: false };
     const view = document.createElement('div'); view.className = 'eb-view'; view.hidden = true; body.appendChild(view);
     const sel = document.createElement('section'); sel.className = 'eb-sel'; sel.hidden = true; st3.appendChild(sel);
     const live = document.createElement('div'); live.className = 'sr'; live.setAttribute('aria-live', 'polite'); wrap.appendChild(live);
@@ -331,6 +332,7 @@ window.EBENEN = (function () {
     const cur = () => pathOf(S.k, S.p, S.a);
     const say = t => { live.textContent = ''; if (t) setTimeout(() => (live.textContent = t), 30); };
     const canOpen = k => !!(E(k) && N(k));
+    const simN = k => (window.INNEN3D && INNEN3D.has(k) && TI.innenSim[k] ? TI.innenSim[k].szenen.length : 0);
     const isAnc = (a, b) => a !== b && (a === '' || b.startsWith(a + '/'));    // Pfad a liegt über Pfad b
     const ctl = {};
 
@@ -401,6 +403,10 @@ window.EBENEN = (function () {
         else if (t.sel) setSel0(t.sel, {});
         return;
       }
+      // Simulation: frisch geöffnet (von der Karte, ein Nachbar, Direktlink) spielt die erste Szene einmal; zurück aus Ebene 2,
+      // aus dem Browser-Verlauf oder beim neuen Aufbau bleibt der zuletzt gezeigte Schritt
+      S.auto = to === 1 && !how.back && !how.again && how.y0 == null && (from === 0 || t.k !== prevK);
+      S.intro = to === 1 && from === 0 && !how.instant;
       S.k = t.k; S.p = t.p; S.a = t.a; S.hot = null;
       markSeen();
       renderBar(); report();
@@ -478,12 +484,12 @@ window.EBENEN = (function () {
         <p class="eb-k">${z ? `<i style="background:${zoneCss(z)}"></i>${esc(z.n)}` : ''}</p>
         <h3 class="eb-h">${esc(n[2])}</h3><p class="eb-sub">${esc(n[3])}</p>
         <p class="eb-d">${esc(n[7])}</p>
-        ${e ? `<p class="eb-count">Innen: ${plural(e.parts.length, 'Teil', 'Teile')} mit ${plural(afoTotal(e), 'Anforderung', 'Anforderungen')} (AFOs)</p>
-        <div class="eb-acts">${emb ? `<a class="btn eb-open" href="${href(k)}">In der Landkarte öffnen ${ic('chevron')}</a>` : `<button class="btn eb-open" type="button">Innenansicht öffnen ${ic('chevron')}</button>`}${finePtr() ? '<span class="eb-or">oder doppelklicken</span>' : ''}</div>` : ''}
+        ${e ? `<p class="eb-count">Innen: ${plural(e.parts.length, 'Teil', 'Teile')} mit ${plural(afoTotal(e), 'Anforderung', 'Anforderungen')} (AFOs)${simN(k) ? `, ${plural(simN(k), 'Szene', 'Szenen')} zum Abspielen` : ''}</p>
+        <div class="eb-acts">${emb ? `<a class="btn eb-open" href="${href(k)}">In der Landkarte öffnen ${ic('chevron')}</a>` : `<button class="btn eb-open" type="button">${simN(k) ? 'Simulation öffnen' : 'Innenansicht öffnen'} ${ic('chevron')}</button>`}${finePtr() ? '<span class="eb-or">oder doppelklicken</span>' : ''}</div>` : ''}
         ${m && !here ? `<a class="eb-mod" href="#m/${esc(m.id)}">${ic('book')}<span>Modul: ${esc(m.title)}</span>${ic('chevron')}</a>` : ''}`;
       sel.hidden = false;
       anim(sel, [{ opacity: 0, transform: 'translateY(6px) scale(.98)' }, { opacity: 1, transform: 'none' }], 160);
-      say(`${n[2]} ausgewählt.${e ? (emb ? ' Der Knopf öffnet die Innenansicht in der Landkarte.' : ' Innenansicht öffnen mit dem Knopf oder der Eingabetaste.') : ''}`);
+      say(`${n[2]} ausgewählt.${e ? (emb ? ' Der Knopf öffnet die Innenansicht in der Landkarte.' : ` ${simN(k) ? 'Simulation' : 'Innenansicht'} öffnen mit dem Knopf oder der Eingabetaste.`) : ''}`);
       if (ev.kbd) { const b = sel.querySelector('.eb-open') || sel.querySelector('.eb-x'); if (b) b.focus({ preventScroll: true }); }
     }
     sel.addEventListener('click', e => {
@@ -519,7 +525,7 @@ window.EBENEN = (function () {
         } else cover();
         after(how, 0);
       };
-      const cover = () => { wrap.classList.add('eb-cover'); if (api && api.pause) api.pause(); };
+      const cover = () => { wrap.classList.add('eb-cover'); if (api && api.pause) api.pause(); startInner(); };
       if (quick) { if (api && api.snap) api.snap(k); reveal(); return; }
       fit();
       api.fly(k, 460);
@@ -527,6 +533,7 @@ window.EBENEN = (function () {
     }
     function closeView(prevK, how) {
       const tok = ++S.tok, api = S.api, quick = how.instant || reduced() || !api;
+      if (S.innen) S.innen.freeze();                // Simulation hält ihr Bild fest und gibt den WebGL-Kontext ab, dann übernimmt die Karte
       if (api && api.resume) api.resume();
       if (api && api.snap && prevK) api.snap(prevK);
       wrap.classList.remove('eb-cover');
@@ -534,6 +541,7 @@ window.EBENEN = (function () {
       const o = api && api.screen && prevK ? api.screen(prevK) : null;
       const done = () => {
         if (tok !== S.tok) return;
+        dropInner();
         view.hidden = true; view.innerHTML = ''; view.style.transformOrigin = '';
         wrap.classList.remove('eb-in');
       };
@@ -555,9 +563,13 @@ window.EBENEN = (function () {
     function renderView() {
       const e = E(S.k); if (!e) return;
       const lv = level(), p = partOf(e, S.p);
+      dropInner();
       S.layout = layoutNow(); S.edges = edgesOf(e);
       view.dataset.layout = S.layout; view.dataset.level = lv;
-      if (lv === 1) {
+      if (lv === 1 && window.INNEN3D && INNEN3D.can(S.k)) {
+        view.innerHTML = level1(e);
+        mountInner(e);
+      } else if (lv === 1) {
         const L = S.layout, lay = arrange(e, L === 'narrow', colsFor(e, L));
         S.cols = lay.cols;
         const dia = diagram(e, lay, L === 'narrow' ? 'stack' : 'side');
@@ -573,6 +585,55 @@ window.EBENEN = (function () {
       if (lv === 1) requestAnimationFrame(drawLines);
     }
     const howTxt = e => `${plural(e.parts.length, 'Teil', 'Teile')} mit ihren wichtigsten Anforderungen der gematik (AFOs). Öffne einen Teil, um seine AFOs zu sehen.`;
+
+    /* ---------- Ebene 1: Komponenten-Simulation (js/innen3d.js) zuerst und groß, der Überblick daneben (breit) oder darunter ----------
+       Umschalter „Simulation | Diagramm“: das bisherige 2D-Diagramm, ohne WebGL immer. Auf der Seite läuft nur ein WebGL-Kontext:
+       Die Simulation startet erst, wenn die Karte ihren abgegeben hat (startInner), und gibt ihren vor der Rückkehr zur Karte ab. */
+    function level1(e) {
+      const k = e.node, n = N(k), z = zoneOf(k), sim = TI.innenSim && TI.innenSim[k], wide = S.layout === 'wide';
+      const sub = sim && sim.kurz ? sim.kurz : n[3];
+      const head = `<div class="eb-shead"><div class="eb-ph"><p class="eb-k">${z ? `<i style="background:${zoneCss(z)}"></i>${esc(z.n)}` : 'Baustein'}</p><h3 class="eb-h eb-ft" tabindex="-1">${esc(e.title)}</h3><p class="eb-sub">${esc(sub)}</p></div>
+        <div class="eb-mode" role="group" aria-label="Darstellung"><button type="button" data-act="mode" data-m="3d" aria-pressed="true">${ic('cube')}<span>Simulation</span></button><button type="button" data-act="mode" data-m="2d" aria-pressed="false">${ic('grid')}<span>Diagramm</span></button></div></div>`;
+      const aside = `<aside class="eb-panel eb-over" aria-label="Überblick: ${esc(e.title)}">${overviewSum(e)}${partList(e)}${extList(e)}${overviewMore(e)}</aside>`;
+      return `<div class="eb-l1 eb-sim${wide ? ' eb-simw' : ''}"><div class="eb-smain">${head}<div class="eb-shost"></div></div>${aside}</div>`;
+    }
+    // Überblick: Zusammenfassung (schmal gekürzt), Teile mit ihrer Zahl an AFOs, Nachbarn mit Ziel
+    function overviewSum(e) {
+      const audio = window.TIW_AUDIO && TIW_AUDIO.files && TIW_AUDIO.files['komp-' + e.node];
+      return `<section class="eb-sec eb-s0"><h4>Überblick</h4>${S.layout === 'wide' ? `<div class="eb-sum"><p>${esc(e.summary)}${cite(e.src)}</p></div>` : more(esc(e.summary) + cite(e.src), e.summary.length, 4)}
+        ${audio ? `<p class="eb-say"><button class="btn small sec" type="button" data-act="say">${ic('play')} Anhören</button></p>` : ''}</section>`;
+    }
+    function partList(e) {
+      return `<section class="eb-sec"><h4>Teile <span class="eb-n">${e.parts.length}</span></h4><p class="eb-sl">Öffnen zeigt die Anforderungen (AFOs)</p><ul class="eb-links eb-pl">${e.parts.map(p => { const path = pathOf(e.node, p.id);
+        return `<li><a class="eb-go eb-pli" href="${href(path)}" data-path="${esc(path)}" data-p="${esc(p.id)}"><span><b>${esc(p.n)}</b><small>${esc(p.sub)}</small></span><span class="eb-n" title="${plural(afosOf(p).length, 'AFO', 'AFOs')}">${afosOf(p).length}<span class="sr"> AFOs</span></span>${ic('chevron')}</a></li>`; }).join('')}</ul></section>`;
+    }
+    function extList(e) {
+      if (!e.ext.length) return '';
+      return `<section class="eb-sec"><h4>Nachbarn <span class="eb-n">${e.ext.length}</span></h4><ul class="eb-links eb-pl">${e.ext.map(x => {
+        const tgt = x.node && x.node !== e.node && canOpen(x.node) ? x.node : null, nm = extName(x), txt = `<span><b>${esc(nm.n)}</b>${nm.r ? `<small>${esc(nm.r)}</small>` : ''}</span>`;
+        return `<li>${tgt ? `<a class="eb-go eb-pli" href="${href(tgt)}" data-path="${esc(tgt)}" data-dir="${x.side === 'left' ? 'left' : 'right'}">${txt}${ic('chevron')}</a>` : `<span class="eb-go eb-pli off">${txt}</span>`}</li>`; }).join('')}</ul></section>`;
+    }
+    function mountInner(e) {
+      const host = view.querySelector('.eb-shost'); if (!host) return;
+      const auto = S.auto, from = S.from; S.auto = false;
+      S.innen = INNEN3D.mount(host, e.node, {
+        wait: true, autoplay: auto, intro: S.intro, from,
+        diagram: () => { const L = S.layout, lay = arrange(e, L === 'narrow', colsFor(e, L)); S.cols = lay.cols; return diagram(e, lay, L === 'narrow' ? 'stack' : 'side'); },
+        onDiagram: () => requestAnimationFrame(drawLines),
+        onOpen: (id, how) => nav(pathOf(e.node, id), how || {}),
+        onNode: (k, how) => nav(k, how || {}),
+        canNode: k => canOpen(k) && k !== e.node,
+        onMode: (m, gl) => {
+          view.querySelectorAll('.eb-mode [data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m ? 'true' : 'false'));
+          const g = view.querySelector('.eb-mode'); if (g) g.hidden = !gl;
+          view.classList.toggle('eb-m2', m === '2d');
+        }
+      });
+      S.intro = false;
+      if (wrap.classList.contains('eb-cover')) startInner();   // Karte ruht schon (Ebene 2 zurück, Nachbar, neuer Aufbau)
+    }
+    function startInner() { if (!S.innen) return; if (S.api && S.api.release) S.api.release(); S.innen.start(); }
+    function dropInner() { if (S.innen) { S.innen.destroy(); S.innen = null; } }
 
     function diagram(e, lay, mode) {
       const n = N(e.node);
@@ -770,7 +831,7 @@ window.EBENEN = (function () {
       const lv = level(), e = E(S.k), p = partOf(e, S.p);
       say(lv === 1 ? `Innenansicht ${e.title}: ${plural(e.parts.length, 'Teil', 'Teile')}.` : lv === 2 ? `Teil ${p.n} von ${e.title}: ${plural(afosOf(p).length, 'Anforderung', 'Anforderungen')}.` : `Anforderung ${S.a}: ${(TI.afos[S.a] || {}).t || ''}`);
       let f = null, row = null;
-      if (how.back && lv === 1 && prevP && S.k === prevK) f = view.querySelector(`.eb-part[data-p="${cssq(prevP)}"]`);
+      if (how.back && lv === 1 && prevP && S.k === prevK) f = view.querySelector(`.eb-part[data-p="${cssq(prevP)}"]`) || [...view.querySelectorAll(`.in-lab[data-p="${cssq(prevP)}"], .eb-pli[data-p="${cssq(prevP)}"]`)].find(x => x.getClientRects().length);
       else if (how.back && lv === 2 && prevA) f = row = view.querySelector(`.eb-ar[data-afo="${cssq(prevA)}"]`);       // Rückkehr aus einer AFO: ihre Zeile
       else if (lv === 3 && (how.dir === 'prev' || how.dir === 'next')) f = view.querySelector(`a.eb-pg[data-dir="${how.dir}"]`) || view.querySelector('a.eb-pg');   // Blättern: Fokus bleibt auf dem Pfeil
       if (!f) f = lv === 1 ? view.querySelector('.eb-ft, .eb-ph .eb-h') : lv === 2 ? view.querySelector('.eb-main .eb-h') : view.querySelector('.afo-t');
@@ -788,7 +849,7 @@ window.EBENEN = (function () {
     function fit(instant) {
       requestAnimationFrame(() => {
         const r = wrap.getBoundingClientRect(), top = stickTop();
-        if (r.top < top - 4 || r.top > innerHeight * 0.42) window.scrollBy({ top: r.top - top, behavior: instant || reduced() ? 'auto' : 'smooth' });
+        if (r.top < top - 4 || r.top > (S.innen ? top + 24 : innerHeight * 0.42)) window.scrollBy({ top: r.top - top, behavior: instant || reduced() ? 'auto' : 'smooth' });
       });
     }
     // Zeile in den Blick holen, mittig, wenn Kopfleiste oder Pfadleiste sie verdecken
@@ -822,6 +883,7 @@ window.EBENEN = (function () {
         tidy();
       } else if (act === 'say') { const e = E(S.k); if (window.TTS) TTS.open('komp-' + S.k, e.title, e.summary); }
       else if (act === 'scen') { const s = b.dataset.scen; nav(''); setTimeout(() => { if (S.api && S.api.scen) S.api.scen(s); }, reduced() ? 0 : 300); }
+      else if (act === 'mode' && S.innen) S.innen.mode(b.dataset.m);
     });
     // Zweiter Klick eines Doppelklicks: kein Fokuswechsel und keine Wortauswahl in der eben geöffneten Ebene
     view.addEventListener('mousedown', ev => { if (ev.detail > 1 && Date.now() - S.navT < 700) ev.preventDefault(); });
@@ -860,6 +922,7 @@ window.EBENEN = (function () {
         wrap.style.setProperty('--eb-bh', bar.offsetHeight + 'px');
         const L = layoutNow();
         if (level() !== 1) { S.layout = L; view.dataset.layout = L; return; }
+        if (S.innen && L === S.layout) { if (S.innen.mode() === '2d' && colsFor(E(S.k), L) !== S.cols) S.innen.redraw2d(); else drawLines(); return; }
         if (L === S.layout && colsFor(E(S.k), L) === S.cols) { drawLines(); return; }
         const f = document.activeElement, fp = f && view.contains(f) && f.closest('[data-p]') ? f.closest('[data-p]').dataset.p : null;
         renderView();
@@ -877,7 +940,7 @@ window.EBENEN = (function () {
       // 3D-Karte (oder 2D-Skizze) ist bereit
       set3D(api) {
         S.api = api;
-        if (level() > 0) { if (api.snap) api.snap(S.k); if (api.select) api.select(S.k); if (api.pause) api.pause(); setFlow(true); wrap.classList.add('eb-cover'); }
+        if (level() > 0) { if (api.snap) api.snap(S.k); if (api.select) api.select(S.k); if (api.pause) api.pause(); if (api.release) api.release(); setFlow(true); wrap.classList.add('eb-cover'); }
         else if (S.sel0 && api.select) api.select(S.sel0);
       },
       // Klick oder Tippen auf einen Baustein der Karte (k = null: ins Leere)
@@ -904,7 +967,7 @@ window.EBENEN = (function () {
       },
       destroy() {
         opt._y = window.scrollY;                    // für den neuen Aufbau beim Farbwechsel
-        S.tok++; ro.disconnect(); document.removeEventListener('keydown', onKey);
+        S.tok++; ro.disconnect(); document.removeEventListener('keydown', onKey); dropInner();
         if (LAST === ctl) LAST = null;
       }
     });

@@ -3,7 +3,8 @@
    Inhalte: N (Bausteine), EDGES (Verbindungen, teils mit Erklärung), SCEN (Kartenszenen), SHORT (Kurzformen für enge Beschriftungen).
    Farben: Akzent und Flächen zur Laufzeit aus den CSS-Variablen (auch nach dem Umschalten hell/dunkel); Zonenfarben gedämpft.
    Bedienung: Ziehen dreht, Strg oder Cmd + Mausrad zoomt, sonst scrollt die Seite. Touch: ein Finger dreht nur waagerecht,
-   senkrechtes Wischen scrollt die Seite, zwei Finger zoomen und kippen. Gezeichnet wird nur, wenn sich etwas ändert. */
+   senkrechtes Wischen scrollt die Seite, zwei Finger zoomen und kippen. Gezeichnet wird nur, wenn sich etwas ändert.
+   Auf der Seite läuft immer nur ein WebGL-Kontext: Öffnet sich die Komponenten-Simulation (js/innen3d.js), gibt die Karte ihren ab (release). */
 window.TI3D = (function () {
   // Zonen: x-Mitte, Breite, Farbe (gedämpft, nur zur Orientierung; kräftig ist allein der Akzent), Name
   const ZONES = [
@@ -106,7 +107,16 @@ window.TI3D = (function () {
   const hasEb = k => !!(window.TI && TI.ebenen && TI.ebenen[k]);
   const flowOf = id => (id && window.TI && TI.flows && TI.flows[id]) || null;
   const stepSim = (s, st) => (st.length > 3 ? st[3] : s.sim) || '';
-  function hasGL() { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); } catch (e) { return false; } }
+  // WebGL vorhanden? Einmal prüfen und den Probe-Kontext sofort wieder freigeben (sonst zählt er zu den offenen Kontexten)
+  let glOk = null;
+  function hasGL() {
+    if (glOk !== null) return glOk;
+    try {
+      const c = document.createElement('canvas'), x = window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'));
+      glOk = !!x; const lose = x && x.getExtension && x.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+    } catch (e) { glOk = false; }
+    return glOk;
+  }
 
   /* three.js bei Bedarf nachladen (funktioniert auch per file://) */
   let threeP = null;
@@ -150,6 +160,36 @@ window.TI3D = (function () {
     return out;
   }
   const mixC = (a, b, t) => [16, 8, 0].reduce((s, sh) => s | (Math.round(((a >> sh) & 255) * (1 - t) + ((b >> sh) & 255) * t) << sh), 0);
+
+  /* Formen der Bausteine, auch für die Komponenten-Simulation (js/innen3d.js). S(rolle) liefert ein beleuchtetes, B(rolle) ein flaches
+     Material; rolle ist eine Zonennummer oder 'body', 'dark2', 'chip'. Die Wand des ZETA-Guards ('gate') baut init() selbst. */
+  function shape(kind, zi, S, B) {
+    const grp = new THREE.Group(); let m;
+    switch (kind) {
+      case 'phone': m = new THREE.Mesh(new THREE.BoxGeometry(.7, 1.3, .12), S('dark2')); m.position.y = .9; m.rotation.x = -.25; grp.add(m);
+        { const scr = new THREE.Mesh(new THREE.PlaneGeometry(.6, 1.15), B(zi)); scr.position.set(0, .9, .07); scr.rotation.x = -.25; grp.add(scr); } break;
+      case 'card': m = new THREE.Mesh(new THREE.BoxGeometry(1.2, .05, .76), S(zi)); m.position.y = .45; m.rotation.z = .15; grp.add(m);
+        { const chip = new THREE.Mesh(new THREE.BoxGeometry(.22, .06, .18), S('chip')); chip.position.set(-.3, .48, 0); grp.add(chip); } break;
+      case 'house': m = new THREE.Mesh(new THREE.BoxGeometry(1.3, .9, 1.1), S('body')); m.position.y = .45; grp.add(m);
+        { const roof = new THREE.Mesh(new THREE.ConeGeometry(1.05, .6, 4), S(zi)); roof.position.y = 1.2; roof.rotation.y = Math.PI / 4; grp.add(roof); } break;
+      case 'box': m = new THREE.Mesh(new THREE.BoxGeometry(1.4, .45, .9), S('body')); m.position.y = .25; grp.add(m);
+        { const top = new THREE.Mesh(new THREE.BoxGeometry(1.42, .08, .92), S(zi)); top.position.y = .5; grp.add(top); } break;
+      case 'rack': m = new THREE.Mesh(new THREE.BoxGeometry(.8, 1.5, .8), S('dark2')); m.position.y = .75; grp.add(m);
+        for (let i = 0; i < 4; i++) { const st = new THREE.Mesh(new THREE.BoxGeometry(.82, .06, .82), B(zi)); st.position.y = .3 + i * .32; grp.add(st); } break;
+      case 'core': m = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, .5, 40), S('body')); m.position.y = .25; grp.add(m);
+        { const cap2 = new THREE.Mesh(new THREE.CylinderGeometry(.56, .56, .08, 40), S(zi)); cap2.position.y = .52; grp.add(cap2); } break;
+      default: m = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.1, 1), S('body')); m.position.y = .55; grp.add(m);
+        for (let i = 0; i < 3; i++) { const st = new THREE.Mesh(new THREE.BoxGeometry(1.42, .05, 1.02), B(zi)); st.position.y = .3 + i * .3; grp.add(st); }
+    }
+    return grp;
+  }
+  // feine Kanten wie bei einem Architekturmodell (nicht an flachen Bildschirmen)
+  function outlineAll(grp, mat) {
+    grp.children.slice().forEach(o => {
+      if (!o.isMesh || o.geometry.type === 'PlaneGeometry') return;
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), mat); e.position.copy(o.position); e.rotation.copy(o.rotation); grp.add(e);
+    });
+  }
 
   /* 2D-Skizze (Startseite, Rückfall ohne WebGL): eine Spalte je Zone, der ZETA-Guard als Linie vor den Fachdiensten.
      Auf schmalen Bildschirmen zeigt css/karte.css statt der Skizze ein umbrechendes Raster (.m2-grid).
@@ -319,15 +359,26 @@ window.TI3D = (function () {
       .catch(() => { if (alive) fallback('three.js konnte nicht geladen werden'); });
 
     function init() {
-      const cv = st3.querySelector('canvas'), lab = st3.querySelector('.labels'), cap = st3.querySelector('.caption');
+      const lab = st3.querySelector('.labels'), cap = st3.querySelector('.caption');
+      let cv = st3.querySelector('canvas');
       const resetB = st3.querySelector('.m3-reset'), hint = st3.querySelector('.m3-hint'), csim = cap.querySelector('.csim');
       const ld = st3.querySelector('.loading'); if (ld) ld.remove();
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       let pal = palette(wrap);
       const scene = new THREE.Scene();
       const cam = new THREE.PerspectiveCamera(40, 1, .1, 400);
-      const ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-      ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      // Renderer: Auf der Seite läuft immer nur ein WebGL-Kontext. Ist beim Aufbau schon eine Innenansicht offen (Direktlink),
+      // entsteht er erst beim Zurückkehren zur Übersicht; release() gibt ihn für die Komponenten-Simulation (js/innen3d.js) frei.
+      let ren = null;
+      const mkRen = () => { ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); };
+      if (!(ctl && ctl.level && ctl.level() > 0)) mkRen();
+      // Kontext freigeben; ein verlorener Kontext lässt sich auf derselben Leinwand nicht neu anlegen, darum eine frische Leinwand
+      function dropRen() {
+        if (!ren) return;
+        ren.dispose(); if (ren.forceContextLoss) ren.forceContextLoss(); ren = null;
+        if (!running) return;
+        const c2 = cv.cloneNode(false); cv.replaceWith(c2); cv = c2; cv.addEventListener('pointerleave', onLeave);
+      }
       const hemi = new THREE.HemisphereLight(new THREE.Color(1, 1, 1), new THREE.Color(pal.bg3), 1); scene.add(hemi);
       const dl = new THREE.DirectionalLight(new THREE.Color(1, 1, 1), .5); dl.position.set(-8, 18, 12); scene.add(dl);
       const isFocus = k => !focus.size || focus.has(k);
@@ -350,29 +401,11 @@ window.TI3D = (function () {
       });
       let gateMat = null, gateBase = .1;
       Object.entries(N).forEach(([k, n]) => {
-        const zi = n[4], dim = !isFocus(k), grp = new THREE.Group(), S = r => std(r, dim), B = r => flat(r, dim); let m;
-        switch (n[5]) {
-          case 'phone': m = new THREE.Mesh(new THREE.BoxGeometry(.7, 1.3, .12), S('dark2')); m.position.y = .9; m.rotation.x = -.25; grp.add(m);
-            { const scr = new THREE.Mesh(new THREE.PlaneGeometry(.6, 1.15), B(zi)); scr.position.set(0, .9, .07); scr.rotation.x = -.25; grp.add(scr); } break;
-          case 'card': m = new THREE.Mesh(new THREE.BoxGeometry(1.2, .05, .76), S(zi)); m.position.y = .45; m.rotation.z = .15; grp.add(m);
-            { const chip = new THREE.Mesh(new THREE.BoxGeometry(.22, .06, .18), S('chip')); chip.position.set(-.3, .48, 0); grp.add(chip); } break;
-          case 'house': m = new THREE.Mesh(new THREE.BoxGeometry(1.3, .9, 1.1), S('body')); m.position.y = .45; grp.add(m);
-            { const roof = new THREE.Mesh(new THREE.ConeGeometry(1.05, .6, 4), S(zi)); roof.position.y = 1.2; roof.rotation.y = Math.PI / 4; grp.add(roof); } break;
-          case 'box': m = new THREE.Mesh(new THREE.BoxGeometry(1.4, .45, .9), S('body')); m.position.y = .25; grp.add(m);
-            { const top = new THREE.Mesh(new THREE.BoxGeometry(1.42, .08, .92), S(zi)); top.position.y = .5; grp.add(top); } break;
-          case 'rack': m = new THREE.Mesh(new THREE.BoxGeometry(.8, 1.5, .8), S('dark2')); m.position.y = .75; grp.add(m);
-            for (let i = 0; i < 4; i++) { const st = new THREE.Mesh(new THREE.BoxGeometry(.82, .06, .82), B(zi)); st.position.y = .3 + i * .32; grp.add(st); } break;
-          case 'core': m = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, .5, 40), S('body')); m.position.y = .25; grp.add(m);
-            { const cap2 = new THREE.Mesh(new THREE.CylinderGeometry(.56, .56, .08, 40), S(zi)); cap2.position.y = .52; grp.add(cap2); } break;
-          case 'gate': gateMat = new THREE.MeshStandardMaterial({ transparent: true, roughness: .3, depthWrite: false });
-            m = new THREE.Mesh(new THREE.BoxGeometry(.12, 2.2, 18), gateMat); m.position.set(0, 1.1, -1.5); grp.add(m); break;
-          default: m = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.1, 1), S('body')); m.position.y = .55; grp.add(m);
-            for (let i = 0; i < 3; i++) { const st = new THREE.Mesh(new THREE.BoxGeometry(1.42, .05, 1.02), B(zi)); st.position.y = .3 + i * .3; grp.add(st); }
-        }
-        if (n[5] !== 'gate') grp.children.slice().forEach(o => { // feine Kanten wie bei einem Architekturmodell
-          if (!o.isMesh || o.geometry.type === 'PlaneGeometry') return;
-          const e = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), outline(dim)); e.position.copy(o.position); e.rotation.copy(o.rotation); grp.add(e);
-        });
+        const zi = n[4], dim = !isFocus(k), S = r => std(r, dim), B = r => flat(r, dim); let grp;
+        if (n[5] === 'gate') {
+          grp = new THREE.Group(); gateMat = new THREE.MeshStandardMaterial({ transparent: true, roughness: .3, depthWrite: false });
+          const m = new THREE.Mesh(new THREE.BoxGeometry(.12, 2.2, 18), gateMat); m.position.set(0, 1.1, -1.5); grp.add(m);
+        } else { grp = shape(n[5], zi, S, B); outlineAll(grp, outline(dim)); }
         grp.position.set(n[0], 0, n[5] === 'gate' ? 0 : n[1]);
         if (!dim) grp.traverse(o => { if (o.isMesh) { o.userData.k = k; picks.push(o); } }); // Körper für Klick und Doppelklick
         scene.add(grp);
@@ -609,7 +642,8 @@ window.TI3D = (function () {
         if (!ptr.size) { if (gest && gest.moved >= 6) { needShift = true; dragEnd = performance.now(); } gest = null; kick(); }
       };
       st3.addEventListener('pointerup', up); st3.addEventListener('pointercancel', up);
-      cv.addEventListener('pointerleave', e => { hoverAt = null; if (!ptr.size && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.nl'))) setHover(null); });
+      const onLeave = e => { hoverAt = null; if (!ptr.size && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.nl'))) setHover(null); };
+      cv.addEventListener('pointerleave', onLeave);
       st3.addEventListener('touchmove', e => { if (e.touches.length > 1 && ptr.size > 1) e.preventDefault(); }, { passive: false }); // zwei Finger: Karte, nicht Seite
       // Mausrad: zoomt nur mit Strg oder Cmd (auch Zwei-Finger-Zoom am Trackpad), sonst scrollt die Seite; einmal ein Hinweis
       let hintT = 0;
@@ -812,7 +846,7 @@ window.TI3D = (function () {
         if (Math.abs(shiftTo - shiftCur) > .5) { shiftCur += (shiftTo - shiftCur) * (reduce ? 1 : Math.min(1, dt * 9)); more = true; } else shiftCur = shiftTo;
         if (Math.abs(sxTo - sxCur) > .5) { sxCur += (sxTo - sxCur) * (reduce ? 1 : Math.min(1, dt * 9)); more = true; } else sxCur = sxTo;
         applyShift(); place();
-        ren.render(scene, cam);
+        if (ren) ren.render(scene, cam);
         drawLabels();
         const showReset = !camA && !isHome();
         if (resetB.hidden === showReset) resetB.hidden = !showReset;
@@ -822,7 +856,8 @@ window.TI3D = (function () {
         if (paused) { needSize = true; return; }
         const w = st3.clientWidth, h = st3.clientHeight; if (!w || !h) return;
         const intro0 = !!(camA && camA.intro), atHome = !inited || (!camA && isHome());
-        ren.setSize(w, h, false); cam.aspect = w / h;
+        if (ren) ren.setSize(w, h, false);
+        cam.aspect = w / h;
         cam.fov = Math.min(40, 2 * Math.atan(Math.tan(28 * Math.PI / 180) / cam.aspect) * 180 / Math.PI); // breite Bühne: längere Brennweite, weniger Verzerrung
         const nw = w < 600; if (nw !== narrow) { narrow = nw; wrap.classList.toggle('narrow', narrow); measured = false; }
         Object.assign(home, homeView());
@@ -860,7 +895,9 @@ window.TI3D = (function () {
         screen(k) { applyShift(); place(); tv.set(N[k][0], .6, k === 'zeta' ? 0 : N[k][1]).project(cam); return { x: (tv.x + 1) / 2 * st3.clientWidth, y: (1 - tv.y) / 2 * st3.clientHeight }; },
         label: k => { const l = labelOf(k); return l ? l.d : null; },
         pause() { paused = true; },
-        resume() { if (!paused) return; paused = false; last = 0; if (needSize) { needSize = false; size(); } kick(); },
+        resume() { const fresh = !ren && running; if (fresh) mkRen(); if (!paused && !fresh) return; paused = false; last = 0; if (needSize || fresh) { needSize = false; size(); } kick(); },
+        // WebGL-Kontext abgeben (die Karte ruht verdeckt); resume() baut ihn wieder auf
+        release() { dropRen(); },
         scen: k => startScen(k)
       };
       if (ctl) ctl.set3D(api);
@@ -871,11 +908,12 @@ window.TI3D = (function () {
           running = false; cancelAnimationFrame(raf); cancelAnimationFrame(hovRaf); clearTimeout(autoTimer); clearTimeout(hintT);
           ro.disconnect(); io.disconnect(); mo.disconnect(); mo2.disconnect(); if (mq.removeEventListener) mq.removeEventListener('change', onTheme);
           scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mm => mm.dispose()); });
-          pkGeo.dispose(); pkMat.dispose(); ren.dispose(); if (ren.forceContextLoss) ren.forceContextLoss();
+          pkGeo.dispose(); pkMat.dispose(); dropRen();
         }
       };
     }
     return handle;
   }
-  return { mount, svg2d, N, SCEN, ZONES, EDGES, SHORT };
+  // kit: gemeinsame Bauteile für die Komponenten-Simulation (js/innen3d.js)
+  return { mount, svg2d, N, SCEN, ZONES, EDGES, SHORT, kit: { loadThree, hasGL, palette, mixC, hex, esc, shape, outlineAll } };
 })();
