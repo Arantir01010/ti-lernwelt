@@ -1,4 +1,4 @@
 Neben ePA, E-Rezept, KIM und Messenger gibt es viele weitere Bausteine.
 Die elektronische Arbeitsunfähigkeitsbescheinigung ist gesetzlich vorgeschrieben und läuft über KIM. Der Medikationsplan zieht von der Karte in die ePA. Neu entstehen die digitale Patientenrechnung für Privatversicherte und die E-Überweisung. Für Krankenhäuser legt ISiK verbindliche Schnittstellen fest.
 Europa setzt Fristen. Nach der Verordnung über den Europäischen Gesundheitsdatenraum sollen Patientenkurzakte und E-Rezept ab März 2029 grenzüberschreitend austauschbar sein, Laborbefunde, Entlassberichte und Bilder ab März 2031.
-Mit HDDT sollen Daten aus Hilfsmitteln und Implantaten in digitale Gesundheitsanwendungen fließen. Ab Juli 2027 ist das Pflicht. Und digitale Gesundheitsanwendungen selbst brauchen seit Anfang 2025 ein Zertifikat des BSI über ihre Datensicherheit.
+Über eine neue Schnittstelle für Gerätedaten sollen Daten aus Hilfsmitteln und Implantaten in digitale Gesundheitsanwendungen fließen. Ab Juli 2027 ist das Pflicht. Wie digitale Gesundheitsanwendungen selbst an die Telematikinfrastruktur angebunden sind, erklärt das vorige Modul.

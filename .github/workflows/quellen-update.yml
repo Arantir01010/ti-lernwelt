@@ -1,0 +1,97 @@
+# Quellen-Update: prüft jeden Montag die Dokumente im Register (data/register.js) auf neue Versionen,
+# liest die AFO-Listen der Steckbriefe und erkennt Änderungen an Gesetzen, BSI- und Fachportal-Seiten.
+# Anleitung: ANLEITUNG-UPDATES.md. Von Hand starten: Actions → Quellen-Update → Run workflow.
+name: Quellen-Update
+
+on:
+  schedule:
+    - cron: '0 5 * * 1'   # montags 05:00 UTC
+  workflow_dispatch:
+    inputs:
+      nur:
+        description: 'Nur diese Dokumente oder Quellen-IDs (mit Komma getrennt). Leer lassen für alle.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+
+concurrency:
+  group: quellen-update
+  cancel-in-progress: false
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Projekt holen
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Node einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Quellen prüfen
+        id: lauf
+        env:
+          NUR: ${{ github.event.inputs.nur }}
+        run: |
+          if [ -n "$NUR" ]; then
+            node tools/quellen-update.mjs --roh tools/out/roh --nur "$NUR"
+          else
+            node tools/quellen-update.mjs --roh tools/out/roh
+          fi
+
+      - name: Daten der Lernwelt prüfen
+        run: node tools/check.mjs
+
+      - name: Bericht und Rohseiten sichern
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: quellen-update-${{ github.run_number }}
+          path: tools/out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Neuen Stand committen
+        id: commit
+        run: |
+          if [ -z "$(git status --porcelain -- data/stand.js data/produkte.js)" ]; then
+            echo "Keine Änderungen an data/stand.js und data/produkte.js."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/stand.js data/produkte.js
+          git commit -m "Quellenstand aktualisiert"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "neu=1" >> "$GITHUB_OUTPUT"
+
+      - name: Seite neu veröffentlichen
+        if: ${{ steps.commit.outputs.neu == '1' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Pushes mit dem GITHUB_TOKEN starten nicht in jedem Fall einen Pages-Build, daher hier ausdrücklich anstoßen.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null || echo "Pages-Build konnte nicht angestoßen werden, er startet beim nächsten Push."
+
+      - name: Issue anlegen oder ergänzen
+        if: ${{ !cancelled() && steps.lauf.outputs.meldungen != '' && steps.lauf.outputs.meldungen != '0' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titel="Neue gematik-Versionen"
+          nr=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 200 --json number,title --jq ".[] | select(.title == \"$titel\") | .number" | head -n 1)
+          if [ -n "$nr" ]; then
+            gh issue comment "$nr" --repo "$GITHUB_REPOSITORY" --body-file tools/out/issue.md
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$titel" --body-file tools/out/issue.md
+          fi

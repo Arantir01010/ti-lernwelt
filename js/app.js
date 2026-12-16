@@ -27,7 +27,7 @@
   const fmtMin = n => (n >= 60 ? `${Math.floor(n / 60)} Std.${n % 60 ? ' ' + (n % 60) + ' Min.' : ''}` : `${n} Min.`);
   const fmtHours = n => String(Math.round(n / 30) / 2).replace('.', ',') + ' Std.';
   const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
-  const TITLES = { pfad: 'Lernpfad', karte: 'Landkarte', roadmap: 'Roadmap', glossar: 'Glossar', quellen: 'Quellen', sprecher: 'Sprechertexte' };
+  const TITLES = { pfad: 'Lernpfad', karte: 'Landkarte', simulator: 'Ablauf-Simulator', afo: 'AFO-Verzeichnis', roadmap: 'Roadmap', glossar: 'Glossar', quellen: 'Quellen', sprecher: 'Sprechertexte' };
 
   function ring(p, size, sw, label, cls) {
     size = size || 34; sw = sw || 3.5; p = Math.max(0, Math.min(100, Math.round(p || 0)));
@@ -53,10 +53,11 @@
   /* ---------- Einbettungen ---------- */
   let mounted = [];
   function mountMap(h) {
+    if (h.dataset.main) return;
     const opt = { scenario: h.dataset.scen || null, nodes: h.dataset.nodes ? h.dataset.nodes.split(',').filter(Boolean) : [], full: !h.dataset.scen && !h.dataset.nodes };
     mounted.push({ h, opt, inst: TI3D.mount(h, opt) });
   }
-  function rerenderMaps() { mounted.forEach(r => { try { r.inst.destroy(); } catch (_) {} r.inst = TI3D.mount(r.h, r.opt); }); }
+  function rerenderMaps() { mounted.forEach(r => { if (!r.opt) return; try { r.inst.destroy(); } catch (_) {} r.inst = TI3D.mount(r.h, r.opt); if (r.main) curMap = r.inst; }); }
   function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
   function enhance(root) {
     $$('cite.s', root).forEach(c => {
@@ -65,6 +66,7 @@
     });
     $$('.uv', root).forEach(u => u.removeAttribute('title'));
     $$('.map3dhost', root).forEach(mountMap);
+    $$('.flowhost', root).forEach(h => { if (window.FLOWS && FLOWS.embed) { try { mounted.push({ h, opt: null, inst: FLOWS.embed(h, h.dataset.flow) || { destroy() {} } }); } catch (e) { console.error(e); h.innerHTML = '<p class="src">Der Ablauf konnte nicht geladen werden.</p>'; } } });
     $$('.simhost', root).forEach(h => {
       const f = TI.sims[h.dataset.sim];
       if (!f) { h.innerHTML = `<p class="src">Übung „${esc(h.dataset.sim)}“ fehlt.</p>`; return; }
@@ -93,7 +95,9 @@
     const nu = nextUp(), p = pct(), started = DONE.size > 0, learn = ORD.filter(m => !m.finalQuiz);
     const R = TI.roadmap.meta || {};
     const tools = [
-      ['#karte', 'cube', '3D-Landkarte', `${TI3D.ZONES.length} Zonen, ${Object.keys(TI3D.N).length} Bausteine und ${Object.keys(TI3D.SCEN).length} animierte Abläufe.`],
+      ['#karte', 'cube', '3D-Landkarte', `${TI3D.ZONES.length} Zonen, ${Object.keys(TI3D.N).length} Bausteine und ${Object.keys(TI3D.SCEN).length} animierte Abläufe. Doppelklick öffnet die Innenansicht bis zu den AFOs.`],
+      ['#simulator', 'play', 'Ablauf-Simulator', `${Object.keys(TI.flows).length} Abläufe Schritt für Schritt: was in der App passiert und was zwischen den Diensten, mit den passenden AFOs.`],
+      ['#afo', 'list', 'AFO-Verzeichnis', `${Object.keys(TI.afos).length} Anforderungen der gematik mit Titel, Dokument und Fundort in Landkarte und Simulator.`],
       ['#roadmap', 'calendar', 'Roadmap', R.stand ? `Planung der gematik laut OneRoadmap, Stand ${R.stand}.` : 'Planung der gematik als Zeitleiste.'],
       ['#glossar', 'book', 'Glossar', `${TI.glossary.length} Begriffe und Abkürzungen von A bis Z.`],
       ['#quellen', 'doc', 'Quellen', `${SRC_IDS.length} Quellen mit Version und Stand.`],
@@ -160,13 +164,24 @@
     if (arg != null) { const el = $('#stage-' + arg); if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'start' })); }
   };
 
-  V.karte = () => {
+  V.karte = arg => {
     main.innerHTML = `<div class="wrap page">
       <header class="page-h"><p class="eyebrow">Landkarte</p><h1>Die Telematikinfrastruktur in 3D</h1><p class="lead">${TI3D.ZONES.length} Zonen, ${Object.keys(TI3D.N).length} Bausteine, ${Object.keys(TI3D.SCEN).length} Abläufe. Wähle einen Ablauf oder klicke auf einen Baustein.</p></header>
-      <div class="map3dhost"></div>
-      <p class="src">Vereinfachte Lerndarstellung, keine vollständige Architektur. Die Platzierung des sektoralen IdP in der Plattform-Zone dient der Übersicht; betrieben wird er von bzw. für die Krankenkasse.</p>
+      <div class="map3dhost" data-main="1"></div>
+      <p class="src">Vereinfachte Lerndarstellung, keine vollständige Architektur. Sektoraler IdP und Krankenkasse stehen nur der Übersicht halber in der Plattform-Zone; den IdP betreibt die Krankenkasse selbst oder ein Dienstleister für sie.</p>
     </div>`;
+    const h = $('.map3dhost', main);
+    const opt = { full: true, path: arg || '', onNav: p => { opt.path = p; const nh = '#karte' + (p ? ':' + p : ''); if (location.hash !== nh) history.pushState(null, '', nh); } };
+    const r = { h, opt, main: true, inst: TI3D.mount(h, opt) }; mounted.push(r); curMap = r.inst;
     enhance(main);
+  };
+  V.simulator = arg => {
+    if (window.FLOWS && FLOWS.page) { const inst = FLOWS.page(main, arg || '', { enhance }); if (inst) mounted.push({ h: main, opt: null, inst }); return; }
+    main.innerHTML = '<div class="wrap page"><p class="src">Der Ablauf-Simulator wird gerade gebaut.</p></div>';
+  };
+  V.afo = arg => {
+    if (window.EBENEN && EBENEN.afoPage) { EBENEN.afoPage(main, arg || '', { enhance }); return; }
+    main.innerHTML = '<div class="wrap page"><p class="src">Das AFO-Verzeichnis wird gerade gebaut.</p></div>';
   };
   V.roadmap = () => {
     const R = TI.roadmap.meta || {}, rl = TI.byId['roadmap-lesen'];
@@ -200,10 +215,11 @@
     const usedIn = id => ORD.filter(m => m.sources.includes(id));
     main.innerHTML = `<div class="wrap page">
       <header class="page-h"><p class="eyebrow">Quellen</p><h1>Quellenverzeichnis</h1><p class="lead">Primärquellen sind Dokumente von gematik, BSI, Ministerien und Gesetzestexte. Sekundärquellen wie Presse oder Beratungsunternehmen sind nur dort verwendet, wo keine Primärquelle eingesehen wurde, und sollten vor einer Verwendung in einem Gutachten durch das Original ersetzt werden.</p></header>
+      ${window.QUELLEN ? QUELLEN.standHinweis() : ''}
       <div class="seg" role="group" aria-label="Quellen filtern"><button type="button" data-k="" aria-pressed="true">Alle</button><button type="button" data-k="primär" aria-pressed="false">Primärquellen</button><button type="button" data-k="sekundär" aria-pressed="false">Sekundärquellen</button></div>
       ${groupsOf(SRC_IDS).map(([g, ids]) => `<section class="srcg"><h2>${esc(g)}</h2><ol class="srcs">${ids.map(id => {
         const s = TI.sources[id], used = usedIn(id), prim = s.k === 'primär';
-        return `<li id="src-${id}" data-k="${esc(s.k)}"><span class="sn">[${srcNo(id)}]</span><div><b>${esc(s.t)}</b><span class="chip${prim ? '' : ' o'}">${prim ? 'Primärquelle' : 'Sekundärquelle'}</span><span class="sm">${esc(s.p)}${s.v ? ' · ' + esc(s.v) : ''}</span><a class="su" href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.u)} ${I('external')}</a>${used.length ? `<span class="used">Verwendet in: ${used.map(m => `<a href="#m/${m.id}">${esc(m.title)}</a>`).join(', ')}</span>` : ''}</div></li>`;
+        return `<li id="src-${id}" data-k="${esc(s.k)}"><span class="sn">[${srcNo(id)}]</span><div><b>${esc(s.t)}</b><span class="chip${prim ? '' : ' o'}">${prim ? 'Primärquelle' : 'Sekundärquelle'}</span><span class="sm">${esc(s.p)}${s.v ? ' · ' + esc(s.v) : ''}</span>${window.QUELLEN ? QUELLEN.standTag(id) : ''}<a class="su" href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.u)} ${I('external')}</a>${used.length ? `<span class="used">Verwendet in: ${used.map(m => `<a href="#m/${m.id}">${esc(m.title)}</a>`).join(', ')}</span>` : ''}</div></li>`;
       }).join('')}</ol></section>`).join('')}
     </div>`;
     $$('.seg button').forEach(b => b.onclick = () => { $$('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); const k = b.dataset.k; $$('.srcs > li').forEach(li => li.hidden = !!k && li.dataset.k !== k); $$('.srcg').forEach(sec => sec.hidden = !$$('.srcs > li', sec).some(li => !li.hidden)); });
@@ -349,7 +365,7 @@
   sheet.addEventListener('click', e => { if (e.target === sheet || e.target.closest('a[href]')) sheet.close(); });
   $('#menuBtn').onclick = () => {
     const cur = (location.hash.slice(1) || 'start').split(/[:/]/)[0], key = cur === 'm' ? 'pfad' : cur;
-    const items = [['start', 'compass', 'Start'], ['pfad', 'list', 'Lernpfad'], ['karte', 'cube', 'Landkarte'], ['roadmap', 'calendar', 'Roadmap'], ['glossar', 'book', 'Glossar'], ['quellen', 'doc', 'Quellen'], ['sprecher', 'speaker', 'Sprechertexte']];
+    const items = [['start', 'compass', 'Start'], ['pfad', 'list', 'Lernpfad'], ['karte', 'cube', 'Landkarte'], ['simulator', 'play', 'Ablauf-Simulator'], ['afo', 'check', 'AFO-Verzeichnis'], ['roadmap', 'calendar', 'Roadmap'], ['glossar', 'book', 'Glossar'], ['quellen', 'doc', 'Quellen'], ['sprecher', 'speaker', 'Sprechertexte']];
     openSheet('Menü', `<nav class="sheet-nav">${items.map(([h, ic, t]) => `<a href="#${h}"${h === key ? ' aria-current="page"' : ''}>${I(ic)}${t}</a>`).join('')}</nav>`, false);
   };
 
@@ -360,7 +376,10 @@
   const buildIdx = () => (IDX = [
     ...ORD.map(m => ({ g: 'Module', h: '#m/' + m.id, t: m.title, s: m.short || '', x: norm(`${m.title} ${m.short} ${m.goals.join(' ')} ${m.key.join(' ')} ${strip(m.html)}`) })),
     ...TI.glossary.map(g => ({ g: 'Glossar', h: g.mod && TI.byId[g.mod] ? '#m/' + g.mod : '#glossar', t: g.t, s: g.d, x: norm(`${g.t} ${g.d}`) })),
-    ...TI.roadmap.items.map(r => ({ g: 'Roadmap', h: '#roadmap', t: r.n, s: `${r.h} · ${r.d}`, x: norm(`${r.n} ${r.d}`) }))
+    ...TI.roadmap.items.map(r => ({ g: 'Roadmap', h: '#roadmap', t: r.n, s: `${r.h} · ${r.d}`, x: norm(`${r.n} ${r.d}`) })),
+    ...Object.values(TI.ebenen).flatMap(e => [{ g: 'Landkarte', h: '#karte:' + e.node, t: e.title, s: e.summary, x: norm(`${e.title} ${e.summary}`) }, ...e.parts.map(p => ({ g: 'Landkarte', h: `#karte:${e.node}/${p.id}`, t: `${p.n} (${e.title})`, s: p.d, x: norm(`${p.n} ${p.sub} ${e.title} ${p.d}`) }))]),
+    ...Object.values(TI.flows).map(f => ({ g: 'Simulator', h: '#simulator:' + f.id, t: f.title, s: f.short || '', x: norm(`${f.title} ${f.short || ''}`) })),
+    ...Object.entries(TI.afos).map(([id, a]) => ({ g: 'AFOs', h: '#afo:' + id, t: `${id} ${a.t}`, s: `${a.doc}${a.what ? ' · ' + a.what : ''}`, x: norm(`${id} ${id.replace(/[-_]/g, ' ')} ${a.t} ${a.doc} ${a.what || ''}`) }))
   ]);
   function renderResults() {
     const v = norm(q.value.trim()); act = -1;
@@ -376,7 +395,7 @@
       if (!words.every(w => e.x.includes(w))) return null;
       const t = norm(e.t); return { e, sc: t.startsWith(v) ? 4 : t.includes(v) ? 3 : norm(e.s).includes(v) ? 2 : 1 };
     }).filter(Boolean).sort((a, b) => b.sc - a.sc);
-    const groups = ['Module', 'Glossar', 'Roadmap'].map(g => [g, hits.filter(h => h.e.g === g).slice(0, 6)]).filter(([, l]) => l.length);
+    const groups = ['Module', 'AFOs', 'Landkarte', 'Simulator', 'Glossar', 'Roadmap'].map(g => [g, hits.filter(h => h.e.g === g).slice(0, 6)]).filter(([, l]) => l.length);
     res.innerHTML = groups.length ? groups.map(([g, l]) => `<div class="sd-g">${g}</div>${l.map(h => `<a href="${h.e.h}" role="option"><b>${esc(h.e.t)}</b><small>${esc(h.e.s.slice(0, 170))}</small></a>`).join('')}`).join('') : `<p class="sd-empty">Keine Treffer für „${esc(q.value.trim())}“.</p>`;
   }
   function setAct(n) { const items = $$('a', res); if (!items.length) return; act = (n + items.length) % items.length; items.forEach((a, k) => { a.classList.toggle('active', k === act); a.setAttribute('aria-selected', k === act ? 'true' : 'false'); }); items[act].scrollIntoView({ block: 'nearest' }); }
@@ -427,14 +446,17 @@
     TTS.stop(); hidePop(); scrollState = null; $('#rp').hidden = true;
     if (sheet.open) sheet.close(); if (sdlg.open) sdlg.close();
   }
+  let curView = null, curMap = null;
   function route() {
-    cleanup();
     const raw = decodeURIComponent(location.hash.slice(1)) || 'start';
     let view = raw, arg = null;
     if (raw.startsWith('m/')) { view = 'm'; arg = raw.slice(2); }
     else if (raw.includes(':')) { const k = raw.indexOf(':'); view = raw.slice(0, k); arg = raw.slice(k + 1); }
     if (!V[view]) view = 'start';
-    V[view](arg);
+    // Landkarte: Wechsel der Ebene ohne Neuaufbau der 3D-Szene (Zurück-Taste des Browsers)
+    if (view === 'karte' && curView === 'karte' && curMap && curMap.go) { curMap.go(arg || ''); return; }
+    cleanup(); curMap = null;
+    V[view](arg); curView = view;
     const key = view === 'm' ? 'pfad' : view;
     $$('.topnav a').forEach(a => { if (a.dataset.nav === key) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (!((view === 'quellen' || view === 'pfad') && arg)) window.scrollTo(0, 0);

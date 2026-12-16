@@ -94,7 +94,7 @@ ${MAP3D('', [])}
 <div class="card"><h4>Zentrale Plattform</h4><p>PKI mit Vertrauensliste, Verzeichnisdienst, Federation Master für Identitäten, PoPP-Dienst, Namensauflösung und Zeit.</p></div>
 <div class="card"><h4>Fachdienste</h4><p>ePA-Aktensysteme, E-Rezept-Fachdienst, KIM- und TI-Messenger-Fachdienste, Fachdienste der Krankenkassen für die Versichertenstammdaten.</p></div>
 </div>
-<p>Mit <b>Anwendungen</b> meint diese Lernwelt alles, was Versorgung oder Kommunikation über die TI digital macht: Versichertenstammdaten, E-Rezept, ePA, KIM und TI-Messenger. Gematik-Dokumente unterscheiden teils enger und nennen nur bestimmte davon Fachanwendungen. Das spielt etwa beim Basis-Consumer eine Rolle, der KIM und den Verzeichnisdienst nutzt, aber keine Fachanwendungen. Achte deshalb beim Lesen eines Steckbriefs auf die genaue Wortwahl.</p>
+<p>Mit <b>Anwendungen</b> meint diese Lernwelt alles, was Versorgung oder Kommunikation über die TI digital macht: Versichertenstammdaten, E-Rezept, ePA, KIM und TI-Messenger. Gematik-Dokumente unterscheiden teils enger und nennen nur bestimmte davon Fachanwendungen. Das spielt etwa beim Basis-Consumer eine Rolle: Gedacht ist er für KIM und den Verzeichnisdienst, seine Spezifikation schließt Fachanwendungen aus, und beim E-Rezept für DiGA dient er der Kasse trotzdem als Netzzugang. Achte deshalb beim Lesen eines Steckbriefs auf die genaue Wortwahl.</p>
 ${BOX(`<ul>
 <li><b>Karten:</b> Sie gibt die eGK an ihre Versicherten aus ${S('sgbv-291')}.</li>
 <li><b>Stammdaten:</b> Sie betreibt, selbst oder über einen Dienstleister, den Fachdienst für die Versichertenstammdaten ${S('kpt-zul')}.</li>
