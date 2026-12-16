@@ -1,0 +1,4 @@
+Vertrauen entsteht in der TI über Zertifikate. Ein Zertifikat verbindet einen öffentlichen Schlüssel mit einer Identität, zum Beispiel einer Praxis, einer Ärztin oder einem Fachdienst. Unterschrieben wird es von einer Zertifizierungsstelle.
+Damit alle wissen, welchen Zertifizierungsstellen sie trauen dürfen, veröffentlicht die gematik eine signierte Vertrauensliste. Und ob ein einzelnes Zertifikat noch gültig ist, fragt man bei einem OCSP-Responder nach.
+Signaturen belegen, wer etwas erstellt hat und dass es unverändert ist. Beim E-Rezept unterschreibt die Ärztin qualifiziert mit ihrem Heilberufsausweis. Verschlüsselung funktioniert hybrid: Die Daten werden symmetrisch verschlüsselt, der Schlüssel dafür asymmetrisch für jeden Empfänger.
+Eine große Baustelle der letzten Jahre ist der Wechsel von RSA auf elliptische Kurven. Im Gutachten fragt man deshalb immer: Welche Verfahren werden genutzt, wo liegen die privaten Schlüssel, und wer darf sie verwenden?

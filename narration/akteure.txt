@@ -1,0 +1,4 @@
+In der Telematikinfrastruktur gibt es klare Rollen.
+Der Gesetzgeber und das Bundesgesundheitsministerium legen im Sozialgesetzbuch Fünf fest, was kommen muss und bis wann. Die gematik übersetzt das in Spezifikationen, Steckbriefe und Zulassungsverfahren. Das BSI bringt die Sicherheitssicht ein und zertifiziert Produkte, zum Beispiel nach Common Criteria oder nach der Technischen Richtlinie TR-03161. Die Datenschutzaufsicht wacht über den Umgang mit Gesundheitsdaten.
+Die Krankenkassen sind in der TI nicht nur Kostenträger. Sie stellen ihren Versicherten die elektronische Patientenakte, die App dazu und die GesundheitsID bereit. Hersteller entwickeln Produkte und beantragen eine Produktzulassung. Anbieter betreiben Dienste und brauchen eine Anbieterzulassung. Gutachter, Prüfstellen und das Testlabor liefern die Nachweise.
+Merke dir: Gesetze begründen, warum etwas gemacht wird. Die Anforderungen in den Steckbriefen der gematik legen fest, was konkret geprüft wird.

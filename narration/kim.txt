@@ -1,0 +1,4 @@
+KIM steht für Kommunikation im Medizinwesen und ist die sichere E-Mail der Telematikinfrastruktur.
+Wer eine Nachricht schickt, sucht den Empfänger im Verzeichnisdienst. Dort steht auch dessen Verschlüsselungszertifikat. Ein Clientmodul verschlüsselt und signiert die Nachricht, bevor sie zum KIM-Fachdienst geht. Entschlüsselt wird erst beim Empfänger, mit dessen Institutionskarte.
+Ein großer Anwendungsfall ist die elektronische Arbeitsunfähigkeitsbescheinigung, die Praxen per KIM an die Krankenkassen schicken. Krankenkassen nehmen dafür aus dem Rechenzentrum teil, zum Beispiel über den Basis-Consumer.
+Mit KIM 1.5.5 sind nur noch Zertifikate mit elliptischen Kurven erlaubt.

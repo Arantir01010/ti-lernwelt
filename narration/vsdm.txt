@@ -1,0 +1,4 @@
+Wenn du in der Praxis deine Gesundheitskarte steckst, wird geprüft, ob du versichert bist. Das nennt man Versichertenstammdatenmanagement, kurz VSDM.
+Bisher lagen die Daten auf der Karte. Der Konnektor glich sie mit dem Dienst der Krankenkasse ab und schrieb Änderungen zurück. Der Prüfungsnachweis diente gleichzeitig als Beleg, dass der Patient wirklich da war, damit die Praxis auf ePA und E-Rezept zugreifen durfte.
+Mit VSDM 2.0 ändert sich das grundlegend. Die Daten liegen in einem Fachdienst und werden online abgerufen. Den Patientenkontakt belegt künftig ein PoPP-Token, und der Zugriff läuft über den Zero-Trust-Zugang ZETA.
+Für Krankenkassen heißt das: ein neuer, hochverfügbarer Dienst mit Daten aller Versicherten, der zugelassen und abgesichert werden muss.

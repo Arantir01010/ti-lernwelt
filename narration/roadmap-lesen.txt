@@ -1,0 +1,4 @@
+Die gematik veröffentlicht jedes Quartal eine Roadmap, die OneRoadmap. Die aktuelle Ausgabe ist von Anfang Dezember 2026.
+Jedes Vorhaben steckt in einer Phase. Von Open über Discovery, Konzeption und Spezifikation geht es zur Entwicklung, dann in die Zulassung, die Inbetriebnahme und schließlich in die Hypercare-Phase, in der der neue Dienst besonders eng betreut wird.
+Für Krankenkassen sind Ende 2026 und Anfang 2027 vor allem die neuen Funktionen der ePA-App wichtig, also Medikationsplan, Push-Nachrichten, Volltextsuche und Forschungsdaten, außerdem VSDM 2.0 und PoPP für die eigenen Fachdienste. 2027 folgen die EUDI-Wallet für die GesundheitsID, ZETA für mobile Geräte, Laborbefunde in der ePA und PoPP für die Telemedizin.
+Denk daran: Die Roadmap zeigt Planungen, keine gesetzlichen Fristen. Und jede neue Produkttypversion kann neue Anforderungen bringen, die ein Gutachten nachziehen muss.

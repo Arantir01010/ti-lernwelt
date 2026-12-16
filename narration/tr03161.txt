@@ -1,0 +1,4 @@
+Die Technische Richtlinie TR null drei eins sechs eins des BSI beschreibt Sicherheitsanforderungen an Anwendungen im Gesundheitswesen. Sie hat drei Teile: mobile Apps, Web-Anwendungen und Hintergrundsysteme.
+Digitale Gesundheitsanwendungen auf Rezept müssen seit 2025 ein Zertifikat nach dieser Richtlinie vorweisen. Der Weg dorthin: Zuerst eine Lückenanalyse, dann die Umsetzung, dann die Prüfung durch eine vom BSI anerkannte Prüfstelle. Die Prüfstelle reicht ihren Bericht beim BSI ein, und das BSI erteilt das Zertifikat.
+Für Backends in der Cloud kommt der C5-Katalog des BSI ins Spiel. Cloud-Dienste brauchen für Gesundheitsdaten ein entsprechendes Testat.
+Auch für die ePA-App sieht die Zulassung eine Prüfung durch eine BSI-anerkannte Prüfstelle als Alternative zum Produktgutachten vor. Wer solche Prozesse begleitet, sollte früh klären, welche Teile anwendbar sind, und Nachweise geschickt wiederverwenden.

@@ -1,0 +1,4 @@
+Im Werkzeugkasten findest du Vorlagen für die Praxis.
+Das wichtigste Werkzeug ist die Prüfmatrix. Für jede Anforderung aus dem Steckbrief steht dort die Nummer mit Version, das Quelldokument, die Prüfmethode, der konkrete Nachweis, die Bewertung und gegebenenfalls die Feststellung mit Maßnahme.
+Dazu kommen eine Dokumentenliste vom Sicherheitskonzept bis zum Notfallhandbuch, Beispielfragen für Interviews und eine Liste typischer Feststellungen. Ein Klassiker: Das Konzept beschreibt den Soll-Zustand, aber der Betrieb sieht anders aus.
+Plane für ein Gutachten je nach Umfang einige Wochen bis mehrere Monate ein, plus die Bewertungszeit bei der gematik.

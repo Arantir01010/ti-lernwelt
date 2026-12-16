@@ -1,0 +1,5 @@
+Zero Trust heißt: Niemandem wird automatisch vertraut, jeder Zugriff wird geprüft.
+In der heutigen TI gilt: Wer über einen Konnektor im Netz ist, kommt an die Dienste. Das ist wie eine Burg mit Graben. In der TI 2.0 sitzt vor jedem Fachdienst ein Wächter, der ZETA-Guard. Er prüft bei jeder Anfrage, wer fragt, mit welchem Gerät und ob die Richtlinie das erlaubt.
+Auf der Seite der Praxis oder der App steckt ein ZETA-Client, eine Bibliothek, die das Gerät registriert, seinen Zustand belegt und die Anmeldung übernimmt. Die Richtlinien stellt die gematik maschinenlesbar bereit.
+ZETA kommt in Stufen. Stufe eins für stationäre Systeme läuft seit Ende 2026. Stufe zwei für mobile Geräte und Versicherte ist für 2027 geplant.
+Für Gutachten heißt das: Man prüft weniger Netzgrenzen und mehr Richtlinien, Geräteprüfung und Protokolle.

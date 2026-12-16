@@ -1,0 +1,2 @@
+Die TI 2.0 umfasst mehr als Zero Trust. Mit dem TI-Gateway 3.0 werden cloudbasierte Praxissysteme einfacher angebunden. Leistungserbringer und Einrichtungen sollen kartenlose digitale Identitäten bekommen. Ein Vertretungsregister soll regeln, wer für wen handeln darf, und ein Fernsignaturdienst ermöglicht Signaturen ohne Karte vor Ort.
+Für Versicherte wird die europäische EUDI-Wallet zum möglichen Identmittel für die GesundheitsID. Für Krankenkassen kann das bedeuten, dass sich Identifizierungsprozesse ändern und neu begutachtet werden müssen.

@@ -1,0 +1,6 @@
+Stell dir die Telematikinfrastruktur als Landkarte mit fünf Zonen vor.
+Links stehen die Versicherten mit ihrer Gesundheitskarte, ihrer GesundheitsID und den Apps der Krankenkasse. Daneben die Leistungserbringer: Praxen, Apotheken und Krankenhäuser mit ihren Primärsystemen, Kartenterminals und Ausweisen.
+In der Mitte liegt der Zugang zur TI. Heute ist das meist ein Konnektor in der Praxis oder ein TI-Gateway im Rechenzentrum. Kostenträger nutzen zum Beispiel den Basis-Consumer. Mit der TI 2.0 kommt ein Zero-Trust-Zugang dazu, der vor jedem Fachdienst sitzt.
+Dahinter die zentrale Plattform: Zertifikate und Vertrauenslisten, der Verzeichnisdienst, die Föderation der Identitäten und der neue Dienst für den Nachweis des Patientenkontakts.
+Ganz rechts die Fachdienste: ePA-Aktensysteme, der E-Rezept-Fachdienst, KIM, der TI-Messenger und die Versichertenstammdaten-Dienste der Krankenkassen.
+Wähle in der 3D-Karte einen Ablauf und beobachte, welchen Weg die Daten nehmen.

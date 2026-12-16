@@ -1,0 +1,4 @@
+Alles, was in der TI geprüft wird, steht in Dokumenten der gematik. Es gibt Konzepte, die erklären, warum etwas so gebaut wird. Es gibt Spezifikationen mit den technischen Anforderungen. Und es gibt Steckbriefe.
+Ein Produkttypsteckbrief listet alle Anforderungen an einen Produkttyp, zum Beispiel an die ePA-App. Ein Anbietertypsteckbrief listet die Anforderungen an den Betreiber eines Dienstes. Jede Anforderung hat eine Nummer mit Versionsendung, zum Beispiel A Unterstrich eins sieben drei neun sieben Strich null eins. Wird der Text geändert, steigt die Endung.
+Das Wichtigste am Steckbrief ist die Spalte mit dem Prüfverfahren. Sie sagt, ob eine Anforderung per Sicherheitsgutachten, per Produktgutachten, im Funktionstest oder per Selbsterklärung nachgewiesen wird.
+Für ein Gutachten heißt das: Steckbrief in der beantragten Version holen, alle Anforderungen mit dem Nachweis Sicherheitsgutachten herausziehen und daraus die Prüfmatrix bauen.

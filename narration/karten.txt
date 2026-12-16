@@ -1,0 +1,4 @@
+Karten sind die klassischen Ausweise der Telematikinfrastruktur. Auf ihrem Chip liegen private Schlüssel, die ihn nie verlassen.
+Die elektronische Gesundheitskarte bekommen gesetzlich Versicherte von ihrer Krankenkasse. Sie weist die Versicherung nach und zeigt, dass ein Patient tatsächlich in der Praxis war. Der Heilberufsausweis ist der persönliche Ausweis von Ärztinnen, Apothekern und anderen Heilberufen. Mit ihm wird zum Beispiel ein E-Rezept qualifiziert signiert. Die SMC-B ist die Karte der Einrichtung, also der Praxis, der Apotheke oder auch der Krankenkasse.
+Im Rechenzentrum gibt es die SMC-B auch ohne Plastik, als Schlüssel in einem Hardware-Sicherheitsmodul. Und die Roadmap zeigt den Weg zu kartenlosen Identitäten für Leistungserbringer.
+Für Krankenkassen ist die Ausgabe der Karte selbst ein sicherheitskritischer Prozess, den die gematik bestätigt.

@@ -1,0 +1,4 @@
+Das E-Rezept ist seit 2024 in der gesetzlichen Krankenversicherung Pflicht.
+Die Praxis erstellt die Verordnung als strukturierten Datensatz, die Ärztin signiert ihn qualifiziert mit ihrem Heilberufsausweis, und das Primärsystem stellt ihn in den zentralen E-Rezept-Fachdienst ein. Auf der Karte liegt dabei nichts.
+Einlösen können Versicherte auf drei Wegen: mit der Gesundheitskarte in der Apotheke, mit der E-Rezept-App oder mit einem Papierausdruck, auf dem ein Code steht. Die Apotheke ruft das Rezept ab, gibt das Medikament ab und quittiert. Die Abgabedaten landen automatisch in der Medikationsliste der ePA.
+Als nächstes kommen laut Roadmap T-Rezepte, dann Betäubungsmittelrezepte, häusliche Krankenpflege und ein neuer Fachdienst namens TI Flow.

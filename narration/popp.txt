@@ -1,0 +1,4 @@
+PoPP steht für Proof of Patient Presence, also den Nachweis, dass Patient und Praxis tatsächlich Kontakt hatten.
+Bisher diente dafür der Prüfungsnachweis aus dem Versichertenstammdatenabgleich. Künftig übernimmt das ein zentraler Dienst. Die Praxis meldet sich mit ihrer Institutionskarte an, der Patient mit seiner Gesundheitskarte oder seiner GesundheitsID. Erst wenn beide authentisiert sind, stellt der Dienst ein signiertes Token aus.
+Dieses Token legt das Praxissystem über den Zero-Trust-Zugang dem Fachdienst vor, etwa der ePA oder dem E-Rezept. Das Token ist an genau diese Einrichtung gebunden und kann nicht weitergegeben werden. Es ist weder Unterschrift noch Leistungsnachweis.
+PoPP eins kam Ende 2026 für das lokale Einlesen der Karte, auch per Smartphone. PoPP zwei ist für die Telemedizin gedacht und soll das Übergangsverfahren CardLink ablösen.

@@ -1,0 +1,5 @@
+Seit 2025 gilt die ePA für alle. Jede gesetzlich versicherte Person bekommt eine elektronische Patientenakte, es sei denn, sie widerspricht.
+Technisch besteht die ePA aus einem Aktensystem, das ein zugelassener Betreiber für mehrere Krankenkassen betreibt. Die Daten liegen verschlüsselt und werden in einer vertrauenswürdigen Ausführungsumgebung verarbeitet. Die Versicherten greifen über die App ihrer Kasse zu und melden sich mit der GesundheitsID an.
+Praxen, Apotheken und Krankenhäuser dürfen zugreifen, wenn ein Behandlungskontext besteht. Bisher entsteht der beim Einlesen der Gesundheitskarte. Künftig belegt ihn ein PoPP-Token.
+Die ePA wächst in Stufen. Ende 2026 kamen Medikationsplan und Push-Benachrichtigungen, Anfang 2027 folgen Volltextsuche und die Freigabe von Daten für die Forschung. Mit ePA 27 kommen Laborbefunde, danach Patientenkurzakte, Entlassbericht und Bildbefunde.
+Für die Zulassung gilt: Das Aktensystem braucht eine Produktzulassung, der Betreiber eine Bestätigung und Anbieterzulassung, und die App eine eigene Produktzulassung mit Produktgutachten oder BSI-Zertifikat.
