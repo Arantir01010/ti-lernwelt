@@ -35,7 +35,7 @@ TI.ebene({
    "id": "idpd",
    "n": "IDP-Dienst (E-Rezept)",
    "side": "right",
-   "node": null
+   "node": "idpd"
   },
   {
    "id": "aks",
@@ -65,6 +65,7 @@ TI.ebene({
     "kanal",
     "ext:kk"
    ],
+   "mod": "epa",
    "groups": [
     {
      "g": "Anmeldung und Geräte",
@@ -90,8 +91,10 @@ TI.ebene({
    ],
    "links": [
     "login",
-    "kanal"
+    "kanal",
+    "egk-login"
    ],
+   "mod": "erezept",
    "groups": [
     {
      "g": "Zugriff und Anmeldung",
@@ -115,9 +118,9 @@ TI.ebene({
    ],
    "links": [
     "ext:idp",
-    "ext:idpd",
-    "ext:egk"
+    "ext:idpd"
    ],
+   "mod": "gesundheitsid",
    "groups": [
     {
      "g": "ePA-App",
@@ -135,6 +138,54 @@ TI.ebene({
       "A_22301-02",
       "A_22302-01",
       "A_22313-01"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "egk-login",
+   "n": "Anmeldung mit eGK am IDP-Dienst",
+   "sub": "Authenticator-Modul der E-Rezept-App",
+   "d": "Ohne GesundheitsID meldet sich die E-Rezept-App mit der eGK und deren PIN am IDP-Dienst an, dem zentralen Identity Provider der TI. Das übernimmt ein Authenticator-Modul, das in der App eingebaut ist oder aus einer anderen zugelassenen App kommt. Es liest das Discovery Document des IDP-Dienstes und prüft dessen CHALLENGE_TOKEN. Es zeigt an, welche Daten weitergegeben werden, und lässt die Challenge nach Eingabe der PIN von der eGK signieren. Die Antwort schickt es verschlüsselt zurück. Mit dem Code, den es dafür erhält, holt die App das ACCESS_TOKEN für den E-Rezept-Fachdienst. Ein SSO_TOKEN erlaubt spätere Anmeldungen ohne Karte.",
+   "src": [
+    "eb-spec-idp-frontend-2-0-0",
+    "eb-spec-erp-fdv-2-6-0"
+   ],
+   "links": [
+    "erp-app",
+    "ext:idpd",
+    "ext:egk"
+   ],
+   "mod": "erezept",
+   "groups": [
+    {
+     "g": "Authenticator-Modul",
+     "a": [
+      "A_20613",
+      "A_20614",
+      "A_20917",
+      "A_20601-02",
+      "A_20600",
+      "A_19908-01",
+      "A_20525",
+      "A_20700-07",
+      "A_20526-01",
+      "A_20284-01",
+      "A_21322",
+      "A_20527"
+     ]
+    },
+    {
+     "g": "Code einlösen und Token annehmen",
+     "a": [
+      "A_20309",
+      "A_20740",
+      "A_21323",
+      "A_21324",
+      "A_20529-01",
+      "A_19938-01",
+      "A_20283-01",
+      "A_20602"
      ]
     }
    ]
@@ -209,12 +260,11 @@ TI.ebene({
   }
  ],
  "open": [
-  "BSI TR-03161: In gemSpec_ePA_FdV 3.0.0, gemSpec_eRp_FdV 2.6.0 (gelesene Teile) und gemZul_Prod_ePA_FdV 1.6.0 nicht genannt. Belegt ist nur, dass der Produktgutachter die Prüfvorschrift des BSI für ePA-FdV und E-Rezept-FdV [BSI PVePAeRp] einhalten muss und dass für den E-Rezept-Anteil eine BSI-Bestätigung nach § 360 Abs. 10 SGB V beizubringen ist. Ob diese Prüfvorschrift auf TR-03161 aufbaut, habe ich nicht geprüft, deshalb ist TR-03161 nicht genannt.",
+  "BSI TR-03161: In gemSpec_ePA_FdV 3.0.0, gemSpec_eRp_FdV 2.6.0 (gelesene Teile) und gemZul_Prod_ePA_FdV 1.6.0 nicht genannt. Belegt ist nur, dass der Produktgutachter die Prüfvorschrift des BSI für ePA-FdV und E-Rezept-FdV [BSI PVePAeRp] einhalten muss und dass für den E-Rezept-Anteil eine BSI-Bestätigung nach § 360 Abs. 10 SGB V beizubringen ist. Nicht geprüft ist, ob diese Prüfvorschrift auf TR-03161 aufbaut. Deshalb ist TR-03161 nicht genannt.",
   "Die Texte von A_24830, A_24831, A_25293, A_25237 und A_20181-01 lagen hinter der Abrufgrenze. Sie sind nur mit Titel und Prüfverfahren aus den Steckbriefen aufgenommen.",
-  "A_19482-01 steht in gemSpec_eRp_FdV 2.6.0. Im Steckbrief habe ich die Zeile nicht gesucht, deshalb fehlt das Prüfverfahren.",
-  "E-Rezept #4 (erp→vers): Der Ausdruck mit dem Rezeptcode entsteht nach meinem Verständnis in der Praxis und kommt nicht vom Fachdienst. Ich konnte das nicht belegen, weil das Abrufbudget erschöpft war. Bitte im E-Rezept-Ablauf prüfen.",
+  "A_19482-01 steht in gemSpec_eRp_FdV 2.6.0. Im Steckbrief wurde die Zeile nicht gesucht, deshalb fehlt das Prüfverfahren.",
   "Wer die E-Rezept-App anbietet, regelt gemSpec_eRp_FdV nicht. Die Versionshistorie erwähnt die Umsetzung der E-Rezept-Funktion in Kassen-Apps.",
-  "gemSpec_eRp_FdV 2.6.0 nennt einen E-Rezept-Authorization-Server und einen optionalen Gastzugang mit eGK und PIN am sektoralen IdP ohne GesundheitsID (A_28408, Parameter x-authorize-egk). Diese Änderung habe ich nicht weiter verfolgt."
+  "gemSpec_eRp_FdV 2.6.0 nennt einen E-Rezept-Authorization-Server und einen optionalen Gastzugang mit eGK und PIN am sektoralen IdP ohne GesundheitsID (A_28408, Parameter x-authorize-egk). Diese Änderung ist nicht weiter geprüft."
  ]
 });
 TI.ebene({
@@ -294,6 +344,7 @@ TI.ebene({
    "links": [
     "ext:praxis"
    ],
+   "mod": "vsdm",
    "groups": [
     {
      "g": "Speicherbereiche",
@@ -392,6 +443,7 @@ TI.ebene({
     "eb-prodt-egk-objsys-g2-1-4-7-0-0"
    ],
    "links": [],
+   "mod": "weitere",
    "groups": [
     {
      "g": "Ordner der Anwendungen",
@@ -414,11 +466,11 @@ TI.ebene({
   }
  ],
  "open": [
-  "Die Nummern zu DF.HCA, DF.ESIGN, SK.CAN, DF.NFD, DF.DPE, DF.AMTS und DF.QES stammen aus dem Produkttypsteckbrief (Stand 2022, bezogen auf Spezifikation 4.6.0). Die Spezifikation 4.7.1 konnte ich nur bis Kapitel 5.3 lesen, weil Seite und PDF nach 120.000 Zeichen abgeschnitten werden. Ein späteres Suffix in 4.7.1 kann ich nicht ausschließen.",
+  "Die Nummern zu DF.HCA, DF.ESIGN, SK.CAN, DF.NFD, DF.DPE, DF.AMTS und DF.QES stammen aus dem Produkttypsteckbrief (Stand 2022, bezogen auf Spezifikation 4.6.0). Die Spezifikation 4.7.1 war nur bis Kapitel 5.3 lesbar, weil Seite und PDF nach 120.000 Zeichen abgeschnitten werden. Ein späteres Suffix in 4.7.1 ist nicht ausgeschlossen.",
   "Texte von Card-G2-A_2862 (SK.CAN), der DF.ESIGN-Schlüssel und der Ordner DF.NFD, DF.DPE, DF.AMTS und DF.QES nicht gelesen, daher ohne Erklärung.",
-  "Dass die CAN auf die Karte aufgedruckt ist, habe ich nicht in einer Quelle geprüft. Deshalb steht es nicht im Text.",
-  "Ob Notfalldaten, persönliche Erklärungen und Medikationsplan künftig noch auf der eGK gespeichert werden, habe ich nicht geprüft. Der ePA-Leitfaden sagt nur, dass der eMP nur noch gelesen und durch den digital gestützten Medikationsprozess (dgMP) ersetzt wird.",
-  "gemSpec_eGK_Fach_VSDM (1.2.1) beschreibt das Online-Update der Karte aus VSDM 1. Dass die Karte mit VSDM 2.0 nicht mehr aktualisiert wird, steht in gemSpec_VSDM_2 (1.5.0). Wie lange beide Verfahren nebeneinander laufen, habe ich nicht geprüft."
+  "Nicht in einer Quelle geprüft: dass die CAN auf die Karte aufgedruckt ist. Deshalb steht es nicht im Text.",
+  "Nicht geprüft: ob Notfalldaten, persönliche Erklärungen und Medikationsplan künftig noch auf der eGK gespeichert werden. Der ePA-Leitfaden sagt nur, dass der eMP nur noch gelesen und durch den digital gestützten Medikationsprozess (dgMP) ersetzt wird.",
+  "gemSpec_eGK_Fach_VSDM (1.2.1) beschreibt das Online-Update der Karte aus VSDM 1. Dass die Karte mit VSDM 2.0 nicht mehr aktualisiert wird, steht in gemSpec_VSDM_2 (1.5.0). Nicht geprüft: wie lange beide Verfahren nebeneinander laufen."
  ]
 });
 TI.ebene({
@@ -446,6 +498,12 @@ TI.ebene({
    "n": "TI-Zugang zum E-Rezept-Fachdienst",
    "side": "right",
    "node": "kon"
+  },
+  {
+   "id": "idpd",
+   "n": "IDP-Dienst",
+   "side": "right",
+   "node": "idpd"
   }
  ],
  "parts": [
@@ -453,7 +511,7 @@ TI.ebene({
    "id": "abruf",
    "n": "E-Rezept-Abruf",
    "sub": "per Token oder per eGK",
-   "d": "Der Token enthält die Kennung eines E-Rezepts und einen Zugriffscode (AccessCode), damit ruft das AVS das Rezept ab und erhält ein Geheimnis (Secret) für die weiteren Schritte. Mit der eGK liest es zuerst die Versichertendaten samt Prüfungsnachweis der Onlineprüfung über den Konnektor und fragt dann die E-Rezepte der Person ab. Statt des Prüfungsnachweises kann auch ein PoPP-Token dienen.",
+   "d": "Das E-Rezept-Token enthält die Kennung eines E-Rezepts und einen Zugriffscode (AccessCode). Damit ruft das AVS das Rezept ab und erhält ein Geheimnis (Secret) für die weiteren Schritte. Mit der eGK liest es zuerst die Versichertendaten samt Prüfungsnachweis der Onlineprüfung über den Konnektor und fragt dann die E-Rezepte der Person ab. Statt des Prüfungsnachweises kann auch ein PoPP-Token dienen. Deshalb steht A_22435 im Leitfaden 1.14.0 zweimal: ohne Endung im Abschnitt VSDM für den Abruf mit Prüfungsnachweis und als A_22435-02 im Abschnitt PoPP für den Abruf mit PoPP-Token.",
    "src": [
     "eb-ilf-ps-erp-1-14-0"
    ],
@@ -474,10 +532,15 @@ TI.ebene({
      ]
     },
     {
-     "g": "Abruf per eGK",
+     "g": "Abruf per eGK mit Prüfungsnachweis",
      "a": [
       "A_22435",
-      "A_23449-02",
+      "A_23449-02"
+     ]
+    },
+    {
+     "g": "Abruf per eGK mit PoPP-Token",
+     "a": [
       "A_22435-02",
       "A_22437-02"
      ]
@@ -516,17 +579,18 @@ TI.ebene({
   {
    "id": "smcb",
    "n": "SMC-B der Apotheke",
-   "sub": "Anmeldung am E-Rezept-Fachdienst",
-   "d": "Die SMC-B weist die Apotheke als Einrichtung aus. Das AVS liest ihr Authentisierungszertifikat über den Konnektor und lässt die Challenge des Identity Providers mit der Karte signieren. So erhält es ein Zugriffstoken (ACCESS_TOKEN), das bei jedem Aufruf des Fachdienstes mitgeht.",
+   "sub": "Anmeldung über den IDP-Dienst",
+   "d": "Die SMC-B weist die Apotheke als Einrichtung aus. Das AVS liest ihr Authentisierungszertifikat über den Konnektor und lässt die Challenge des zentralen IDP-Dienstes mit der Karte signieren. So erhält es ein Zugriffstoken (ACCESS_TOKEN), das bei jedem Aufruf des Fachdienstes mitgeht.",
    "src": [
     "eb-ilf-ps-erp-1-14-0"
    ],
    "links": [
-    "ext:kon"
+    "ext:kon",
+    "ext:idpd"
    ],
    "groups": [
     {
-     "g": "Anmeldung am IdP",
+     "g": "Anmeldung am IDP-Dienst",
      "a": [
       "A_20666-02",
       "A_20665-02",
@@ -549,32 +613,38 @@ TI.ebene({
     "ext:egk",
     "ext:kon"
    ],
+   "mod": "karten",
    "groups": [
     {
      "g": "Sichere PIN-Eingabe",
      "a": [
-      "TIP1-A_2979"
+      "TIP1-A_2979",
+      "TIP1-A_3083"
      ]
     },
     {
      "g": "Verbindung zum Konnektor",
      "a": [
-      "TIP1-A_3227"
+      "TIP1-A_3227",
+      "TIP1-A_3046-01",
+      "TIP1-A_3043",
+      "A_22456"
      ]
     },
     {
      "g": "Karten",
      "a": [
-      "TIP1-A_3058"
+      "TIP1-A_3058",
+      "TIP1-A_6720"
      ]
     }
    ]
   }
  ],
  "open": [
-  "Im Leitfaden 1.14.0 steht A_22435 zweimal: ohne Suffix im Abschnitt VSDM und als A_22435-02 im Abschnitt PoPP, mit verschiedenen Titeln.",
-  "Den Abruf per eGK über eHealth-CardLink (Smartphone statt Kartenterminal) habe ich nicht geprüft.",
-  "Die Seite des Fachdienstes (gemSpec_FD_eRp), etwa die Prüfung des Prüfungsnachweises beim Abruf per eGK und die Signatur der Quittung, habe ich nicht gelesen."
+  "Nicht geprüft: der Abruf per eGK über eHealth-CardLink (Smartphone statt Kartenterminal).",
+  "Nicht gelesen: die Seite des Fachdienstes (gemSpec_FD_eRp), etwa die Prüfung des Prüfungsnachweises beim Abruf per eGK und die Signatur der Quittung.",
+  "Die Pairing-AFOs des Kartenterminals (TIP1-A_3043, TIP1-A_3046-01) und A_22456 sind nur mit Titel aus dem Steckbrief bekannt. Die Spezifikation wird vor diesen Kapiteln abgeschnitten."
  ]
 });
 TI.ebene({
@@ -616,6 +686,12 @@ TI.ebene({
    "n": "ZETA-Guard",
    "side": "right",
    "node": "zeta"
+  },
+  {
+   "id": "idpd",
+   "n": "IDP-Dienst",
+   "side": "right",
+   "node": "idpd"
   }
  ],
  "parts": [
@@ -623,7 +699,7 @@ TI.ebene({
    "id": "pvs",
    "n": "Primärsystem",
    "sub": "Anmeldung, Mandanten, VSDM 2.0",
-   "d": "Das Primärsystem ist die Software der Praxis und ruft die Fachanwendungen der TI auf. Für E-Rezept und ePA meldet es sich beim Identity Provider (IdP) mit der SMC-B an, die Signatur dafür erzeugt die Karte über den Konnektor. Für VSDM 2.0 braucht es einen ZETA-Client (Zero Trust Access, Prüfung jeder einzelnen Anfrage) und schickt ein PoPP-Token als Nachweis des Versorgungskontexts mit.",
+   "d": "Das Primärsystem ist die Software der Praxis und ruft die Fachanwendungen der TI auf. Für E-Rezept und ePA meldet es sich beim zentralen IDP-Dienst mit der SMC-B an, die Signatur dafür erzeugt die Karte über den Konnektor. Für VSDM 2.0 braucht es einen ZETA-Client (Zero Trust Access, Prüfung jeder einzelnen Anfrage) und schickt ein PoPP-Token als Nachweis des Versorgungskontexts mit.",
    "src": [
     "eb-ilf-ps-erp-1-14-0",
     "eb-ilf-ps-epa-4-0-0",
@@ -636,11 +712,12 @@ TI.ebene({
     "kt",
     "ext:kon",
     "ext:tig",
-    "ext:zeta"
+    "ext:zeta",
+    "ext:idpd"
    ],
    "groups": [
     {
-     "g": "Anmeldung am IdP",
+     "g": "Anmeldung am IDP-Dienst",
      "a": [
       "A_20666-02",
       "A_20665-02"
@@ -666,13 +743,14 @@ TI.ebene({
    "id": "erp",
    "n": "E-Rezept verordnen",
    "sub": "Bundle, QES, aktivieren, Ausdruck",
-   "d": "Das Primärsystem erstellt das E-Rezept als strukturierten Datensatz (Bundle) im Format FHIR, einem Standard für den Austausch von Gesundheitsdaten. Es lässt das Bundle über den Konnektor qualifiziert signieren und aktiviert damit den Vorgang beim E-Rezept-Fachdienst. Für die Versicherte erzeugt es einen Token mit den Zugriffsdaten, auf Wunsch als Ausdruck.",
+   "d": "Das Primärsystem erstellt das E-Rezept als strukturierten Datensatz (Bundle) im Format FHIR, einem Standard für den Austausch von Gesundheitsdaten. Es lässt das Bundle über den Konnektor qualifiziert signieren und aktiviert damit den Vorgang beim E-Rezept-Fachdienst. Für die Versicherte erzeugt es ein E-Rezept-Token mit den Zugriffsdaten, auf Wunsch als Ausdruck.",
    "src": [
     "eb-ilf-ps-erp-1-14-0"
    ],
    "links": [
     "ext:kon"
    ],
+   "mod": "erezept",
    "groups": [
     {
      "g": "Erstellen und signieren",
@@ -703,6 +781,7 @@ TI.ebene({
    "links": [
     "ext:kon"
    ],
+   "mod": "epa",
    "groups": [
     {
      "g": "Akte finden und Kanal",
@@ -742,6 +821,7 @@ TI.ebene({
     "ext:hba",
     "ext:kon"
    ],
+   "mod": "karten",
    "groups": [
     {
      "g": "Sichere PIN-Eingabe",
@@ -771,10 +851,10 @@ TI.ebene({
  ],
  "open": [
   "Die Prüfverfahren der VSDM-2.0-AFOs (Herstellererklärung) stammen aus dem Steckbrief gemSST_CS_VSDM_2, die Texte aus gemSpec_VSDM_2.",
-  "Die Pairing-AFOs des Kartenterminals (TIP1-A_3043, TIP1-A_3046-01) und A_22456 kenne ich nur mit Titel aus dem Steckbrief. Die Spezifikation wird vor diesen Kapiteln abgeschnitten.",
+  "Die Pairing-AFOs des Kartenterminals (TIP1-A_3043, TIP1-A_3046-01) und A_22456 sind nur mit Titel aus dem Steckbrief bekannt. Die Spezifikation wird vor diesen Kapiteln abgeschnitten.",
   "Der Steckbrief gemProdT_KT (12.02.2024) bezieht sich auf gemSpec_KT 3.17.0, aktuell ist 3.17.1.",
-  "Zero Trust #1 (Geräteregistrierung, TPM-Attestierung) habe ich nicht geprüft, das gehört zum ZETA-Baustein.",
-  "KIM an die Kasse #2: nicht geprüft. Hinweis zur Prüfung durch den KIM-Kollegen: Die eAU als Dokument trägt meines Wissens eine eigene Signatur der Ärztin, getrennt von der Signatur der KIM-Nachricht mit der SMC-B."
+  "Nicht geprüft: Kartenszene „Zero Trust“, Schritt 1 (Geräteregistrierung, TPM-Attestierung). Das gehört zum Baustein ZETA-Guard.",
+  "Nicht geprüft: Kartenszene „KIM an die Kasse“, Schritt 2. Offen ist auch, ob die eAU als Dokument eine eigene Signatur der Ärztin trägt, getrennt von der Signatur der KIM-Nachricht mit der SMC-B."
  ]
 });
 TI.ebene({
@@ -929,12 +1009,12 @@ TI.ebene({
   }
  ],
  "open": [
-  "Die Texte der AFOs zu DF.QES und DF.ESIGN (HBA) und zu DF.ESIGN und PIN.SMC (SMC-B) konnte ich nicht lesen, weil die Spezifikationen nach 120.000 Zeichen abgeschnitten werden. Diese AFOs stehen daher ohne Erklärung.",
+  "Nicht gelesen: die Texte der AFOs zu DF.QES und DF.ESIGN (HBA) und zu DF.ESIGN und PIN.SMC (SMC-B), weil die Spezifikationen nach 120.000 Zeichen abgeschnitten werden. Diese AFOs stehen daher ohne Erklärung.",
   "Die Titel der K_Initialisierung-AFOs des HBA stammen aus dem Steckbrief des HBA-Objektsystems (Stand 2022, bezogen auf Spezifikation 5.2.0). Die aktuelle Spezifikation ist 5.3.0.",
-  "Wie viele Signaturen nach einer PIN-Eingabe möglich sind (Datei EF.SSEC, Komfortsignatur), habe ich nicht gelesen.",
-  "Welche Stellen für welche Sektoren Kartenherausgeber sind, habe ich nur für den Öffentlichen Gesundheitsdienst (gematik) belegt.",
-  "GS-A_5020 (gemRL_TSL_SP_CP) kenne ich nur mit Titel aus den Steckbriefen von HBA und SMC-B, die aktuelle Fassung von gemRL_TSL_SP_CP habe ich nicht geöffnet.",
-  "Die Spezifikation des SMC-B-Objektsystems habe ich nicht gelesen. Die SMC-B-AFOs stammen aus dem Steckbrief gemProdT_SMC-B_G2_1, der sich auf gemSpec_SMC-B_ObjSys_G2_1 5.2.0 bezieht."
+  "Nicht gelesen: wie viele Signaturen nach einer PIN-Eingabe möglich sind (Datei EF.SSEC, Komfortsignatur).",
+  "Welche Stellen für welche Sektoren Kartenherausgeber sind, ist nur für den Öffentlichen Gesundheitsdienst (gematik) belegt.",
+  "GS-A_5020 (gemRL_TSL_SP_CP) ist nur mit Titel aus den Steckbriefen von HBA und SMC-B bekannt. Die aktuelle Fassung von gemRL_TSL_SP_CP wurde nicht geöffnet.",
+  "Nicht gelesen: die Spezifikation des SMC-B-Objektsystems. Die SMC-B-AFOs stammen aus dem Steckbrief gemProdT_SMC-B_G2_1, der sich auf gemSpec_SMC-B_ObjSys_G2_1 5.2.0 bezieht."
  ]
 });
 TI.ebene({
@@ -1208,7 +1288,7 @@ TI.ebene({
   "Für die aus der Spezifikation gelesenen AFOs A_17085, A_22970, TIP1-A_4508, TIP1-A_4509, TIP1-A_4512-06 und TIP1-A_4597 wurde das Prüfverfahren im Steckbrief nicht nachgeschlagen, das Feld check fehlt dort.",
   "Im Steckbrief gemProdT_Kon_PTV6 waren die Tabellen der Herstellererklärungen (3.1.2, 3.2.4) und der Prozessprüfung nicht lesbar. Weitere Prüfverfahren je AFO sind daher möglich. Laut Abschnitt 3.2.1 wird die Sicherheit insgesamt über eine CC-Zertifizierung nach den Schutzprofilen PP_NK und PP_KON nachgewiesen, Abschnitt 3.2.3 (Sicherheitsgutachten) betrifft nur die Herausgabe der gSMC-K.",
   "Ältere Konnektor-Steckbriefe (gemProdT_Kon_PTV5, gemProdT_Kon_PTV5Plus) wurden nicht ausgewertet. Für den Highspeed-Konnektor gelten teils neuere Fassungen derselben AFOs, zum Beispiel TIP1-A_4693-03 statt TIP1-A_4693-02.",
-  "Ablauf KIM an die Kasse #1 (kon nach vzd): Ob das Clientmodul oder das Mailprogramm der Praxis die Adresse im Verzeichnisdienst sucht, wurde nicht geprüft (gemSpec_CM_KOMLE nicht gelesen). Der Schritt wurde daher nicht bewertet.",
+  "Kartenszene „KIM an die Kasse“, Schritt 1 (Konnektor zum Verzeichnisdienst): Nicht geprüft ist, ob das Clientmodul oder das Mailprogramm der Praxis die Adresse im Verzeichnisdienst sucht (gemSpec_CM_KOMLE nicht gelesen). Der Schritt ist daher nicht bewertet.",
   "Anführungszeichen in TUC-Titeln (mal „…“, mal „…” oder „…\") sind so übernommen, wie sie im Steckbrief-PDF erkannt wurden. Typografische Abweichungen zum Original sind möglich."
  ]
 });
@@ -1431,6 +1511,12 @@ TI.ebene({
    "node": "kk"
   },
   {
+   "id": "idpd",
+   "n": "IDP-Dienst (E-Rezept für DiGA)",
+   "side": "left",
+   "node": "idpd"
+  },
+  {
    "id": "ti",
    "n": "Zentrales Netz der TI über SZZP",
    "side": "right",
@@ -1531,7 +1617,8 @@ TI.ebene({
    "links": [
     "ext:cs",
     "hsm",
-    "km"
+    "km",
+    "ext:idpd"
    ],
    "groups": [
     {
@@ -1605,6 +1692,7 @@ TI.ebene({
     "hsm",
     "fw"
    ],
+   "mod": "kim",
    "groups": [
     {
      "g": "Senden",
@@ -1724,6 +1812,7 @@ TI.ebene({
     "karte",
     "ext:zeta"
    ],
+   "mod": "zerotrust",
    "groups": [
     {
      "g": "Schutz durch ZETA",
@@ -1877,9 +1966,9 @@ TI.ebene({
  ],
  "open": [
   "Ob der PoPP-Dienst in Stufe 1 den im Konzept von 2024 angekündigten Prüfnachweis nach VSDM 1.0 für ePA und E-Rezept liefert, steht im lesbaren Teil von gemSpec_PoPP_Service 1.1.0 nicht.",
-  "PIN: Die Spezifikation erwähnt keine PIN. Die Aussage, dass keine PIN eingegeben wird, stammt aus gemKPT_PoPP 1.0.0 (Kap. 4). Kontaktlos braucht die eGK laut Konzept die CAN (Zugangsnummer auf der Karte) für das PACE-Protokoll; wie das in Stufe 1 am Kartenterminal gelöst ist, habe ich nicht geprüft.",
-  "Den Text von A_27130, A_26499, A_26468, A_26599, A_26361, A_26345, A_27046, A_26434 und A_26508-01 habe ich nicht gelesen, nur Nummer, Titel und Prüfverfahren im Produkttypsteckbrief. Dass die Tabelle mit A_26468 bis A_27613 noch zu Abschnitt 3.2.1 Produktgutachten gehört, habe ich aus dem lückenlosen Anschluss an Tabelle 6 abgeleitet; eine neue Überschrift kam in diesem Textteil nicht vor.",
-  "Prüfverfahren für A_26533, A_28529 und A_26449-01 nicht gefunden; vermutlich im Anbietertypsteckbrief gemAnbT_PoPP_Service, den ich nicht abgerufen habe.",
+  "PIN: Die Spezifikation erwähnt keine PIN. Die Aussage, dass keine PIN eingegeben wird, stammt aus gemKPT_PoPP 1.0.0 (Kap. 4). Kontaktlos braucht die eGK laut Konzept die CAN (Zugangsnummer auf der Karte) für das PACE-Protokoll; Nicht geprüft: wie das in Stufe 1 am Kartenterminal gelöst ist.",
+  "Nicht gelesen: der Text von A_27130, A_26499, A_26468, A_26599, A_26361, A_26345, A_27046, A_26434 und A_26508-01. Bekannt sind nur Nummer, Titel und Prüfverfahren im Produkttypsteckbrief. Dass die Tabelle mit A_26468 bis A_27613 noch zu Abschnitt 3.2.1 Produktgutachten gehört, ist aus dem lückenlosen Anschluss an Tabelle 6 abgeleitet. Eine neue Überschrift kam in diesem Textteil nicht vor.",
+  "Prüfverfahren für A_26533, A_28529 und A_26449-01 nicht gefunden. Sie stehen vermutlich im Anbietertypsteckbrief gemAnbT_PoPP_Service, der nicht abgerufen wurde.",
   "gemSpec_PoPP_Service wurde als gespeicherte Kopie vom 14.12.2026 gelesen. Kapitel 5.2.1.2 (Einbinden des ZETA Guard) und 6.1.1.8 (eGK-Hash-Datenbank) waren nicht vollständig lesbar."
  ]
 });
@@ -2030,6 +2119,7 @@ TI.ebene({
     "ext:tim",
     "ext:vers"
    ],
+   "mod": "timessenger",
    "groups": [
     {
      "g": "Suchen",
@@ -2062,6 +2152,7 @@ TI.ebene({
     "fhir",
     "ext:tim"
    ],
+   "mod": "timessenger",
    "groups": [
     {
      "g": "Pflege durch TI-Messenger-Anbieter",
@@ -2075,7 +2166,7 @@ TI.ebene({
   }
  ],
  "open": [
-  "Ob das KIM-Clientmodul den VZD direkt oder über den LDAP-Proxy des Konnektors abfragt, steht im lesbaren Teil von gemSpec_CM_KOMLE nicht. Die Seite wird nach etwa 120.000 Zeichen abgeschnitten. Für den Nachbarn wurde deshalb der Baustein kon gewählt, weil der Ablauf KIM an die Kasse #1 so verläuft.",
+  "Ob das KIM-Clientmodul den VZD direkt oder über den LDAP-Proxy des Konnektors abfragt, steht im lesbaren Teil von gemSpec_CM_KOMLE nicht. Die Seite wird nach etwa 120.000 Zeichen abgeschnitten. Für den Nachbarn wurde deshalb der Baustein kon gewählt, weil die Kartenszene „KIM an die Kasse“ in Schritt 1 so verläuft.",
   "Kapitel 4.5 I_Directory_Administration ist im lesbaren Teil von gemSpec_VZD nur knapp beschrieben. Wie sich Kartenherausgeber dort authentisieren, ist nicht gelesen; der Steckbrief nennt nur A_18470 zur Qualität des Client Secret.",
   "Dass das LDAP-Verzeichnis auch Einträge für Personen enthält, ist nur indirekt belegt: KOM-LE-A_2022-02 nennt Verschlüsselungszertifikate von Leistungserbringern (C.HP.ENC) aus dem Verzeichnis. Das FHIR-Directory hat ausdrücklich Einträge für Personen (Practitioner).",
   "Die Merkmale ML-123485, ML-123874, ML-123881 und ML-136887 stehen nicht im Produkttypsteckbrief. Ein Prüfverfahren ist deshalb nicht angegeben."
@@ -2100,6 +2191,12 @@ TI.ebene({
    "n": "Fachdienste, z. B. ePA-Aktensystem",
    "side": "right",
    "node": "aks"
+  },
+  {
+   "id": "diga",
+   "n": "DiGA als Fachdienst",
+   "side": "right",
+   "node": "diga"
   },
   {
    "id": "zeta",
@@ -2200,7 +2297,8 @@ TI.ebene({
    "links": [
     "ec",
     "reg",
-    "ext:fs"
+    "ext:fs",
+    "ext:diga"
    ],
    "groups": [
     {
@@ -2209,6 +2307,12 @@ TI.ebene({
       "AF_10100-02",
       "A_22609-01",
       "A_22947"
+     ]
+    },
+    {
+     "g": "Liste weitergeben (Fachdienst)",
+     "a": [
+      "AF_10116"
      ]
     }
    ]
@@ -2249,6 +2353,7 @@ TI.ebene({
     "fetch",
     "ext:zeta"
    ],
+   "mod": "zerotrust",
    "groups": [
     {
      "g": "Registrierung und Trust Marks",
@@ -2264,14 +2369,13 @@ TI.ebene({
  ],
  "open": [
   "A_22675-03, A_22677-01, A_28879, A_29667, A_22945, A_22968 und A_28986 stehen nicht im Produkttypsteckbrief PTV 2.0.0-0. Titel und Inhalt stammen nur aus der Spezifikation (PDF V1.4.3), ein Prüfverfahren ist deshalb nicht angegeben.",
-  "Wer den Federation Master betreibt, konnte ich nicht belegen. Die Nutzungsbedingungen auf dem Fachportal waren wegen des erschöpften Abrufbudgets nicht abrufbar.",
-  "Den Fachdienst-Anwendungsfall AF_10116 aus gemSpec_IDP_FD (Fachdienst gibt die IdP-Liste weiter) habe ich nicht als AFO aufgenommen, weil der genaue Titel zwischen zwei Abrufen abwich. Der Inhalt ist im Text des Teils idpl verwendet."
+  "Nicht belegt: wer den Federation Master betreibt. Die Nutzungsbedingungen auf dem Fachportal waren wegen des erschöpften Abrufbudgets nicht abrufbar."
  ]
 });
 TI.ebene({
  "node": "idp",
  "title": "Sektoraler IdP",
- "summary": "Der sektorale Identity Provider (IdP) ist der Anmeldedienst, über den eine Krankenkasse ihren Versicherten die GesundheitsID bereitstellt. Als Teilnehmer der TI-Föderation bestätigt er Fachdiensten wie dem ePA-Aktensystem, wer sich angemeldet hat, nach den Standards OAuth 2.0 und OpenID Federation. Der Fachdienst startet die Anmeldung mit einer Pushed Authorization Request (PAR), die Versicherte authentisiert sich im Authenticator-Modul auf ihrem Gerät, und der Fachdienst tauscht danach einen Autorisierungscode gegen ein verschlüsseltes ID-Token. Die Verarbeitung läuft in einer vertrauenswürdigen Ausführungsumgebung (VAU), private Schlüssel liegen in einem Hardware-Sicherheitsmodul (HSM).",
+ "summary": "Der sektorale Identity Provider (IdP) ist der Anmeldedienst, über den eine Krankenkasse ihren Versicherten die GesundheitsID bereitstellt. Als Teilnehmer der TI-Föderation bestätigt er Fachdiensten wie dem ePA-Aktensystem, wer sich angemeldet hat, nach den Standards OAuth 2.0 und OpenID Federation. Der Fachdienst startet die Anmeldung mit einem Pushed Authorization Request (PAR), die Versicherte authentisiert sich im Authenticator-Modul auf ihrem Gerät, und der Fachdienst tauscht danach einen Autorisierungscode gegen ein verschlüsseltes ID-Token. Die Verarbeitung läuft in einer vertrauenswürdigen Ausführungsumgebung (VAU), private Schlüssel liegen in einem Hardware-Sicherheitsmodul (HSM).",
  "src": [
   "eb-spec-idp-sek-3-3-0",
   "eb-spec-epa-fdv-3-0-0"
@@ -2284,10 +2388,22 @@ TI.ebene({
    "node": "vers"
   },
   {
+   "id": "idpd",
+   "n": "IDP-Dienst (E-Rezept-App mit GesundheitsID)",
+   "side": "left",
+   "node": "idpd"
+  },
+  {
    "id": "fs",
    "n": "Fachdienst, z. B. ePA-Aktensystem",
    "side": "right",
    "node": "aks"
+  },
+  {
+   "id": "diga",
+   "n": "DiGA als Fachdienst",
+   "side": "right",
+   "node": "diga"
   },
   {
    "id": "fed",
@@ -2334,7 +2450,7 @@ TI.ebene({
    "id": "par",
    "n": "PAR-Endpunkt",
    "sub": "Anmeldeanfrage des Fachdienstes",
-   "d": "Bei einer Pushed Authorization Request (PAR) schickt der Fachdienst die Daten der Anmeldung direkt an den IdP und nicht über die App. Der IdP prüft dabei das TLS-Clientzertifikat des Fachdienstes gegen dessen Entity Statement, beide Seiten weisen sich also gegenseitig aus (mTLS). Als Antwort gibt er eine kurzlebige Request-URI zurück, mit der die App das Authenticator-Modul aufruft.",
+   "d": "Bei einem Pushed Authorization Request (PAR) schickt der Fachdienst die Daten der Anmeldung direkt an den IdP und nicht über die App. Der IdP prüft dabei das TLS-Clientzertifikat des Fachdienstes gegen dessen Entity Statement, beide Seiten weisen sich also gegenseitig aus (mTLS). Als Antwort gibt er eine kurzlebige Request-URI zurück, mit der die App das Authenticator-Modul aufruft.",
    "src": [
     "eb-spec-idp-sek-3-3-0",
     "eb-spec-idp-fd-2-2-0",
@@ -2343,7 +2459,8 @@ TI.ebene({
    "links": [
     "foed",
     "authn",
-    "ext:fs"
+    "ext:fs",
+    "ext:diga"
    ],
    "groups": [
     {
@@ -2372,7 +2489,8 @@ TI.ebene({
     "par",
     "token",
     "geraet",
-    "ext:app"
+    "ext:app",
+    "ext:idpd"
    ],
    "groups": [
     {
@@ -2436,7 +2554,8 @@ TI.ebene({
    "links": [
     "authn",
     "foed",
-    "ext:fs"
+    "ext:fs",
+    "ext:diga"
    ],
    "groups": [
     {
@@ -2491,10 +2610,10 @@ TI.ebene({
   }
  ],
  "open": [
-  "A_22750-02 (Gerätebindung) ist laut Titel bis 02.01.2027 befristet. Welche Regel danach gilt, habe ich nicht geprüft.",
+  "A_22750-02 (Gerätebindung) ist laut Titel bis 02.01.2027 befristet. Nicht geprüft: welche Regel danach gilt.",
   "Kapitel 5 von gemSpec_IDP_Sek (Authenticator-Modul) lag hinter der Abrufgrenze von 120.000 Zeichen. A_22308-01, A_23389-01 und A_25138-01 sind nur mit Titel und Prüfverfahren aus dem Steckbrief aufgenommen, ohne eigene Erklärung.",
-  "A_22993 steht in gemSpec_IDP_Sek 3.3.0. Im Steckbrief habe ich die Zeile nicht sicher gefunden, deshalb fehlt das Prüfverfahren.",
-  "Im PDF des Steckbriefs fehlen durch Zeilenumbrüche Bindestriche (gematikehealth, TokenEndpunkt). Für A_22750-02, A_25138-01 und A_22654 habe ich die Schreibweise aus der Spezifikation übernommen (gematik-ehealth-loa-..., Token-Endpunkt)."
+  "A_22993 steht in gemSpec_IDP_Sek 3.3.0. Im Steckbrief wurde die Zeile nicht sicher gefunden, deshalb fehlt das Prüfverfahren.",
+  "Im PDF des Steckbriefs fehlen durch Zeilenumbrüche Bindestriche (gematikehealth, TokenEndpunkt). Für A_22750-02, A_25138-01 und A_22654 ist die Schreibweise aus der Spezifikation übernommen (gematik-ehealth-loa-..., Token-Endpunkt)."
  ]
 });
 TI.ebene({
@@ -2714,10 +2833,10 @@ TI.ebene({
  ],
  "open": [
   "Die AFO-Texte zu PEP, PDP, Policy Engine und Telemetrie stehen in gemSpec_ZETA 1.3.2 ab Kapitel 5.9. Sie waren wegen der Längenbegrenzung des Abrufs (120.000 Zeichen) weder als HTML noch als PDF oder XML lesbar. Nummern und Titel stammen deshalb aus gemVZ_Afo_ZETA_Guard; ein 'what' fehlt bei diesen AFOs.",
-  "Für A_26477 und A_27266 habe ich den Text in gemSpec_ZETA 1.0.0 gelesen (Nummer und Titel sind in 1.3.2 gleich). Ob sich der Wortlaut seither geändert hat, konnte ich nicht prüfen.",
+  "Der Text von A_26477 und A_27266 ist in gemSpec_ZETA 1.0.0 gelesen (Nummer und Titel sind in 1.3.2 gleich). Nicht geprüft: ob sich der Wortlaut seither geändert hat.",
   "Abschnitt 3.3.3 Sicherheitsgutachten von gemVZ_Afo_ZETA_Guard war nicht lesbar. A_28827, A_28803, A_28828, A_26517-01, A_28781 und A_25407 stehen nicht in den lesbaren Abschnitten 3.1.1 bis 3.3.2, ihr Prüfverfahren ist offen. AFOs aus 3.1.1 können zusätzlich in 3.3.3 stehen.",
   "Ob stationäre Primärsysteme in Stufe 1 ihren Zustand schon per TPM-Attestierung belegen müssen, ist offen. Belegt sind: Registrierung mit Attestierung (A_25432-01), Client-Schlüssel in Hardware wie TPM, Secure Enclave oder TEE (Schlüsseltabelle in gemSpec_ZETA) und in Stufe 1 eine vereinfachte Prüfung mit IP-Bindung und Impossible-Travel-Prüfung, weil dort nur Einrichtungen mit stationärem Endgerät vorgesehen sind. Der Abschnitt 'Pfad A: Token-Austausch mit Attestierung' war nicht lesbar.",
-  "Eine Reihenfolge, nach der ZETA zuerst vor VSDM 2.0 und PoPP und später vor ePA und E-Rezept kommt, fand ich in den gelesenen Teilen nicht.",
+  "Eine Reihenfolge, nach der ZETA zuerst vor VSDM 2.0 und PoPP und später vor ePA und E-Rezept kommt, steht in den gelesenen Teilen nicht.",
   "gemVZ_Afo_ZETA_Guard wurde als gespeicherte Kopie vom 10.11.2026 gelesen (Release ZETA_26_1-2)."
  ]
 });
@@ -2751,6 +2870,12 @@ TI.ebene({
    "node": "erp"
   },
   {
+   "id": "diga",
+   "n": "DiGA (stellt Dokumente ein)",
+   "side": "left",
+   "node": "diga"
+  },
+  {
    "id": "idp",
    "n": "Sektoraler IdP",
    "side": "right",
@@ -2761,6 +2886,12 @@ TI.ebene({
    "n": "Federation Master",
    "side": "right",
    "node": "fed"
+  },
+  {
+   "id": "idpd",
+   "n": "IDP-Dienst (Einrichtungen)",
+   "side": "right",
+   "node": "idpd"
   },
   {
    "id": "kk",
@@ -2789,7 +2920,8 @@ TI.ebene({
     "audit",
     "ext:ps",
     "ext:app",
-    "ext:erp"
+    "ext:erp",
+    "ext:diga"
    ],
    "groups": [
     {
@@ -2821,7 +2953,7 @@ TI.ebene({
    "id": "auth",
    "n": "Anmeldung und User Session",
    "sub": "Authorization Service, Access Gateway",
-   "d": "Versicherte melden sich in der ePA-App mit ihrer GesundheitsID beim sektoralen Identity Provider (IdP) an. Das Aktensystem tritt dabei als Fachdienst der Identitätsföderation auf und schickt eine Pushed Authorization Request (PAR), also eine vorab direkt übermittelte Anmeldeanfrage, an den IdP. Einrichtungen weisen sich mit ihrer Institutionskarte SMC-B über den zentralen IDP-Dienst aus, danach gilt eine User Session, also eine Sitzung, die nach 20 Minuten ohne Aktivität endet.",
+   "d": "Versicherte melden sich in der ePA-App mit ihrer GesundheitsID beim sektoralen Identity Provider (IdP) an. Das Aktensystem tritt dabei als Fachdienst der Identitätsföderation auf und schickt einen Pushed Authorization Request (PAR), also eine vorab direkt übermittelte Anmeldeanfrage, an den IdP. Einrichtungen weisen sich mit ihrer Institutionskarte SMC-B über den zentralen IDP-Dienst aus, ebenso das Backend einer DiGA, danach gilt eine User Session, also eine Sitzung, die nach 20 Minuten ohne Aktivität endet.",
    "src": [
     "eb-spec-aktensystem-epafueralle-2-0-0",
     "eb-spec-idp-fd-2-2-0",
@@ -2834,7 +2966,8 @@ TI.ebene({
     "ext:app",
     "ext:ps",
     "ext:idp",
-    "ext:fed"
+    "ext:fed",
+    "ext:idpd"
    ],
    "groups": [
     {
@@ -2946,7 +3079,8 @@ TI.ebene({
    "links": [
     "vau",
     "audit",
-    "ext:erp"
+    "ext:erp",
+    "ext:diga"
    ],
    "groups": [
     {
@@ -2999,12 +3133,12 @@ TI.ebene({
   }
  ],
  "open": [
-  "Kapitel 3.2 bis 3.22 der Spezifikation 2.0.0 (VAU, Befugnisverifikation, Consent Decision Management, Entitlement Management, Medical Services, Audit Event Service, Information Service, Authorization Service) lagen hinter der Lesegrenze von 120.000 Zeichen des Abrufwerkzeugs. Nummern, Titel und Prüfverfahren stammen deshalb aus dem Produkttypsteckbrief PTV 4.0.0-0. Die Texte von A_24574, A_24712-01, A_26303, A_24667, A_25281 und A_26109 habe ich in Version 1.5.0 gelesen, wo die Kennung mit Suffix gleich ist.",
-  "Für die Teile med und audit habe ich nur je einen AFO-Text gelesen. Die Texte der IG-Anforderungen (IG-MED..., IG-EPA...) habe ich nicht gefunden. gemIG_ePA_Medication 1.4.0 war unter der erwarteten Adresse nicht abrufbar, die Beschreibung des Medication Service stützt sich auf Version 1.3.2.",
+  "Kapitel 3.2 bis 3.22 der Spezifikation 2.0.0 (VAU, Befugnisverifikation, Consent Decision Management, Entitlement Management, Medical Services, Audit Event Service, Information Service, Authorization Service) lagen hinter der Lesegrenze von 120.000 Zeichen des Abrufwerkzeugs. Nummern, Titel und Prüfverfahren stammen deshalb aus dem Produkttypsteckbrief PTV 4.0.0-0. Die Texte von A_24574, A_24712-01, A_26303, A_24667, A_25281 und A_26109 sind in Version 1.5.0 gelesen, wo die Kennung mit Suffix gleich ist.",
+  "Für die Teile med und audit ist nur je ein AFO-Text gelesen. Die Texte der IG-Anforderungen (IG-MED..., IG-EPA...) wurden nicht gefunden. gemIG_ePA_Medication 1.4.0 war unter der erwarteten Adresse nicht abrufbar, die Beschreibung des Medication Service stützt sich auf Version 1.3.2.",
   "Prüfverfahren für A_30357, A_30358, A_30373, A_30374, A_30390 und A_30403 nicht ermittelt. Im sichtbaren Teil des Produkttypsteckbriefs stehen sie nicht, die Anbieter-AFOs stehen vermutlich im Anbietertypsteckbrief gemAnbT_Aktensystem_ePA.",
-  "Zero Trust #4 (Zielbild: ePA und E-Rezept folgen): Einen Beleg für diesen Plan habe ich nicht gefunden. Belegt ist nur, dass die aktuellen Steckbriefe (ePA_27 und E-Rezept_1_6_8) gemSpec_ZETA nicht in ihrer Dokumentenliste führen.",
-  "App-Login mit GesundheitsID #3: gemSpec_IDP_FD verlangt die Pushed Authorization Request (AF_10117) und die Veröffentlichung von TLS-Client-Schlüsseln für sektorale IdPs (A_23183). Dass die PAR selbst per mTLS läuft, steht im gelesenen Teil nicht ausdrücklich. Die übrigen App-Login-Schritte passen zu gemSpec_IDP_FD und habe ich nicht beanstandet.",
-  "Dass Einrichtungen sich mit der SMC-B über den IDP-Dienst anmelden, stammt aus gemILF_PS_ePA 4.0.0 (A_24882-01, A_20665-02, A_24766). Die AFO-Titel dazu habe ich nicht geprüft und deshalb nicht aufgeführt."
+  "Kartenszene „Zero Trust“, Schritt 4 (Zielbild: ePA und E-Rezept folgen): Für diesen Plan wurde kein Beleg gefunden. Belegt ist nur, dass die aktuellen Steckbriefe (ePA_27 und E-Rezept_1_6_8) gemSpec_ZETA nicht in ihrer Dokumentenliste führen.",
+  "Kartenszene „App-Login mit GesundheitsID“, Schritt 3: gemSpec_IDP_FD verlangt den Pushed Authorization Request (AF_10117) und die Veröffentlichung von TLS-Client-Schlüsseln für sektorale IdPs (A_23183). Dass der PAR selbst per mTLS läuft, steht im gelesenen Teil nicht ausdrücklich. Die übrigen Schritte der Szene passen zu gemSpec_IDP_FD.",
+  "Dass Einrichtungen sich mit der SMC-B über den IDP-Dienst anmelden, stammt aus gemILF_PS_ePA 4.0.0 (A_24882-01, A_20665-02, A_24766). Die Anforderungen an die Anmeldung zeigt die Innenansicht IDP-Dienst. A_24882-01 ist nicht aufgeführt, weil ihr Titel nicht geprüft ist."
  ]
 });
 TI.ebene({
@@ -3053,7 +3187,7 @@ TI.ebene({
    "id": "idpd",
    "n": "IDP-Dienst",
    "side": "right",
-   "node": null
+   "node": "idpd"
   }
  ],
  "parts": [
@@ -3255,6 +3389,7 @@ TI.ebene({
     "vau",
     "ext:aks"
    ],
+   "mod": "epa",
    "groups": [
     {
      "g": "Daten bereitstellen",
@@ -3276,11 +3411,11 @@ TI.ebene({
   }
  ],
  "open": [
-  "Kapitel 6 von gemSpec_FD_eRp 2.6.0 (Task, Communication, AuditEvent, ePA Medication Service) lag hinter der Lesegrenze von 120.000 Zeichen. Auch Version 2.0.0 reichte nicht bis dorthin. Für die Workflow-AFOs (A_19019-01, A_19025-03, A_19029-06, A_19167-04, A_19168-01, A_19225-02, A_19231-02, A_19233-06, A_19248-05) und die Communication-AFOs habe ich daher nur Nummer, Titel und Prüfverfahren aus dem Steckbrief. Den Ablauf habe ich in der öffentlichen API-Dokumentation der gematik (Repository gematik/api-erp) geprüft.",
+  "Kapitel 6 von gemSpec_FD_eRp 2.6.0 (Task, Communication, AuditEvent, ePA Medication Service) lag hinter der Lesegrenze von 120.000 Zeichen. Auch Version 2.0.0 reichte nicht bis dorthin. Für die Workflow-AFOs (A_19019-01, A_19025-03, A_19029-06, A_19167-04, A_19168-01, A_19225-02, A_19231-02, A_19233-06, A_19248-05) und die Communication-AFOs sind daher nur Nummer, Titel und Prüfverfahren aus dem Steckbrief bekannt. Die Reihenfolge der Schritte ist in der öffentlichen API-Dokumentation der gematik geprüft (Repository gematik/api-erp).",
   "Der Teil com hat keinen gelesenen AFO-Text, der Teil task nur einen (A_19390-01).",
-  "Texte von A_25925, A_25971, A_25972 und A_25935 habe ich in gemF_eRp_ePA 1.2.1 (2024) gelesen. Die Kennungen sind im aktuellen Steckbrief gleich. A_25928 hatte dort kein Suffix, aktuell gilt A_25928-01, deren Text ich nicht gelesen habe. Den Text von A_25951-01 habe ich nicht gelesen, das Verhalten bei Widerspruch steht aber in Kapitel 5.5.1 von gemSpec_FD_eRp 2.6.0.",
+  "Die Texte von A_25925, A_25971, A_25972 und A_25935 sind in gemF_eRp_ePA 1.2.1 (2024) gelesen. Die Kennungen sind im aktuellen Steckbrief gleich. A_25928 hatte dort kein Suffix, aktuell gilt A_25928-01. Deren Text ist nicht gelesen, ebenso der Text von A_25951-01. Das Verhalten bei Widerspruch steht aber in Kapitel 5.5.1 von gemSpec_FD_eRp 2.6.0.",
   "Prüfverfahren für A_19683, A_19711-01, A_19713, A_19390-01, A_20704, A_20765-02 und A_20974-01 nicht ermittelt.",
-  "Dass die Quittung signiert ist, ist durch die API-Dokumentation (erp_abrufen.adoc) belegt. Den AFO-Text von A_19233-06 habe ich nicht gelesen."
+  "Dass die Quittung signiert ist, ist durch die API-Dokumentation (erp_abrufen.adoc) belegt. Der AFO-Text von A_19233-06 ist nicht gelesen."
  ]
 });
 TI.ebene({
@@ -3473,9 +3608,9 @@ TI.ebene({
   "Die Texte zu Entschlüsselung und Signaturprüfung (KOM-LE-A_2042, KOM-LE-A_2045, KOM-LE-A_2048-03) und KOM-LE-A_2025-02 liegen im abgeschnittenen Teil von gemSpec_CM_KOMLE. Nummer, Titel und Prüfverfahren stammen aus dem Steckbrief, ein eigener Satz fehlt deshalb.",
   "Die Länge der Karenzzeit beim Löschen im KAS (A_19385-03) war nicht lesbar.",
   "Zur Größe: Der Mail Server lehnt Nachrichten über 21 MiB ab (A_24022-02), größere Inhalte laufen über den KAS. Laut Konfigurationstabelle in gemSpec_FD_KOMLE muss KIM 1.5 mindestens 500 MB netto unterstützen. Eine genaue Obergrenze ist im Text deshalb bewusst nicht genannt.",
-  "Ob Krankenkassen ihre KIM-Nachrichten über einen Basis-Consumer abholen (Ablauf KIM an die Kasse #4), habe ich nicht geprüft. Der Teil per POP3 stimmt.",
+  "Nicht geprüft: ob Krankenkassen ihre KIM-Nachrichten über einen Basis-Consumer abholen (Kartenszene „KIM an die Kasse“, Schritt 4). Das Abholen per POP3 ist belegt.",
   "Ob die Prüfung der Berechtigung beim Account Manager mit SMC-B oder Telematik-ID erfolgt, steht im gelesenen Systemüberblick nicht.",
-  "Das Beispiel eAU im heutigen Text und im Ablauf habe ich nicht in einer gematik-Quelle nachgelesen, weil das Abrufkontingent erschöpft war. Die Spezifikationen nennen den Inhalt einer Nachricht nicht."
+  "Nicht in einer Quelle der gematik nachgelesen: das Beispiel eAU im Text und in der Kartenszene, weil das Abrufkontingent erschöpft war. Die Spezifikationen nennen den Inhalt einer Nachricht nicht."
  ]
 });
 TI.ebene({
@@ -3522,7 +3657,7 @@ TI.ebene({
    "id": "idpd",
    "n": "Zentraler IDP-Dienst",
    "side": "right",
-   "node": null
+   "node": "idpd"
   }
  ],
  "parts": [
@@ -3723,12 +3858,12 @@ TI.ebene({
   }
  ],
  "open": [
-  "Push-Gateway: Laut gemSpec_TI-M_Basis benachrichtigt der Messenger-Proxy das vom Client gewählte Push-Gateway. Kapitel 5.4 zu Push-Benachrichtigungen liegt im abgeschnittenen Teil der Seite. Die Steckbriefe nennen A_22808-01 \"Push-Benachrichtigungen Timing\" und A_25034 \"TI-M Fachdienst - Push Notifications Datenschutz\" (beide Sicherheitsgutachten in gemProdT_TI-M_FD_Pro) sowie A_22965-01 \"Push-Benachrichtigungen Messenger-Anbieter\" (Sicherheitsgutachten in gemAnbT_TI-M_Pro). Texte und Quelldokument habe ich nicht gelesen, deshalb gibt es keinen eigenen Teil und keinen Nachbarn dafür.",
+  "Push-Gateway: Laut gemSpec_TI-M_Basis benachrichtigt der Messenger-Proxy das vom Client gewählte Push-Gateway. Kapitel 5.4 zu Push-Benachrichtigungen liegt im abgeschnittenen Teil der Seite. Die Steckbriefe nennen A_22808-01 \"Push-Benachrichtigungen Timing\" und A_25034 \"TI-M Fachdienst - Push Notifications Datenschutz\" (beide Sicherheitsgutachten in gemProdT_TI-M_FD_Pro) sowie A_22965-01 \"Push-Benachrichtigungen Messenger-Anbieter\" (Sicherheitsgutachten in gemAnbT_TI-M_Pro). Texte und Quelldokument sind nicht gelesen, deshalb gibt es keinen eigenen Teil und keinen Nachbarn dafür.",
   "Texte zur Föderationsprüfung (AF_10064-02, A_25532-01, A_25636) liegen in Kapitel 5.2.1 von gemSpec_TI-M_Basis im abgeschnittenen Teil. Nur Nummer, Titel und Prüfverfahren aus dem Steckbrief.",
   "Zu A_25354 ist nur eine Kurzfassung gelesen, der Satz zum Inhalt fehlt deshalb.",
-  "Die Anforderungsliste von gemSpec_TI-M_Basis nennt A_26436 \"Bereitstellung im Internet\" beim Registrierungs-Dienst. Ob und wie weit der TI-Messenger über das Internet statt über das TI-Netz läuft, habe ich nicht gelesen. Für die Zone des Bausteins könnte das wichtig sein.",
+  "Die Anforderungsliste von gemSpec_TI-M_Basis nennt A_26436 \"Bereitstellung im Internet\" beim Registrierungs-Dienst. Nicht gelesen: ob und wie weit der TI-Messenger über das Internet statt über das TI-Netz läuft. Für die Zone des Bausteins könnte das wichtig sein.",
   "Die Prüfverfahren der Registrierungs-AFOs stammen aus dem Anbietertypsteckbrief gemAnbT_TI-M_Pro, nicht aus einem Produkttypsteckbrief.",
-  "A_30239 steht nicht im Steckbrief gemProdT_TI-M_Client_Pro (PTV 1.1.0-0), deshalb ohne Prüfverfahren. Die Prüfverfahren der Anforderungen aus gemSpec_TI-M_ePA konnte ich nicht mehr in den ePA-Steckbriefen prüfen, weil das Abrufkontingent erschöpft war."
+  "A_30239 steht nicht im Steckbrief gemProdT_TI-M_Client_Pro (PTV 1.1.0-0), deshalb ohne Prüfverfahren. Die Prüfverfahren der Anforderungen aus gemSpec_TI-M_ePA sind nicht in den ePA-Steckbriefen geprüft, weil das Abrufkontingent erschöpft war."
  ]
 });
 TI.ebene({
@@ -3803,16 +3938,18 @@ TI.ebene({
    "id": "zc",
    "n": "ZETA-Client des Primärsystems",
    "sub": "Anmeldung mit SM(C)-B über ZETA",
-   "d": "Die gesamte Kommunikation mit dem Fachdienst läuft über den ZETA-Client des Primärsystems. Die Einrichtung authentisiert sich mit einem durch die SM(C)-B signierten JWT und DPoP. Zusätzlich zu TLS verschlüsselt ein ZETA/ASL-Kanal, eine weitere Verschlüsselungsschicht, die Inhalte bis in den Guard des Fachdienstes.",
+   "d": "Die gesamte Kommunikation mit dem Fachdienst läuft über den ZETA-Client des Primärsystems. Die Einrichtung authentisiert sich mit einem durch die SM(C)-B signierten JWT und DPoP. Zusätzlich zu TLS verschlüsselt ein ZETA/ASL-Kanal, eine weitere Verschlüsselungsschicht, die Inhalte bis in den Guard des Fachdienstes. ASL steht laut gemSpec_ZETA für Application Security Layer.",
    "src": [
     "eb-spec-vsdm-2-1-5-0",
     "eb-sst-cs-vsdm-2-1-2-1-0",
-    "eb-spec-zeta-1-0-0"
+    "eb-spec-zeta-1-0-0",
+    "spec-zeta"
    ],
    "links": [
     "cs",
     "guard"
    ],
+   "mod": "zerotrust",
    "groups": [
     {
      "g": "Über ZETA kommunizieren",
@@ -3845,6 +3982,7 @@ TI.ebene({
     "rs",
     "ext:popp"
    ],
+   "mod": "zerotrust",
    "groups": [
     {
      "g": "PoPP-Token prüfen",
@@ -3900,8 +4038,8 @@ TI.ebene({
  "open": [
   "Prüfverfahren der Anforderungen an HTTP-Proxy und Autorisierungsserver des Fachdienstes (A_27329, A_27330, A_26743, A_26746, A_26985, A_26733) nicht gefunden: Sie stehen nicht im lesbaren Teil von gemProdT_VSDM_2_FD, und gemAnbT_VSDM_2_FD war nur bis Abschnitt 3.1.3 lesbar.",
   "gemSpec_VSDM_2 legt nicht fest, ob die Kasse den Fachdienst selbst betreibt oder einen Dienstleister beauftragt.",
-  "Den Text von A_26701, A_26702, A_26710-02, A_26726, A_25339, A_27014-03, A_26985 und A_26733 habe ich nicht gelesen.",
-  "A_26724 verweist auf einen eigenen Steckbrief für den ZETA-Client im Primärsystem; dessen Namen und Inhalt habe ich nicht geprüft.",
+  "Nicht gelesen: der Text von A_26701, A_26702, A_26710-02, A_26726, A_25339, A_27014-03, A_26985 und A_26733.",
+  "A_26724 verweist auf einen eigenen Steckbrief für den ZETA-Client im Primärsystem. Name und Inhalt dieses Steckbriefs sind nicht geprüft.",
   "Die Erklärung des ZETA/ASL-Kanals als Verschlüsselung bis in den Guard stützt sich auf A_26731 (HTTP-Proxy, ZETA/ASL) in gemSpec_VSDM_2 und auf gemSpec_ZETA 1.0.0 (A_26480, Server-Seite im HTTP-Proxy)."
  ]
 });
@@ -3925,9 +4063,21 @@ TI.ebene({
   },
   {
    "id": "bc",
-   "n": "Basis-Consumer (KIM)",
+   "n": "Basis-Consumer (KIM, Netzzugang)",
    "side": "left",
    "node": "bc"
+  },
+  {
+   "id": "idpd",
+   "n": "IDP-Dienst",
+   "side": "left",
+   "node": "idpd"
+  },
+  {
+   "id": "diga",
+   "n": "DiGA (Freischaltcode)",
+   "side": "left",
+   "node": "diga"
   },
   {
    "id": "aks",
@@ -3968,6 +4118,7 @@ TI.ebene({
    "links": [
     "ext:aks"
    ],
+   "mod": "epa",
    "groups": [
     {
      "g": "Aktenkonten verwalten",
@@ -3991,21 +4142,35 @@ TI.ebene({
    "id": "diga",
    "n": "DiGA-Verordnungen im E-Rezept",
    "sub": "Kostenträger, Flowtype 162",
-   "d": "Verordnungen für digitale Gesundheitsanwendungen (DiGA) laufen als Flowtype 162 über den E-Rezept-Fachdienst. Die versicherte Person weist die Verordnung ihrer Kasse zu, die Kasse ruft sie ab, prüft den Anspruch und hinterlegt einen Freischaltcode als Abgabedaten. Danach erhält sie eine vom Fachdienst signierte Quittung.",
+   "d": "Verordnungen für digitale Gesundheitsanwendungen (DiGA) laufen als Flowtype 162 über den E-Rezept-Fachdienst. Die versicherte Person weist die Verordnung ihrer Kasse zu. Die Kasse meldet sich über den Basis-Consumer mit ihrer SM-B am IDP-Dienst an, ruft die Verordnung ab, prüft den Anspruch und hinterlegt einen Freischaltcode als Abgabedaten. Danach erhält sie eine vom Fachdienst signierte Quittung.",
    "src": [
     "eb-f-erp-diga-1-0-0",
     "eb-api-erp-docs-erp-diga-adoc",
     "eb-ilf-ps-erp-1-14-0",
-    "eb-sst-cs-erp-ktr-1-3-0-0"
+    "eb-sst-cs-erp-ktr-1-3-0-0",
+    "spec-bc"
    ],
    "links": [
-    "ext:erp"
+    "ext:erp",
+    "ext:bc",
+    "ext:idpd",
+    "ext:diga"
    ],
+   "mod": "diga",
    "groups": [
+    {
+     "g": "Anmeldung am IDP-Dienst",
+     "a": [
+      "A_20661-01",
+      "A_20668-01",
+      "A_20673-02"
+     ]
+    },
     {
      "g": "Verordnung abrufen",
      "a": [
-      "A_20661-01",
+      "A_18617-01",
+      "A_18511-01",
       "A_19741-01",
       "A_19558-01"
      ]
@@ -4013,7 +4178,15 @@ TI.ebene({
     {
      "g": "Abgabe dokumentieren",
      "a": [
-      "A_26004-01"
+      "A_26004-01",
+      "A_18514-01"
+     ]
+    },
+    {
+     "g": "Rückgabe und Nachricht",
+     "a": [
+      "A_18512-01",
+      "A_19013-01"
      ]
     }
    ]
@@ -4044,12 +4217,527 @@ TI.ebene({
   }
  ],
  "open": [
-  "Dass die Kasse ihren VSDM-2-Fachdienst selbst oder über einen Dienstleister betreibt und KIM-Nachrichten über einen Basis-Consumer empfängt, habe ich nicht selbst geprüft. Auch den Schritt KIM an die Kasse #5 (Entschlüsselung mit dem Schlüssel der Kasse) habe ich nicht geprüft. Das liegt bei den Bausteinen vsdm, kim und bc.",
-  "Dass die Kasse die ePA-App anbietet, habe ich nicht direkt belegt. gemSpec_TI-M_ePA nennt die ePA-App nur als Frontend des Versicherten, in das der TI-Messenger eingebunden wird.",
+  "Nicht geprüft: dass die Kasse ihren VSDM-2-Fachdienst selbst oder über einen Dienstleister betreibt und KIM-Nachrichten über einen Basis-Consumer empfängt. Auch Schritt 5 der Kartenszene „KIM an die Kasse“ (Entschlüsselung mit dem Schlüssel der Kasse) ist nicht geprüft. Das gehört zu den Bausteinen VSDM 2.0, KIM-Fachdienst und Basis-Consumer.",
+  "Nicht direkt belegt: dass die Kasse die ePA-App anbietet. gemSpec_TI-M_ePA nennt die ePA-App nur als Frontend des Versicherten, in das der TI-Messenger eingebunden wird.",
   "Die Texte von A_30607, A_30608 und A_19394-08 in gemILF_PS_ePA 4.0.0 lagen hinter der Lesegrenze und sind nicht gelesen.",
-  "Prüfverfahren 'Konformitätsbestätigung' für die Kostenträger-AFOs stammt aus der Tabellenüberschrift der beiden gemSST-Steckbriefe. Für A_25690 habe ich kein Prüfverfahren ermittelt.",
-  "Eine weitere AFO aus gemSST_CS_ePA_KTR (A_30609) habe ich weggelassen, weil ihr Titel den Namen einer Organisation enthält.",
-  "Die Titel der AFOs zum sektoralen IdP (A_22242-01, A_22243 in gemSpec_IDP_Sek) habe ich nicht geprüft und deshalb nicht aufgeführt.",
-  "Der Teil dienste hat nur eine belegte AFO (A_25690). Weitere AFOs zum TI-Messenger für Versicherte und zur GesundheitsID habe ich nicht mit Titel und Fassung geprüft und deshalb weggelassen."
+  "Prüfverfahren 'Konformitätsbestätigung' für die Kostenträger-AFOs stammt aus der Tabellenüberschrift der beiden gemSST-Steckbriefe. Für A_25690 ist kein Prüfverfahren ermittelt.",
+  "Eine weitere AFO aus gemSST_CS_ePA_KTR (A_30609) ist weggelassen, weil ihr Titel den Namen einer Organisation enthält.",
+  "Die Titel der AFOs zum sektoralen IdP (A_22242-01, A_22243 in gemSpec_IDP_Sek) sind nicht geprüft und deshalb nicht aufgeführt.",
+  "Der Teil dienste hat nur eine belegte AFO (A_25690). Weitere AFOs zum TI-Messenger für Versicherte und zur GesundheitsID sind nicht mit Titel und Fassung geprüft und deshalb weggelassen."
+ ]
+});
+TI.ebene({
+ "node": "idpd",
+ "title": "IDP-Dienst",
+ "summary": "Der IDP-Dienst ist der zentrale Identity Provider der TI. Ein Identity Provider prüft, wer sich anmeldet, und stellt dafür ein Token aus, also einen signierten Nachweis. Einrichtungen weisen sich mit dem Schlüssel ihrer Institution aus: Praxis und Apotheke mit ihrer SMC-B über den Konnektor, die Krankenkasse mit ihrer SM-B über den Basis-Consumer. Die E-Rezept-App meldet ihre Nutzerin mit eGK und PIN an. Wählt die Nutzerin stattdessen die GesundheitsID, leitet der IDP-Dienst die Anmeldung über die App an den sektoralen IdP ihrer Kasse weiter. Der E-Rezept-Fachdienst verlangt bei jedem Aufruf ein ACCESS_TOKEN des IDP-Dienstes und liest daraus die Rolle. Für die ePA holt sich ein Clientsystem, etwa das Backend einer DiGA, beim IDP-Dienst einen Code und reicht ihn beim Aktensystem ein. Diese Innenansicht zeigt die Anforderungen an die Seite, die sich anmeldet. Die Anforderungen an den Dienst selbst stehen in gemSpec_IDP_Dienst und sind nicht im AFO-Verzeichnis.",
+ "src": [
+  "diga-idp-dienst",
+  "eb-spec-idp-frontend-2-0-0",
+  "eb-ilf-ps-erp-1-14-0",
+  "eb-f-erp-diga-1-0-0",
+  "spec-fd-erp",
+  "diga-sst-epa"
+ ],
+ "ext": [
+  {
+   "id": "vers",
+   "n": "E-Rezept-App (eGK oder GesundheitsID)",
+   "side": "left",
+   "node": "vers"
+  },
+  {
+   "id": "praxis",
+   "n": "Praxis mit SMC-B",
+   "side": "left",
+   "node": "praxis"
+  },
+  {
+   "id": "apo",
+   "n": "Apotheke mit SMC-B",
+   "side": "left",
+   "node": "apo"
+  },
+  {
+   "id": "kk",
+   "n": "Krankenkasse mit SM-B",
+   "side": "left",
+   "node": "kk"
+  },
+  {
+   "id": "erp",
+   "n": "E-Rezept-Fachdienst",
+   "side": "right",
+   "node": "erp"
+  },
+  {
+   "id": "aks",
+   "n": "ePA-Aktensystem",
+   "side": "right",
+   "node": "aks"
+  },
+  {
+   "id": "diga",
+   "n": "DiGA-Backend (ePA)",
+   "side": "right",
+   "node": "diga"
+  },
+  {
+   "id": "idp",
+   "n": "Sektoraler IdP (GesundheitsID)",
+   "side": "right",
+   "node": "idp"
+  }
+ ],
+ "parts": [
+  {
+   "id": "discovery",
+   "n": "Discovery",
+   "sub": "Endpunkte und Schlüssel des Dienstes",
+   "d": "Am Anfang jeder Anmeldung steht das Discovery Document des IDP-Dienstes. Darin stehen seine Endpunkte und Schlüssel. Es verweist auch auf den Schlüssel PUK_AUTH, mit dem man die Challenges des Dienstes prüft. Das Authenticator-Modul der E-Rezept-App liest das Dokument regelmäßig neu ein, spätestens alle 24 Stunden. Die Signatur des Dokuments prüft es mit dem Zertifikat C.FD.SIG des IDP-Dienstes, das die Rolle oid_idpd tragen muss.",
+   "src": [
+    "eb-spec-idp-frontend-2-0-0"
+   ],
+   "links": [
+    "challenge",
+    "ext:vers"
+   ],
+   "mod": "erezept",
+   "groups": [
+    {
+     "g": "Discovery Document laden und prüfen",
+     "a": [
+      "A_20613",
+      "A_20614"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "n": "Challenge und Signatur",
+   "sub": "Nachweis mit eGK, SMC-B oder SM-B",
+   "d": "Auf eine Anmeldeanfrage antwortet der IDP-Dienst mit einem CHALLENGE_TOKEN, also einer signierten Aufgabe, und mit dem user_consent, der Liste der Daten, die weitergegeben werden. Die anfragende Seite prüft die Signatur und lässt die Challenge mit dem Schlüssel ihrer Identität signieren. In der E-Rezept-App ist das die eGK nach Eingabe der PIN, die App schickt die Antwort verschlüsselt an den IDP-Dienst. Praxis, Apotheke und das Backend einer DiGA nutzen ihre SMC-B über den Konnektor, die Krankenkasse ihre SM-B über den Basis-Consumer. Wählt die Nutzerin in der E-Rezept-App die GesundheitsID, leitet der IDP-Dienst die Anmeldung über die App an den sektoralen IdP weiter. Den Code von dort gibt die App danach an den IDP-Dienst zurück.",
+   "src": [
+    "eb-spec-idp-frontend-2-0-0",
+    "eb-ilf-ps-erp-1-14-0",
+    "diga-sst-epa",
+    "spec-bc"
+   ],
+   "links": [
+    "discovery",
+    "token",
+    "ext:vers",
+    "ext:praxis",
+    "ext:apo",
+    "ext:kk",
+    "ext:diga",
+    "ext:idp"
+   ],
+   "mod": "erezept",
+   "groups": [
+    {
+     "g": "E-Rezept-App mit eGK",
+     "a": [
+      "A_20601-02",
+      "A_20600",
+      "A_19908-01",
+      "A_20525",
+      "A_20700-07",
+      "A_20526-01"
+     ]
+    },
+    {
+     "g": "Weiterleitung zur GesundheitsID",
+     "a": [
+      "A_22299-01",
+      "A_22302-01"
+     ]
+    },
+    {
+     "g": "Clientsysteme mit SMC-B oder SM-B",
+     "a": [
+      "A_20661-01",
+      "A_24944-01",
+      "A_20662-01",
+      "A_20663-02",
+      "A_20666-02",
+      "A_20665-02",
+      "A_24751",
+      "A_17578-04",
+      "A_20667-02"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "token",
+   "n": "Token",
+   "sub": "Code einlösen, ACCESS_TOKEN, SSO_TOKEN",
+   "d": "Nach der geprüften Antwort gibt der IDP-Dienst einen Autorisierungscode aus, den AUTHORIZATION_CODE. Die E-Rezept-App löst ihn am Token-Endpunkt ein und schickt dabei den KEY_VERIFIER mit. Er fasst ihren geheimen CODE_VERIFIER und einen Token-Key zusammen. Nur wer den CODE_VERIFIER kennt, kann den Code einlösen. Zurück kommen ein ID_TOKEN und ein ACCESS_TOKEN. Das ACCESS_TOKEN legen App und Clientsysteme beim Fachdienst vor, der E-Rezept-Fachdienst liest daraus bei jedem Aufruf die Rolle. Ein SSO_TOKEN erlaubt der App spätere Anmeldungen ohne Karte, sie muss es sicher speichern. Ein ePA-Clientsystem reicht seinen Code dagegen im verschlüsselten Kanal beim Aktensystem ein.",
+   "src": [
+    "eb-spec-idp-frontend-2-0-0",
+    "eb-ilf-ps-erp-1-14-0",
+    "spec-fd-erp",
+    "diga-sst-epa"
+   ],
+   "links": [
+    "challenge",
+    "ext:vers",
+    "ext:erp",
+    "ext:aks"
+   ],
+   "mod": "erezept",
+   "groups": [
+    {
+     "g": "Code einlösen (E-Rezept-App)",
+     "a": [
+      "A_20527",
+      "A_20740",
+      "A_20309",
+      "A_21323",
+      "A_21324",
+      "A_20529-01"
+     ]
+    },
+    {
+     "g": "Code und ACCESS_TOKEN (Clientsysteme)",
+     "a": [
+      "A_20668-01",
+      "A_20673-02"
+     ]
+    },
+    {
+     "g": "Token annehmen und vorlegen",
+     "a": [
+      "A_19938-01",
+      "A_20283-01",
+      "A_20602",
+      "A_19390-01"
+     ]
+    },
+    {
+     "g": "SSO_TOKEN",
+     "a": [
+      "A_20917",
+      "A_20284-01",
+      "A_21322"
+     ]
+    }
+   ]
+  }
+ ],
+ "open": [
+  "Nicht im AFO-Verzeichnis: die Anforderungen an den IDP-Dienst selbst aus gemSpec_IDP_Dienst 2.2.0, etwa A_20524-07 und A_22271-04 zu den Claims im Token. Diese Innenansicht zeigt deshalb nur die Anforderungen an die Seite, die sich anmeldet.",
+  "Nicht geprüft: wofür der IDP-Dienst den Token-Key verwendet. Belegt ist nur, dass die E-Rezept-App ihn erzeugt und mit dem CODE_VERIFIER im KEY_VERIFIER zusammenfasst (A_21323, A_21324).",
+  "Nicht geprüft: wie lange AUTHORIZATION_CODE, ACCESS_TOKEN und SSO_TOKEN des IDP-Dienstes gültig sind.",
+  "Viele Anforderungen an das Authenticator-Modul stehen nur in gemSpec_IDP_Frontend und nicht im Produkttypsteckbrief der E-Rezept-App. Für sie ist dort kein eigenes Prüfverfahren genannt.",
+  "Auch Praxen melden sich für die ePA über den IDP-Dienst an (gemILF_PS_ePA 4.0.0). Anmelde-AFOs, die nur in diesem Leitfaden stehen, etwa A_24882-01, sind nicht aufgeführt, weil ihre Titel nicht geprüft sind."
+ ]
+});
+TI.ebene({
+ "node": "diga",
+ "title": "DiGA",
+ "summary": "Eine digitale Gesundheitsanwendung (DiGA) ist eine Anwendung, auf die Versicherte nach § 33a SGB V Anspruch haben, wenn das BfArM sie in sein Verzeichnis aufgenommen hat (§ 139e SGB V). Mit der TI hat eine DiGA an vier Stellen zu tun: Versicherte melden sich mit ihrer GesundheitsID an, das Backend der DiGA stellt mit Einwilligung Daten in die ePA ein, die Verordnung kann als E-Rezept über die Krankenkasse laufen, und ab 01.07.2027 müssen bestimmte Hilfsmittel und Implantate ihre Daten auch an DiGA übermitteln können. Für die Anbindung an die TI bestätigt die gematik jede DiGA in einem eigenen Verfahren nach § 327 SGB V.",
+ "src": [
+  "diga-sgbv-33a",
+  "sgbv-139e",
+  "diga-digav-7",
+  "diga-digav-6a",
+  "eb-f-erp-diga-1-0-0",
+  "diga-sgbv-374a",
+  "diga-zul-best"
+ ],
+ "ext": [
+  {
+   "id": "vers",
+   "n": "E-Rezept-App der Versicherten",
+   "side": "left",
+   "node": "vers"
+  },
+  {
+   "id": "kk",
+   "n": "Krankenkasse (Freischaltcode)",
+   "side": "left",
+   "node": "kk"
+  },
+  {
+   "id": "hm",
+   "n": "Hilfsmittel und Implantate",
+   "side": "left",
+   "node": null
+  },
+  {
+   "id": "fed",
+   "n": "Federation Master",
+   "side": "right",
+   "node": "fed"
+  },
+  {
+   "id": "idp",
+   "n": "Sektoraler IdP (GesundheitsID)",
+   "side": "right",
+   "node": "idp"
+  },
+  {
+   "id": "idpd",
+   "n": "IDP-Dienst",
+   "side": "right",
+   "node": "idpd"
+  },
+  {
+   "id": "kon",
+   "n": "Konnektor mit SMC-B",
+   "side": "right",
+   "node": "kon"
+  },
+  {
+   "id": "aks",
+   "n": "ePA-Aktensystem",
+   "side": "right",
+   "node": "aks"
+  }
+ ],
+ "parts": [
+  {
+   "id": "gid",
+   "n": "Anmeldung mit GesundheitsID",
+   "sub": "Relying Party der TI-Föderation",
+   "d": "Nach § 7 Abs. 5 DiGAV müssen sich Versicherte in der DiGA mit ihrer GesundheitsID anmelden können. Die DiGA ist dafür eine Relying Party der TI-Föderation. Sie prüft die Identität also nicht selbst, sondern verlässt sich auf den sektoralen IdP der Kasse. Ihr Backend holt die signierte Liste der IdPs beim Federation Master und schickt einen Pushed Authorization Request an den gewählten IdP. Nach der Anmeldung löst es den Code ein und prüft das ID_TOKEN. Die AFOs stammen aus gemSpec_IDP_FD 2.2.0. Der Anwendungssteckbrief gemAnw_DiGA verweist noch auf Version 2.1.0.",
+   "src": [
+    "diga-digav-7",
+    "eb-spec-idp-fd-2-2-0",
+    "diga-anw"
+   ],
+   "links": [
+    "ext:fed",
+    "ext:idp"
+   ],
+   "mod": "diga",
+   "groups": [
+    {
+     "g": "IdP-Liste und Anfrage",
+     "a": [
+      "AF_10116",
+      "A_23033",
+      "AF_10117",
+      "A_23048",
+      "A_23004-01",
+      "A_23183",
+      "A_23500"
+     ]
+    },
+    {
+     "g": "Code einlösen und ID_TOKEN prüfen",
+     "a": [
+      "AF_10118",
+      "ML-133236",
+      "A_23194",
+      "A_23195",
+      "A_23049",
+      "A_23005",
+      "A_28484",
+      "A_22860-02",
+      "ML-133237",
+      "A_23035"
+     ]
+    },
+    {
+     "g": "Datenschutz und Sitzung",
+     "a": [
+      "A_23050",
+      "A_23078",
+      "A_23204"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "epa",
+   "n": "Schnittstelle zur ePA",
+   "sub": "ePA-Clientsystem im Backend",
+   "d": "Nach § 6a DiGAV muss eine DiGA ihre Daten mit Einwilligung der Versicherten in die ePA übermitteln können. Ihr Backend arbeitet dafür als ePA-Clientsystem nach dem Steckbrief gemSST_CS_ePA_DiGA 1.2.0-0. Es findet das Aktensystem mit der Akte und baut einen verschlüsselten Kanal bis in dessen vertrauenswürdige Ausführungsumgebung (VAU) auf. Über den IDP-Dienst meldet es sich mit einer SMC-B an und stellt dann das Dokument ein. Das Aktensystem prüft Titel und Format und legt Dokumente einer DiGA automatisch im passenden Ordner ab. Fast alle AFOs weist der Hersteller mit einer Konformitätsbestätigung nach, A_16187 und A_25392-01 mit einer Herstellererklärung. A_25392-01 betrifft laut Titel die Nutzung der Vorlage der gematik für die Testfallmatrix.",
+   "src": [
+    "diga-digav-6a",
+    "diga-sst-epa",
+    "fl-epa-diga-folien"
+   ],
+   "links": [
+    "ext:aks",
+    "ext:idpd",
+    "ext:kon"
+   ],
+   "mod": "diga",
+   "groups": [
+    {
+     "g": "Akte finden",
+     "a": [
+      "A_24380-01",
+      "A_24447",
+      "A_24435-02",
+      "A_24439-02",
+      "A_25146",
+      "A_26259-01",
+      "A_26260",
+      "A_24445",
+      "A_24344"
+     ]
+    },
+    {
+     "g": "VAU-Kanal und TLS",
+     "a": [
+      "A_24494",
+      "A_15549-01",
+      "A_24500",
+      "A_24502",
+      "A_24913",
+      "A_24428",
+      "A_24608",
+      "A_24622",
+      "A_24624-01",
+      "A_24958",
+      "A_24623",
+      "A_24627",
+      "A_24628-01",
+      "A_24629",
+      "A_24633",
+      "A_24767",
+      "A_24773"
+     ]
+    },
+    {
+     "g": "Anmeldung über den IDP-Dienst",
+     "a": [
+      "A_24760",
+      "A_24944-01",
+      "A_20662-01",
+      "A_20663-02",
+      "A_20666-02",
+      "A_20665-02",
+      "A_24751",
+      "A_20667-02",
+      "A_20668-01",
+      "A_24766",
+      "A_24401-01"
+     ]
+    },
+    {
+     "g": "Dokument vorbereiten und einstellen",
+     "a": [
+      "A_14932-02",
+      "A_14253-01",
+      "A_22515-02",
+      "A_24505-01",
+      "A_26443",
+      "A_19957",
+      "A_16187",
+      "A_24661-04",
+      "A_14418-01",
+      "A_24998-01",
+      "A_22470-06"
+     ]
+    },
+    {
+     "g": "Prüfung im Aktensystem",
+     "a": [
+      "A_25188-02",
+      "A_23369-04",
+      "A_24864-06",
+      "A_25233",
+      "A_22994-01"
+     ]
+    },
+    {
+     "g": "Ergebnis und Fehlermeldung",
+     "a": [
+      "A_14691",
+      "A_23131-01",
+      "A_14179"
+     ]
+    },
+    {
+     "g": "Test",
+     "a": [
+      "A_25392-01"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rezept",
+   "n": "Verordnung und Freischaltcode",
+   "sub": "E-Rezept, Flowtype 162",
+   "d": "Eine DiGA kann elektronisch verordnet werden, in einem eigenen Ablauf des E-Rezept-Fachdienstes, dem Flowtype 162. Für Ärztinnen und Ärzte ist das bisher freiwillig. Statt einer Apotheke ruft die Krankenkasse die Verordnung ab, prüft den Anspruch und hinterlegt einen Freischaltcode. In ihrer E-Rezept-App weist die Versicherte die Verordnung der Kasse zu und sieht dort später den Code. Das kann auch die App ihrer Krankenkasse sein. Mit dem Code schaltet sie die DiGA frei. Der Hersteller der DiGA hat keinen Zugriff auf den Fachdienst. Die AFOs dieses Teils richten sich deshalb an Praxis, Fachdienst, E-Rezept-App und Kasse.",
+   "src": [
+    "eb-f-erp-diga-1-0-0",
+    "diga-kbv-pn",
+    "eb-ilf-ps-erp-1-14-0",
+    "spec-fd-erp",
+    "eb-spec-erp-fdv-2-6-0"
+   ],
+   "links": [
+    "ext:kk",
+    "ext:vers"
+   ],
+   "mod": "diga",
+   "groups": [
+    {
+     "g": "Praxis verordnet",
+     "a": [
+      "A_28862",
+      "A_26373"
+     ]
+    },
+    {
+     "g": "Fachdienst prüft",
+     "a": [
+      "A_25990",
+      "A_25991",
+      "A_25993",
+      "A_26003-01"
+     ]
+    },
+    {
+     "g": "E-Rezept-App",
+     "a": [
+      "A_26007",
+      "A_26013"
+     ]
+    },
+    {
+     "g": "Krankenkasse liefert den Code",
+     "a": [
+      "A_18617-01",
+      "A_18511-01",
+      "A_26004-01",
+      "A_18514-01",
+      "A_18512-01",
+      "A_19013-01"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hddt",
+   "n": "Gerätedaten (HDDT)",
+   "sub": "Hilfsmittel und Implantate, ab 01.07.2027",
+   "d": "Ab 01.07.2027 müssen Hilfsmittel und Implantate, die Daten über öffentliche Netze an ihren Hersteller oder an Dritte senden, diese Daten mit Einwilligung der Versicherten auch an gelistete DiGA übermitteln können (§ 374a SGB V). Die technischen Festlegungen trifft das Kompetenzzentrum für Interoperabilität im Gesundheitswesen, das BfArM führt ein Verzeichnis der Schnittstellen. Der Implementierungsleitfaden Health Device Data Transfer (HDDT) 1.0.1 vom 30.04.2026 deckt Diabetes-Selbstmanagement, Lungenfunktion und Blutdruck ab. AFOs der gematik gibt es für diesen Teil nicht.",
+   "src": [
+    "diga-sgbv-374a",
+    "hddt-ig",
+    "diga-hddt-roadmap"
+   ],
+   "links": [
+    "ext:hm"
+   ],
+   "mod": "diga",
+   "groups": []
+  }
+ ],
+ "open": [
+  "Für den Teil Gerätedaten gibt es keine AFOs der gematik. Nicht geprüft: ob die Festlegungen zu HDDT eigene prüfbare Anforderungen enthalten.",
+  "Nicht geprüft: welche Form des TI-Zugangs ein DiGA-Hersteller für die ePA nutzt, etwa Konnektor oder TI-Gateway. Belegt ist die Anmeldung mit einer SMC-B über den IDP-Dienst (gemSST_CS_ePA_DiGA).",
+  "Die Bezugsversion für die Anmeldung ist uneinheitlich: gemAnw_DiGA 2.1.0 verweist auf gemSpec_IDP_FD 2.1.0, die AFOs hier stammen aus Version 2.2.0. Vier Nummern haben dort eine neue Endung, sechs fehlen ganz. Die Liste steht im Modul „DiGA in der TI“.",
+  "A_20667 steht im Steckbrief gemSST_CS_ePA_DiGA zweimal, als A_20667-02 und als A_20667-03. Aufgeführt ist nur A_20667-02, weil nur sie im AFO-Verzeichnis steht.",
+  "Nicht im AFO-Verzeichnis und deshalb nicht aufgeführt: die Anforderungen zum E-Rezept für DiGA in gemSpec_IDP_Dienst (A_20524-07, A_22271-04) und gemSpec_IDP_FD (A_20297-07)."
  ]
 });

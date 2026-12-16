@@ -7,12 +7,16 @@
 <meta name="description" content="Interaktive Lernwebseite zur Telematikinfrastruktur: gematik-Produkte von der eGK bis Zero Trust, Landkarte, Roadmap, Zulassung, Sicherheitsgutachten und BSI TR-03161. Mit Lernpfad, Lernzielen, Simulationen, Quiz und Quellen.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='6.5' fill='%231d1d1f'/%3E%3Cpath d='M7.5 15.5 12 8l4.5 7.5Z' fill='none' stroke='%23fff' stroke-width='1.7' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='8' r='2' fill='%23fff'/%3E%3Ccircle cx='7.5' cy='15.5' r='2' fill='%23fff'/%3E%3Ccircle cx='16.5' cy='15.5' r='2' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='6.5' fill='%23111113'/%3E%3Cpath d='M7.5 15.5 12 8l4.5 7.5Z' fill='none' stroke='%23fff' stroke-width='1.7' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='8' r='2.2' fill='%23FD5107'/%3E%3Ccircle cx='7.5' cy='15.5' r='2.2' fill='%23FD5107'/%3E%3Ccircle cx='16.5' cy='15.5' r='2.2' fill='%23FD5107'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/karte.css">
 <link rel="stylesheet" href="css/ebenen.css">
 <link rel="stylesheet" href="css/flows.css">
+<link rel="stylesheet" href="css/afosim.css">
 <link rel="stylesheet" href="css/quellen.css">
+<!-- Weitere Stylesheets oberhalb ergänzen. css/theme.css (Schriften und Farben) bleibt das letzte. -->
+<link rel="stylesheet" href="css/theme.css">
 <script>try{var t=localStorage.getItem('tiw-theme');if(t)document.documentElement.dataset.theme=JSON.parse(t)}catch(e){}</script>
 </head>
 <body>
@@ -33,8 +37,8 @@
       <a href="#quellen" data-nav="quellen">Quellen</a>
     </nav>
     <div class="top-tools">
-      <button class="searchbtn" id="searchBtn" type="button" aria-label="Suchen (Taste /)"><span class="sb-i"></span><span class="sb-t">Suchen</span><kbd>/</kbd></button>
       <button class="ibtn" id="themeBtn" type="button" aria-label="Hell oder dunkel umschalten"></button>
+      <button class="searchbtn" id="searchBtn" type="button" aria-label="Suchen (Taste /)"><span class="sb-i"></span><span class="sb-t">Suchen</span><kbd>/</kbd></button>
       <button class="ibtn menubtn" id="menuBtn" type="button" aria-label="Menü öffnen"></button>
     </div>
   </div>
@@ -50,7 +54,7 @@
       <p class="foot-small">Stand der Recherche: <span id="standFoot">Dezember 2026</span>. Fortschritt und Einstellungen bleiben nur in diesem Browser (localStorage). Die Seite lädt keine Inhalte von fremden Servern und überträgt keine Daten.</p>
     </div>
     <nav class="foot-nav" aria-label="Weitere Seiten">
-      <a href="#pfad">Lernpfad</a><a href="#karte">Landkarte</a><a href="#simulator">Ablauf-Simulator</a><a href="#afo">AFO-Verzeichnis</a><a href="#roadmap">Roadmap</a><a href="#glossar">Glossar</a><a href="#quellen">Quellen</a><a href="#sprecher">Sprechertexte</a>
+      <a href="#pfad">Lernpfad</a><a href="#karte">Landkarte</a><a href="#simulator">Ablauf-Simulator</a><a href="#pruefstand">AFO-Prüfstand</a><a href="#afo">AFO-Verzeichnis</a><a href="#roadmap">Roadmap</a><a href="#glossar">Glossar</a><a href="#quellen">Quellen</a><a href="#sprecher">Sprechertexte</a>
     </nav>
   </div>
 </footer>
@@ -64,8 +68,9 @@
 </div>
 
 <dialog class="dlg search-dlg" id="searchDlg" aria-label="Suche">
-  <div class="sd-head"><span class="sd-i"></span><input id="q" type="search" placeholder="Module, Begriffe, Roadmap durchsuchen" autocomplete="off" spellcheck="false" aria-label="Suchbegriff" aria-controls="results"><button class="ibtn sd-x" id="searchClose" type="button" aria-label="Suche schließen"></button></div>
+  <div class="sd-head"><span class="sd-i"></span><input id="q" type="search" placeholder="Module, Bausteine, AFOs, Abläufe und Begriffe durchsuchen" autocomplete="off" spellcheck="false" aria-label="Suchbegriff" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="results"><button class="ibtn sd-x" id="searchClose" type="button" aria-label="Suche schließen"></button></div>
   <div class="sd-res" id="results" role="listbox" aria-label="Suchergebnisse"></div>
+  <p class="sr" id="sdLive" aria-live="polite" aria-atomic="true"></p>
   <p class="sd-hint"><kbd>↑</kbd><kbd>↓</kbd> auswählen · <kbd>Enter</kbd> öffnen · <kbd>Esc</kbd> schließen</p>
 </dialog>
 
@@ -91,6 +96,7 @@
 <script src="data/produkte.js"></script>
 <script src="data/ebenen.js"></script>
 <script src="data/flows.js"></script>
+<script src="data/afosim.js"></script>
 <!-- Module: neue Datei anlegen und hier eine Zeile ergänzen. Reihenfolge innerhalb einer Stufe über "order". -->
 <script src="modules/s0-orientierung.js"></script>
 <script src="modules/s1-spielregeln.js"></script>
@@ -105,6 +111,7 @@
 <script src="js/quellen.js"></script>
 <script src="js/ebenen.js"></script>
 <script src="js/flows.js"></script>
+<script src="js/afosim.js"></script>
 <script src="audio/manifest.js"></script>
 <script src="js/tts.js"></script>
 <script src="js/app.js"></script>

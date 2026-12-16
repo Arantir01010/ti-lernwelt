@@ -68,10 +68,10 @@ Wenn du die TI schon kennst, lies zuerst die Grundbegriffe der Zulassung und beg
 
 TI.module({
   id: 'ueberblick', stage: 0, order: 2, title: 'Die TI als Landkarte', minutes: 12, icon: 'map',
-  short: 'Fünf Zonen, die wichtigsten Bausteine und ihre Abläufe in einer 3D-Karte.',
+  short: 'Fünf Zonen, die wichtigsten Bausteine und animierte Kartenszenen in einer 3D-Karte.',
   goals: [
     'Du kannst die fünf Zonen der TI benennen und jedem Baustein eine Zone zuordnen.',
-    'Du verfolgst einen Ablauf, etwa das E-Rezept, über alle beteiligten Bausteine.',
+    'Du verfolgst eine Kartenszene, etwa das E-Rezept, über alle beteiligten Bausteine.',
     'Du weißt, warum man vor jeder Prüfung die Systemgrenze zeichnet.'
   ],
   pre: ['start-hier'],
@@ -102,8 +102,11 @@ ${BOX(`<ul>
 <li><b>Identität:</b> Sie stellt auf Verlangen eine GesundheitsID bereit ${S('sgbv-291')}.</li>
 <li><b>Kommunikation:</b> Sie empfängt etwa die elektronische Arbeitsunfähigkeitsbescheinigung über KIM ${S('sgbv-295')}, angebunden über den Basis-Consumer.</li>
 </ul>`, 'Wo steht die Krankenkasse?')}
-<h2>Probier die Abläufe aus</h2>
-<p>Wähle in der Karte einen Ablauf, etwa „E-Rezept“ oder „ePA-Zugriff in der Praxis“. Die Datenpakete laufen Schritt für Schritt über die beteiligten Bausteine. Ein Klick auf einen Baustein zeigt eine Kurzbeschreibung und führt zum passenden Modul. Keine Sorge, wenn dir noch nicht alle Begriffe etwas sagen: Jeder Baustein bekommt später ein eigenes Modul.</p>
+<h2>Probier die Kartenszenen aus</h2>
+<p>Wähle in der Karte eine Kartenszene, etwa „E-Rezept“ oder „ePA-Zugriff in der Praxis“. Die Datenpakete laufen Schritt für Schritt über die beteiligten Bausteine. Wählst du einen Baustein, zeigt die Karte eine Kurzbeschreibung und einen Link zum passenden Modul. Keine Sorge, wenn dir noch nicht alle Begriffe etwas sagen: Jeder Baustein bekommt später ein eigenes Modul.</p>
+<h2>Vom Baustein bis zur Anforderung</h2>
+<p>Die Karte hier ist eine kleine Fassung der <a href="#karte">Landkarte</a>. Dort öffnest du jeden Baustein in drei Ebenen. Ebene 1 zeigt den Baustein mit seinen Teilen. Ebene 2 zeigt einen Teil mit seinen wichtigsten Anforderungen der gematik, kurz AFOs, nach Gruppen geordnet. Ebene 3 zeigt eine einzelne AFO mit ihrem Dokument, einer Erklärung in eigenen Worten, dem Prüfverfahren und den Stellen, an denen sie sonst vorkommt, etwa im Simulator.</p>
+<p>Der <a href="#simulator">Ablauf-Simulator</a> spielt Abläufe wie das E-Rezept für eine DiGA Schritt für Schritt durch: mit jeder Nachricht, den AFOs zu jedem Schritt und typischen Fehlerfällen. Alle AFOs der Lernwelt findest du mit Suche und Filtern im <a href="#afo">AFO-Verzeichnis</a>.</p>
 ${GUT(`<p>Bevor du irgendetwas prüfst, zeichne die <b>Systemgrenze</b>: Welche Bausteine gehören zum Prüfgegenstand, welche sind Umgebung? Im Gutachten muss eindeutig sein, ob etwa das Aktensystem, die App oder der Betrieb im Rechenzentrum begutachtet wird. Diese Karte ist eine gute Vorlage für die Skizze.</p>`)}
 `,
   narration: `Stell dir die Telematikinfrastruktur als Landkarte mit fünf Zonen vor.
@@ -112,7 +115,7 @@ In der Mitte liegt der Zugang zur TI. Das ist ein Konnektor in der Praxis, ein T
 Dahinter liegt die zentrale Plattform: Zertifikate und Vertrauenslisten, der Verzeichnisdienst, die Föderation der Identitäten und der Dienst für den Nachweis des Patientenkontakts.
 Ganz rechts die Fachdienste: ePA-Aktensysteme, der E-Rezept-Fachdienst, KIM, der TI-Messenger und die Stammdatendienste der Krankenkassen.
 Und wo steht die Krankenkasse? Sie gibt die Gesundheitskarte aus, betreibt selbst oder über Dienstleister den Fachdienst für die Stammdaten, bietet ihren Versicherten die ePA und eine App an, stellt auf Wunsch die GesundheitsID bereit und empfängt zum Beispiel Arbeitsunfähigkeitsbescheinigungen über KIM.
-Wähle in der Karte einen Ablauf und beobachte, welchen Weg die Daten nehmen. Und merke dir für jede Prüfung: Zuerst wird die Systemgrenze gezeichnet.`,
+Wähle in der Karte eine Szene und beobachte, welchen Weg die Daten nehmen. Jeden Baustein kannst du auf der Landkarte öffnen, über seine Teile bis zu den einzelnen Anforderungen der gematik. Im Ablauf-Simulator gehst du Abläufe Schritt für Schritt durch. Und merke dir für jede Prüfung: Zuerst wird die Systemgrenze gezeichnet.`,
   quiz: [
     { q: 'Wo ist die Telematikinfrastruktur gesetzlich geregelt?', a: ['Im BSI-Gesetz', 'Im Elften Kapitel des SGB V (§§ 306 ff.)', 'In der DSGVO'], c: 1, e: 'Die §§ 306 ff. SGB V regeln TI, gematik, Zulassung und Anwendungen.' },
     { q: 'Welche Komponente bindet eine Praxis klassisch an die TI an?', a: ['Der Konnektor', 'Der Verzeichnisdienst', 'Die ePA-App'], c: 0, e: 'Alternativ gibt es das TI-Gateway im Rechenzentrum.' },

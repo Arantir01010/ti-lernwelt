@@ -1,0 +1,84 @@
+/* Landkarte (js/ti3d.js): Touch, Bühnenhöhe, Beschriftungen, Knöpfe in der Bühne, Kartenszenen, Liste der Bausteine, 2D-Skizze.
+   Lädt direkt nach style.css. Farben und Schriften nur über die Variablen aus theme.css.
+   Aufbau: 1 Bühne · 2 Beschriftungen · 3 Knöpfe und Hinweise in der Bühne · 4 Kartenszenen · 5 Liste · 6 Skizze und Raster */
+
+/* 1 Bühne: senkrechtes Wischen scrollt die Seite; ein Finger dreht nur waagerecht, zwei Finger zoomen (ti3d.js).
+   Gilt für die ganze Bühne, also auch auf den Beschriftungen. */
+.stagewrap canvas,.stagewrap .st-3d{touch-action:pan-y}
+/* Breite Karte: Höhe aus ti3d.js (Fensterhöhe abzüglich Kopf und Szenen-Knöpfe) */
+.map3dhost .stagewrap.full.fit-h{--st-h:var(--st-fit)}
+
+/* 2 Beschriftungen: Lage setzt ti3d.js per transform; drei Formen: ganz, nur Titel (f-c), Kurzform (f-s) */
+.st-3d .nl,.st-3d .zl,.st-3d .el{left:0;top:0;transform:none}
+.nl .nl-s{display:none}
+.nl.f-c small{display:none}
+.nl.f-s .nl-t,.nl.f-s small{display:none}
+.nl.f-s .nl-s{display:inline}
+.zl{transition:opacity .2s}
+.zl.cl{opacity:0}
+/* Erklärung an einer hervorgehobenen Verbindung */
+.el{position:absolute;z-index:1;max-width:210px;padding:4px 8px;border-radius:8px;font:400 11.5px/1.35 var(--f);color:var(--ink);background:var(--top);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px var(--accent);pointer-events:none;white-space:normal;transition:opacity .15s}
+.el.cl{opacity:0}
+
+/* 3 In der Bühne: Ansicht zurücksetzen, Hinweis zum Zoomen, Link zum Ablauf-Simulator in der Erklärung */
+.m3-reset{position:absolute;z-index:3;top:12px;left:12px;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px 0 11px;border:0;border-radius:999px;background:var(--bg);color:var(--ink);font:400 13.5px/1 var(--f);box-shadow:inset 0 0 0 1px var(--line),var(--shadow);cursor:pointer}
+.m3-reset[hidden]{display:none}
+.m3-reset .ico{width:16px;height:16px}
+.m3-reset:hover{box-shadow:inset 0 0 0 1.5px var(--accent),var(--shadow)}
+.m3-hint{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);padding:9px 16px;border-radius:999px;background:color-mix(in srgb,var(--ink) 86%,transparent);color:var(--bg);font:400 14px/1.2 var(--f);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}
+.m3-hint.on{opacity:1}
+.caption .csim{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;color:var(--link)}
+.caption .csim[hidden]{display:none}
+.caption .csim .ico,.nodeinfo .csim .ico{width:14px;height:14px;flex:none}
+.nodeinfo .csim{display:inline-flex;align-items:center;gap:6px}
+
+/* 4 Kartenszenen: Knöpfe, „Alles zeigen“ als Textknopf, Satz zum Ablauf-Simulator */
+.scen{align-items:center}
+.scen-l{margin-right:2px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.scen .scen-all{margin-left:auto;padding:0 6px;background:none;box-shadow:none;color:var(--link);font-weight:700}
+.scen .scen-all:hover{box-shadow:none;text-decoration:underline}
+.scen-note{margin:10px 0 0;max-width:none;font-size:14px;line-height:1.45;color:var(--ink2)}
+.stagewrap.eb-in~.scen-note{display:none}
+
+/* 5 Alle Bausteine als Liste: aufklappbar, auf Handy und Tablet anfangs offen (ti3d.js) */
+.map3dhost details.ez{display:block;margin:14px 0 0;border-top:1px solid var(--hair)}
+.ez>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 2px;list-style:none;cursor:pointer;font-size:15px;font-weight:700;color:var(--ink)}
+.ez>summary::-webkit-details-marker{display:none}
+.ez>summary .ico{width:18px;height:18px;color:var(--ink2)}
+.ez>summary::after{content:"";width:7px;height:7px;margin:0 0 3px 4px;border-right:2px solid var(--ink3);border-bottom:2px solid var(--ink3);transform:rotate(45deg);transition:transform .2s}
+.ez[open]>summary::after{margin-bottom:-3px;transform:rotate(225deg)}
+.ez>summary:hover{color:var(--link)}
+.ez .ez-t{margin:2px 0 10px}
+
+/* 6 Skizze (Startseite, ohne WebGL) und Raster für schmale Bildschirme */
+.m2 path.m2-e{fill:none}
+.m2 .m2-dash{stroke-dasharray:6 5}
+.m2 .m2-dot{stroke-dasharray:1.5 5;stroke-linecap:round;stroke-width:1.6}
+.m2 .m2-hit{fill:transparent;stroke:none}
+.m2 a.m2-zk:hover .m2-gate,.m2 a.m2-zk:focus-visible .m2-gate{opacity:1;stroke-width:3}
+.m2-grid{display:none;gap:16px}
+.m2-gh{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.m2-gh i{flex:none;width:9px;height:9px;border-radius:3px}
+.m2-gc{display:flex;flex-wrap:wrap;gap:8px}
+.m2-gk{display:flex;flex-direction:column;justify-content:center;min-height:44px;max-width:100%;padding:6px 12px;border:0;border-radius:12px;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);font:inherit;text-align:left;text-decoration:none}
+.m2-gk b{font-size:14px;font-weight:700;line-height:1.25}
+.m2-gk span{font-size:12px;line-height:1.3;color:var(--ink2)}
+a.m2-gk:hover,button.m2-gk:hover{box-shadow:inset 0 0 0 1.5px var(--accent);text-decoration:none}
+.m2-gk.m2-gz-z{box-shadow:none;border:1.5px dashed var(--accent)}
+.m2-gk.dim{opacity:.45}
+.m2-gk.sel{box-shadow:inset 0 0 0 2px var(--accent)}
+@media (max-width:620px){
+  svg.m2{display:none}
+  .m2-grid{display:grid}
+}
+/* ohne WebGL auf Touch-Geräten: Kacheln statt verkleinerter Skizze, damit jedes Ziel 44 px hoch ist (die Startseite zeigt die Skizze dort in Originalgröße, style.css) */
+@media (pointer:coarse) and (min-width:621px){
+  .nogl-on svg.m2{display:none}
+  .nogl-on .m2-grid{display:grid}
+}
+@media (pointer:coarse){
+  .m3-reset{min-height:44px;padding:0 16px 0 13px}
+}
+@media (prefers-reduced-motion:reduce){
+  .m3-hint,.zl,.el,.ez>summary::after{transition:none}
+}

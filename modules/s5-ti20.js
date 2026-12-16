@@ -83,7 +83,7 @@ TI.module({
 <h2>Was im Token steht</h2>
 <p>Das Token ist ein vom PoPP-Dienst signiertes JSON Web Token. Es enthält unter anderem die Krankenversichertennummer, das Institutionskennzeichen der Kasse, die Telematik-ID und die Berufsgruppe der Einrichtung, den Zeitpunkt des Nachweises und die Nachweismethode ${S('spec-popp')}. Wie lange nach der Ausstellung ein Token akzeptiert wird, entscheidet jede Anwendung selbst ${S('kpt-popp')}.</p>
 ${WARN(`<p>Das PoPP-Konzept von 2024 sah vor, das Token per DPoP an den Client zu binden, der es abgerufen hat ${S('kpt-popp')}. In der Spezifikation in Version 1.1.0 findet sich keine solche Bindung des PoPP-Tokens. Per DPoP gebunden ist dort das Zugriffstoken von ZETA ${S('spec-popp')}. Zitiere im Gutachten deshalb immer die Spezifikation in der geltenden Version, nicht das Konzept.</p>`, 'Konzept und Spezifikation unterscheiden sich')}
-<h2>Ablauf</h2>
+<h2>Schritt für Schritt</h2>
 <ol class="steps">
 <li>Das Primärsystem meldet sich über den ZETA-Guard des PoPP-Dienstes an, mit der Institutionsidentität der Einrichtung ${S('spec-popp')}.</li>
 <li>Die eGK wird gelesen, am Kartenterminal oder per NFC. Sie authentisiert sich direkt gegenüber dem PoPP-Dienst (Card-to-Card). Eine PIN-Eingabe findet nicht statt ${S('kpt-popp')}.</li>
@@ -152,7 +152,7 @@ TI.module({
 <tr><td>Zugang</td><td>VPN über Konnektor oder TI-Gateway</td><td>ZETA-Guard vor dem Fachdienst</td></tr>
 <tr><td>Nachweis des Kontakts</td><td>Prüfungsnachweis mit Prüfziffer</td><td>PoPP-Token</td></tr>
 </table></div>
-<h2>Ablauf</h2>
+<h2>Schritt für Schritt</h2>
 ${MAP3D('vsdm', ['egk', 'praxis', 'popp', 'zeta', 'vsdm'])}
 <ol class="steps">
 <li>Das Primärsystem meldet sich über ZETA beim PoPP-Dienst an. Die eGK wird gelesen, authentisiert sich Card-to-Card, und der PoPP-Dienst stellt ein Token aus.</li>
@@ -173,7 +173,7 @@ ${ZUL([
 ${GUT(`<p>Für Krankenkassen bedeutet VSDM 2.0 einen neuen, hochverfügbaren Fachdienst mit den Stammdaten aller Versicherten, erreichbar über einen eigenen ZETA-Guard. Prüfrelevant sind Verfügbarkeit, Mandantentrennung bei Dienstleistern, das Einspielen der signierten Richtlinien, Protokollierung und die Reihenfolge der Verfahren: Ohne bestätigtes Sicherheitsgutachten gibt es keine Produktzulassung.</p>`)}
 `,
   narration: `Mit VSDM 2.0 holt die Praxis die Versichertenstammdaten online beim Fachdienst der Krankenkasse. Die Karte wird nicht mehr beschrieben.
-Der Ablauf verbindet alles, was du in dieser Stufe gelernt hast. Das Praxissystem meldet sich über ZETA beim PoPP-Dienst an, die Gesundheitskarte wird gelesen, und der Dienst stellt ein Token aus. Dann fragt das Praxissystem über den ZETA-Guard beim Fachdienst an und legt das Token vor. Der Guard prüft Client, Gerät und Richtlinie, der Fachdienst prüft das Token, und die aktuellen Daten kommen zurück.
+Der Abruf der Stammdaten verbindet alles, was du in dieser Stufe gelernt hast. Das Praxissystem meldet sich über ZETA beim PoPP-Dienst an, die Gesundheitskarte wird gelesen, und der Dienst stellt ein Token aus. Dann fragt das Praxissystem über den ZETA-Guard beim Fachdienst an und legt das Token vor. Der Guard prüft Client, Gerät und Richtlinie, der Fachdienst prüft das Token, und die aktuellen Daten kommen zurück.
 Den Fachdienst betreibt die Kasse selbst oder ein Dienstleister, der auch mehrere Kassen bedienen kann. Vor jedem Fachdienst steht ein eigener ZETA-Guard. Die Reihenfolge der Zulassung ist festgelegt: zuerst ein bestätigtes Sicherheitsgutachten, dann die Produktzulassung, danach die Anbieterzulassung.
 VSDM 2.0 wird kontrolliert in Betrieb genommen und ist laut Roadmap in der Hypercare. Die alte Variante läuft parallel weiter.`,
   quiz: [
