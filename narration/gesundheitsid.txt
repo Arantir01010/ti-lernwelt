@@ -1,5 +1,5 @@
-Die GesundheitsID ist der digitale Ausweis der Versicherten. Sie wird nicht von der gematik ausgegeben, sondern von der eigenen Krankenkasse.
-Jede Kasse betreibt dafür einen sektoralen Identity Provider oder lässt ihn betreiben. Bei der Einrichtung weist sich die Versicherte einmal sicher aus, zum Beispiel mit dem Online-Ausweis. Danach ist ihr Smartphone an die Identität gebunden.
-Will die ePA-App auf das Aktensystem zugreifen, schickt das Aktensystem die App zum Identity Provider der Kasse. Nach der Anmeldung bekommt die App ein signiertes Token, das der Fachdienst prüft. Welche Identity Provider vertrauenswürdig sind, regelt der Federation Master der gematik.
-Der Identity Provider braucht eine Produktzulassung. Für die nächsten Jahre plant die gematik die europäische EUDI-Wallet als weiteres Identmittel.
+Die GesundheitsID ist der digitale Ausweis der Versicherten. Sie kommt nicht von der gematik, sondern von der eigenen Krankenkasse. Die Kasse muss sie auf Verlangen bereitstellen, zusätzlich zur Gesundheitskarte. Ab 2027 dient sie auch als Versicherungsnachweis.
+Jede Kasse betreibt dafür einen sektoralen Identity Provider oder nutzt den eines Dienstleisters. Welche Identity Provider und Fachdienste zur Föderation gehören, bestätigt der Federation Master der gematik.
+Die Anmeldung läuft nach OpenID Connect. Die ePA-App wendet sich an das Aktensystem. Das Aktensystem schickt dem Identity Provider eine vorab hinterlegte, geschützte Anfrage. Die versicherte Person meldet sich in der Authenticator-App ihrer Kasse an. Zurück kommt ein kurzlebiger Code, den die App an das Aktensystem weiterreicht. Das Aktensystem tauscht den Code selbst gegen das Token. Das Token landet also beim Fachdienst, nicht in der App.
+Für die nächsten Jahre plant die gematik die europäische EUDI-Wallet als weiteres Identmittel.
 Im Gutachten liegt der Fokus auf der Ersteinrichtung, der Gerätebindung und der Wiederherstellung, wenn das Handy verloren geht.

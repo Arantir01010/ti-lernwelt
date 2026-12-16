@@ -4,16 +4,18 @@ window.TTS = (function () {
   const el = id => document.getElementById(id);
   let audio = null, custom = null, current = null, playing = false;
   const state = s => { el('pState').textContent = s; };
+  const ic = n => (window.ICON ? ICON(n) : '');
+  const btn = on => { const b = el('pPlay'); b.innerHTML = ic(on ? 'pause' : 'play'); b.setAttribute('aria-label', on ? 'Pause' : 'Wiedergabe'); };
   const browserVoice = () => { const v = speechSynthesis.getVoices(); return v.find(x => /^de/i.test(x.lang) && /Neural|Natural|Online|Google/i.test(x.name)) || v.find(x => /^de/i.test(x.lang)); };
   function stop() {
-    playing = false; el('pPlay').textContent = '▶';
+    playing = false; btn(false);
     if (audio) { audio.pause(); audio = null; }
     if (custom) custom.stop();
     if ('speechSynthesis' in window) speechSynthesis.cancel();
   }
   function play() {
-    if (!current) return; stop(); playing = true; el('pPlay').textContent = '❚❚';
-    const rate = +el('pRate').value, done = () => { playing = false; el('pPlay').textContent = '▶'; state('fertig'); };
+    if (!current) return; stop(); playing = true; btn(true);
+    const rate = +el('pRate').value, done = () => { playing = false; btn(false); state('fertig'); };
     const file = window.TIW_AUDIO && TIW_AUDIO.files[current.id];
     if (file) {
       audio = new Audio(file); audio.playbackRate = rate; audio.onended = done;
@@ -38,6 +40,7 @@ window.TTS = (function () {
     stop(); current = { id, title, text }; el('player').hidden = false; el('pTitle').textContent = title; state('bereit'); play();
   }
   document.addEventListener('DOMContentLoaded', () => {
+    btn(false); el('pStop').innerHTML = ic('stop'); el('pClose').innerHTML = ic('x');
     el('pPlay').onclick = () => playing ? stop() : play();
     el('pStop').onclick = stop;
     el('pClose').onclick = () => { stop(); el('player').hidden = true; };

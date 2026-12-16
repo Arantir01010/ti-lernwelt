@@ -2,59 +2,87 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TI-Lernwelt: gematik-Produkte, Roadmap und Zulassung verstehen</title>
-<meta name="description" content="Interaktive Lernwebseite zur Telematikinfrastruktur: alle gematik-Produkte von ePA bis Zero Trust, 3D-Landkarte, Roadmap 2026/2027, Zulassung, Sicherheitsgutachten und BSI TR-03161. Mit Lernpfad, Simulationen, Quiz und Sprechertexten.">
+<meta name="description" content="Interaktive Lernwebseite zur Telematikinfrastruktur: gematik-Produkte von der eGK bis Zero Trust, Landkarte, Roadmap, Zulassung, Sicherheitsgutachten und BSI TR-03161. Mit Lernpfad, Lernzielen, Simulationen, Quiz und Quellen.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='6.5' fill='%231d1d1f'/%3E%3Cpath d='M7.5 15.5 12 8l4.5 7.5Z' fill='none' stroke='%23fff' stroke-width='1.7' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='8' r='2' fill='%23fff'/%3E%3Ccircle cx='7.5' cy='15.5' r='2' fill='%23fff'/%3E%3Ccircle cx='16.5' cy='15.5' r='2' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
+<script>try{var t=localStorage.getItem('tiw-theme');if(t)document.documentElement.dataset.theme=JSON.parse(t)}catch(e){}</script>
 </head>
 <body>
-<a class="skip" href="#main">Zum Inhalt springen</a>
-<header class="top">
-  <div class="in">
-    <a class="brand" href="#start" aria-label="Startseite"><span class="logo" aria-hidden="true"></span>TI-Lernwelt</a>
+<a class="skip" href="#main" id="skip">Zum Inhalt springen</a>
+<header class="top" id="top">
+  <div class="top-in">
+    <a class="brand" href="#start" aria-label="TI-Lernwelt, zur Startseite">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6.5" class="bm-bg"/><path d="M7.5 15.5 12 8l4.5 7.5Z" class="bm-line"/><circle cx="12" cy="8" r="2" class="bm-dot"/><circle cx="7.5" cy="15.5" r="2" class="bm-dot"/><circle cx="16.5" cy="15.5" r="2" class="bm-dot"/></svg>
+      <span>TI-Lernwelt</span>
+    </a>
     <nav class="topnav" aria-label="Bereiche">
-      <a href="#start" data-nav="start">Start</a>
       <a href="#pfad" data-nav="pfad">Lernpfad</a>
-      <a href="#karte" data-nav="karte">3D-Landkarte</a>
+      <a href="#karte" data-nav="karte">Landkarte</a>
       <a href="#roadmap" data-nav="roadmap">Roadmap</a>
       <a href="#glossar" data-nav="glossar">Glossar</a>
       <a href="#quellen" data-nav="quellen">Quellen</a>
-      <a href="#sprecher" data-nav="sprecher">Sprecher</a>
     </nav>
-    <div class="tools">
-      <label class="search"><span class="sr">Suchen</span><input id="q" type="search" placeholder="Suchen …" autocomplete="off"></label>
-      <button class="ibtn" id="themeBtn" aria-label="Hell oder dunkel umschalten" title="Hell/Dunkel">◐</button>
+    <div class="top-tools">
+      <button class="searchbtn" id="searchBtn" type="button" aria-label="Suchen (Taste /)"><span class="sb-i"></span><span class="sb-t">Suchen</span><kbd>/</kbd></button>
+      <button class="ibtn" id="themeBtn" type="button" aria-label="Hell oder dunkel umschalten"></button>
+      <button class="ibtn menubtn" id="menuBtn" type="button" aria-label="Menü öffnen"></button>
     </div>
   </div>
-  <div id="results" class="results" hidden></div>
+  <div class="rp" id="rp" hidden><i></i></div>
 </header>
+
 <main id="main" tabindex="-1"></main>
-<div id="player" class="player" hidden>
-  <button class="ibtn" id="pPlay" aria-label="Wiedergabe">▶</button>
-  <div class="pinfo"><b id="pTitle">Sprecher</b><small id="pState">bereit</small></div>
-  <select id="pRate" aria-label="Geschwindigkeit"><option value="0.9">0,9×</option><option value="1" selected>1×</option><option value="1.15">1,15×</option><option value="1.3">1,3×</option></select>
-  <button class="ibtn" id="pStop" aria-label="Stopp">■</button>
-  <button class="ibtn" id="pClose" aria-label="Schließen">✕</button>
-</div>
+
 <footer class="foot">
-  <div class="in">
-    <p><b>Lernmaterial, keine offizielle Veröffentlichung der gematik, des BSI oder einer Krankenkasse.</b> Inhalte sind aus öffentlichen Quellen zusammengefasst (Stand der Recherche: Dezember 2026). Verbindlich sind immer die Originaldokumente in der jeweils gültigen Version. Aussagen mit <span class="uv">gestrichelter Markierung</span> sind nicht gegen eine Primärquelle geprüft.</p>
-    <p class="src">Fortschritt und Einstellungen bleiben nur in diesem Browser (localStorage). Es werden keine Daten übertragen.</p>
+  <div class="foot-in">
+    <div class="foot-main">
+      <p><b>Lernmaterial, keine offizielle Veröffentlichung der gematik, des BSI oder einer Krankenkasse.</b> Die Inhalte fassen öffentliche Quellen zusammen. Verbindlich sind immer die Originaldokumente in der jeweils gültigen Fassung. Aussagen mit <span class="uv-demo">gestrichelter Markierung</span> sind nicht gegen eine Primärquelle geprüft.</p>
+      <p class="foot-small">Stand der Recherche: <span id="standFoot">Dezember 2026</span>. Fortschritt und Einstellungen bleiben nur in diesem Browser (localStorage). Die Seite lädt keine Inhalte von fremden Servern und überträgt keine Daten.</p>
+    </div>
+    <nav class="foot-nav" aria-label="Weitere Seiten">
+      <a href="#pfad">Lernpfad</a><a href="#karte">Landkarte</a><a href="#roadmap">Roadmap</a><a href="#glossar">Glossar</a><a href="#quellen">Quellen</a><a href="#sprecher">Sprechertexte</a>
+    </nav>
   </div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<div class="player" id="player" hidden role="region" aria-label="Sprecher">
+  <button class="pbtn pmain" id="pPlay" type="button" aria-label="Wiedergabe"></button>
+  <div class="pinfo"><b id="pTitle">Sprecher</b><small id="pState">bereit</small></div>
+  <select id="pRate" aria-label="Geschwindigkeit"><option value="0.9">0,9×</option><option value="1" selected>1×</option><option value="1.15">1,15×</option><option value="1.3">1,3×</option></select>
+  <button class="pbtn" id="pStop" type="button" aria-label="Stopp"></button>
+  <button class="pbtn" id="pClose" type="button" aria-label="Schließen"></button>
+</div>
+
+<dialog class="dlg search-dlg" id="searchDlg" aria-label="Suche">
+  <div class="sd-head"><span class="sd-i"></span><input id="q" type="search" placeholder="Module, Begriffe, Roadmap durchsuchen" autocomplete="off" spellcheck="false" aria-label="Suchbegriff" aria-controls="results"><button class="ibtn sd-x" id="searchClose" type="button" aria-label="Suche schließen"></button></div>
+  <div class="sd-res" id="results" role="listbox" aria-label="Suchergebnisse"></div>
+  <p class="sd-hint"><kbd>↑</kbd><kbd>↓</kbd> auswählen · <kbd>Enter</kbd> öffnen · <kbd>Esc</kbd> schließen</p>
+</dialog>
+
+<dialog class="dlg sheet" id="sheet" aria-label="Navigation">
+  <div class="sheet-head"><b id="sheetTitle">Menü</b><button class="ibtn" id="sheetClose" type="button" aria-label="Schließen"></button></div>
+  <div class="sheet-body" id="sheetBody"></div>
+</dialog>
+
+<div class="pop" id="pop" role="tooltip" hidden></div>
+
+<script src="js/icons.js"></script>
 <script src="js/core.js"></script>
 <script src="data/sources.js"></script>
 <script src="data/glossary.js"></script>
 <script src="data/roadmap.js"></script>
 <!-- Module: neue Datei anlegen und hier eine Zeile ergänzen. Reihenfolge innerhalb einer Stufe über "order". -->
 <script src="modules/s0-orientierung.js"></script>
-<script src="modules/s1-grundlagen.js"></script>
-<script src="modules/s2-identitaet-zugang.js"></script>
-<script src="modules/s3-fachanwendungen.js"></script>
-<script src="modules/s4-ti20.js"></script>
-<script src="modules/s5-roadmap.js"></script>
+<script src="modules/s1-spielregeln.js"></script>
+<script src="modules/s2-sicherheit.js"></script>
+<script src="modules/s3-identitaet-zugang.js"></script>
+<script src="modules/s4-fachanwendungen.js"></script>
+<script src="modules/s5-ti20.js"></script>
 <script src="modules/s6-zulassung-gutachten.js"></script>
 <script src="modules/s7-praxis.js"></script>
 <script src="js/ti3d.js"></script>

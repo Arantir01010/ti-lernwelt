@@ -1,3 +1,3 @@
 Der TI-Messenger ist der Chat der Telematikinfrastruktur. Er basiert auf dem offenen Matrix-Protokoll. Verschiedene Anbieter betreiben eigene Fachdienste, die sich untereinander verbinden.
-Es gibt zwei Welten: TI-M Pro für Praxen, Kliniken und andere Einrichtungen, und TI-M ePA für Versicherte, eingebaut in die ePA-App der Krankenkasse.
-Wichtig für Krankenkassen: Wer den Messenger in die App integriert, braucht zusätzlich eine Herstellerzulassung mit Prozessprüfung. Das sollte man früh im Projektplan berücksichtigen.
+Es gibt zwei Welten: TI-M Pro für Praxen, Kliniken und andere Einrichtungen, und TI-M ePA für Versicherte, eingebaut in die ePA-App der Krankenkasse. Den Dienst für Versicherte stellt immer die jeweilige Kasse bereit, und seit Juli 2025 muss sie ihn in der App anbieten.
+Für die Zulassung heißt das: Der Fachdienst braucht eine Produktzulassung, der Betreiber eine Anbieterzulassung. Und wer den Messenger-Client in die App einbaut, braucht eine Herstellerzulassung mit Prozessprüfung. Das sollte man früh im Projektplan berücksichtigen.

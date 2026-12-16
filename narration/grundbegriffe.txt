@@ -1,0 +1,6 @@
+In diesem Modul lernst du das Vokabular, das du für alle Zulassungstabellen brauchst.
+Es gibt drei Verfahrensarten. Produkte wie ein Konnektor oder eine ePA-App bekommen eine Produktzulassung. Anbieter, die eine Betriebsleistung in der TI erbringen, bekommen eine Anbieterzulassung. Und für weitere Gegenstände, zum Beispiel ein Sicherheitsgutachten oder den Betreiber eines Aktensystems, gibt es die Bestätigung. Jede dieser Entscheidungen ist ein Verwaltungsakt der gematik.
+Dazu kommen vier Rollen. Der Hersteller entwickelt das Produkt. Der Anbieter bietet einen Dienst an und verantwortet ihn. Der Betreiber betreibt ihn technisch, oft im Auftrag des Anbieters. Und der Antragsteller ist, wer den Antrag stellt und den Bescheid bekommt.
+Nachgewiesen wird auf sechs Arten: durch eigene Tests des Herstellers, durch Tests der gematik, durch Erklärungen, durch ein Sicherheitsgutachten über die Prozesse, durch ein Produktgutachten oder Zertifikat über das Produkt selbst und durch eine Prozessprüfung der gematik.
+Wichtig ist das Wort vorgelagert. Ein Sicherheitsgutachten wird in einem eigenen Verfahren bestätigt, bevor es im Zulassungsverfahren als Nachweis dient.
+Und Vorsicht bei Wörtern mit zwei Bedeutungen: Bestätigung, Zertifikat, Stufe und Token meinen je nach Zusammenhang Verschiedenes.
