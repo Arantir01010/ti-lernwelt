@@ -28,7 +28,7 @@ TI.produkteAll({
   ["TIP1-A_4338-01","TI-GW-Zugangsmodul, Sicherung zum Transportnetz Internet durch Paketfilter","gemF_TI-Gateway","Sicherheitsgutachten"],
   ["A_23237","Rollenausschluss Betreiber - DVO","gemF_TI-Gateway","Anbietererklärung betriebliche Eignung"]
  ]},
- "gemAnw_DiGA": {"produkt":"DiGA (Anwendungssteckbrief)","steckbrief":"gemAnw_DiGA","knoten":null,"version":"1.1.0","typVersion":"2.1.0","datum":"2026-04-02","url":"https://gemspec.gematik.de/docs/gemAnw/gemAnw_DiGA/latest/","abgerufen":"2026-12-16","herkunft":"Auszug: Recherche-Notizen vom 16.12.2026","vollstaendig":false,"afos":[
+ "gemAnw_DiGA": {"produkt":"DiGA (Anwendungssteckbrief)","steckbrief":"gemAnw_DiGA","knoten":"diga","version":"1.1.0","typVersion":"2.1.0","datum":"2026-04-02","url":"https://gemspec.gematik.de/docs/gemAnw/gemAnw_DiGA/latest/","abgerufen":"2026-12-16","herkunft":"Auszug: Recherche-Notizen vom 16.12.2026","vollstaendig":false,"afos":[
   ["A_14932-01","Bildung und Verwendung einer uniqueId für Dokumente","gemILF_PS_ePA","Anbietererklärung funktionale Eignung"],
   ["A_16187","Maximalgröße des Dokumentes","gemILF_PS_ePA","Anbietererklärung funktionale Eignung"],
   ["A_23131-01","DiGA-CS: Persistierung der DocumentEntry.entryUUID","gemILF_PS_ePA","Anbietererklärung funktionale Eignung"],
@@ -507,7 +507,7 @@ TI.produkteAll({
   ["AF_10048-02","Anwendungsfälle der TI-Messenger-Anbieter im VZD-FHIR-Directory","gemSpec_VZD_FHIR_Directory","Herstellererklärung funktionale Eignung"],
   ["AF_10219-02","Versicherter sucht Einträge im FHIR-Directory","gemSpec_VZD_FHIR_Directory","Herstellererklärung funktionale Eignung"]
  ]},
- "gemSST_CS_ePA_DiGA": {"produkt":"DiGA als ePA-Clientsystem","steckbrief":"gemSST_CS_ePA_DiGA","knoten":null,"version":"1.0.0","typVersion":"1.2.0-0","datum":"2026-12-08","url":"https://gemspec.gematik.de/docs/gemSST/gemSST_CS_ePA_DiGA/latest/","abgerufen":"2026-12-16","herkunft":"Auszug: AFO-Katalog der Lernwelt","vollstaendig":false,"afos":[
+ "gemSST_CS_ePA_DiGA": {"produkt":"DiGA als ePA-Clientsystem","steckbrief":"gemSST_CS_ePA_DiGA","knoten":"diga","version":"1.0.0","typVersion":"1.2.0-0","datum":"2026-12-08","url":"https://gemspec.gematik.de/docs/gemSST/gemSST_CS_ePA_DiGA/latest/","abgerufen":"2026-12-16","herkunft":"Auszug: AFO-Katalog der Lernwelt","vollstaendig":false,"afos":[
   ["A_14179","Verständliche Fehlermeldung","gemSST_CS_ePA_DiGA","Konformitätsbestätigung"],
   ["A_14253-01","Metadaten-Pflicht für Dokumente","gemSST_CS_ePA_DiGA","Konformitätsbestätigung"],
   ["A_14418-01","MTOM-Pflicht bei Verwendung von [ITI-41] und [ITI-43]","gemSST_CS_ePA_DiGA","Konformitätsbestätigung"],

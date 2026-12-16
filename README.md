@@ -1,6 +1,6 @@
 # TI-Lernwelt
 
-Interaktive Lernwebseite zur Telematikinfrastruktur (TI) des deutschen Gesundheitswesens: alle wichtigen gematik-Produkte von eGK bis Zero Trust, eine 3D-Landkarte mit animierten Abläufen, die Roadmap 2026/2027 sowie Zulassung, Sicherheits- und Produktgutachten und BSI TR-03161. Mit aufbauendem Lernpfad (8 Stufen, 29 Module), Simulationen, Quiz, Glossar, Quellenverzeichnis und Sprechertexten.
+Interaktive Lernwebseite zur Telematikinfrastruktur (TI) des deutschen Gesundheitswesens: alle wichtigen gematik-Produkte von eGK bis Zero Trust, eine 3D-Landkarte mit animierten Abläufen, die Roadmap 2026/2027 sowie Zulassung, Sicherheits- und Produktgutachten und BSI TR-03161. Mit aufbauendem Lernpfad (8 Stufen, 30 Module), Simulationen, Quiz, Glossar, Quellenverzeichnis und Sprechertexten.
 
 Reine statische Seite ohne Build-Schritt und ohne externe Anfragen (kein CDN, keine Tracker, keine Webfonts von Dritten). Funktioniert per Doppelklick auf `index.html` und auf GitHub Pages. three.js (r128) liegt unter `js/vendor/` und wird erst geladen, wenn eine 3D-Karte erscheint; ohne WebGL zeigt die Karte eine 2D-Skizze und die Abläufe als Liste. Fortschritt und Quizergebnisse bleiben im Browser (localStorage).
 
@@ -10,8 +10,8 @@ Reine statische Seite ohne Build-Schritt und ohne externe Anfragen (kein CDN, ke
 
 ```
 index.html              Gerüst, bindet alle Skripte in fester Reihenfolge ein (icons → core → data → modules → ti3d, sims, tts, app)
-css/style.css           Design: Systemschrift (Inter als lokaler Ersatz), hell/dunkel, 3 Breakpoints, Druckansicht
-fonts/                  inter-latin-var.woff2 (SIL Open Font License, siehe fonts/OFL.txt)
+css/style.css           Design: Grundgerüst, hell/dunkel, Breakpoints, Druckansicht
+css/theme.css           Schriften (Georgia für Titel, Arial für Text) und Farben (Orange #FD5107, Dunkel #111113)
 js/icons.js             ICON(name, cls): Linien-Icons als Inline-SVG (24×24, currentColor)
 js/core.js              Registry (TI.stage, TI.module, TI.source, TI.term, TI.sim …) und Schreibhilfen
                         S, U, GUT, WARN, BOX, DEEP, ZUL, ML, SIM, MAP3D
@@ -20,6 +20,14 @@ js/vendor/three.min.js  three.js r128 (MIT, siehe js/vendor/three.LICENSE), wird
 js/sims.js              Simulationen (Reihenfolge-, Zuordnungsspiele, Zertifikatsprüfung, Roadmap)
 js/tts.js               Sprecher: MP3 aus audio/, sonst Browserstimme
 js/app.js               Routing, Ansichten, Suche, Inhaltsverzeichnis, Fortschritt, Quiz
+js/ebenen.js            Ebenen der Landkarte (Baustein, Teil, AFO), AFO-Karte und AFO-Verzeichnis
+js/flows.js             Ablauf-Simulator (Schritte in der App und zwischen Anwendungen, Fehlerfälle)
+js/afosim.js            AFO-Prüfstände: einzelne Anforderungen mit Stellschrauben ausprobieren
+js/quellen.js           Quellenstand und Produkt-Steckbriefe (aus data/stand.js, data/produkte.js)
+data/ebenen.js          Innenansichten der Bausteine; data/afos*.js AFO-Katalog; data/flows.js Abläufe;
+                        data/afosim.js Prüfstände; data/register.js, stand.js, produkte.js Quellen-Update
+tools/quellen-update.mjs  wöchentliche Prüfung neuer gematik-Versionen (.github/workflows/quellen-update.yml,
+                        Anleitung in ANLEITUNG-UPDATES.md)
 data/sources.js         Quellenverzeichnis (Gruppe, Titel, Herausgeber, URL, Version/Stand, Primär-/Sekundärquelle)
 data/glossary.js        Glossar
 data/roadmap.js         Roadmap-Einträge (OneRoadmap Q4 2026)

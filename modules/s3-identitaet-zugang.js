@@ -104,7 +104,7 @@ ${BOX(`<ul>
 <li>Ein <b>Token</b> ist ein signierter Datensatz, oft ein <b>JSON Web Token</b> (JWT) aus drei Teilen: Kopf, Inhalt und Signatur.</li>
 <li>Das <b>ID-Token</b> sagt, wer sich angemeldet hat. Ein <b>Zugriffstoken</b> sagt, was sein Inhaber darf.</li>
 <li>Wer ein Token annimmt, prüft Signatur, Aussteller, Gültigkeitsdauer und ob es für ihn bestimmt ist.</li>
-<li>Ein einfaches Token kann jeder benutzen, der es hat. <b>DPoP</b> bindet ein Token an einen Schlüssel des Clients, ein gestohlenes Token allein reicht dann nicht. ZETA nutzt das für sein Zugriffstoken (Stufe 5) ${S('spec-popp')}.</li>
+<li>Ein einfaches Token kann jeder benutzen, der es hat. <b>DPoP</b> bindet ein Token an einen Schlüssel des Clients, ein gestohlenes Token allein reicht dann nicht. ZETA nutzt das für sein Zugriffstoken, mehr dazu im Modul ${ML('zerotrust', 'Zero Trust und ZETA')} ${S('spec-zeta')}.</li>
 </ul>`, 'Tokens in fünf Sätzen')}
 <p>Wie sich Versicherte bei der Einrichtung erstmals ausweisen, regelt jede Kasse im Rahmen der Vorgaben. ${U('Üblich sind der Online-Ausweis (eID) und die eGK mit PIN.', 'Identifizierungsverfahren wurden nicht gegen die aktuelle Spezifikation geprüft. Zulässige Verfahren in gemSpec_IDP_Sek und den Vorgaben zur Identifikation nachlesen.')}</p>
 <h2>Was kommt</h2>
@@ -127,7 +127,7 @@ Im Gutachten liegt der Fokus auf der Ersteinrichtung, der Gerätebindung und der
     { q: 'Was ändert sich am 01.01.2027?', a: ['Die eGK wird abgeschafft', 'Die digitale Identität dient auch als Versicherungsnachweis', 'Die GesundheitsID wird Pflicht für alle'], c: 1, e: 'Sie dient dann in gleicher Weise wie die eGK.' },
     { q: 'Ein Angreifer fängt beim Login den Autorisierungscode ab. Warum kann er ihn nicht einlösen?', a: ['Weil der Code verschlüsselt ist', 'Weil beim Einlösen das Geheimnis vorgelegt werden muss, dessen Hash vorher mitgeschickt wurde (PKCE)', 'Weil der Code nur eine Sekunde gilt'], c: 1, e: 'PKCE bindet den Code an den, der die Anmeldung gestartet hat.' }
   ],
-  sources: ['sgbv-291', 'sgbv-336', 'gid-blick', 'spec-idp', 'zul-idp', 'rm-q4-26', 'rm-q4-26-pdf', 'spec-popp', 'eb-spec-idp-fd-2-2-0']
+  sources: ['sgbv-291', 'sgbv-336', 'gid-blick', 'spec-idp', 'zul-idp', 'rm-q4-26', 'rm-q4-26-pdf', 'spec-zeta', 'eb-spec-idp-fd-2-2-0']
 });
 
 TI.module({
@@ -163,13 +163,14 @@ TI.module({
 <p>Konnektoren werden nach Common Criteria gegen Schutzprofile des BSI zertifiziert ${S('spec-kon', 'bsi-pp-ehealth')}. Ihre Identitäten liegen auf der gSMC-K ${S('spec-kon')}.</p>
 <h2>Der Basis-Consumer</h2>
 <p>Der Basis-Consumer richtet sich an Organisationen mit einer SMC-B für Kostenträger oder sonstige Organisationen. Er enthält ein integriertes KIM-Clientmodul, einen Proxy für den Verzeichnisdienst und kryptografische Grunddienste. Die Schlüssel liegen in einem HSM oder auf einer Karte. Fachmodule wie der Konnektor hat er nicht. Im Systemüberblick seiner Spezifikation steht: „Der Zugriff auf Fachanwendungen der TI ist dieser Nutzergruppe nicht gestattet.“ Dieser Satz ist keine AFO ${S('spec-bc')}. Für das E-Rezept zu DiGA legt das Feature-Dokument gemF_eRp_DiGA fest: Das Clientsystem der Kasse verbindet sich über den Basis-Consumer mit dem zentralen Netz der TI. Er dient dort der Anbindung an IDP-Dienst und E-Rezept-Fachdienst, die Anmeldung am IDP-Dienst signiert er mit der SM-B KTR ${S('eb-f-erp-diga-1-0-0')}. Mehr dazu im Modul ${ML('diga', 'DiGA in der TI')}. Angebunden wird er über einen sicheren zentralen Zugangspunkt, nicht über das VPN eines Konnektors ${S('spec-bc')}.</p>
+<p>Alle Teile des Basis-Consumers mit ihren AFOs, vom Netzanschluss über die Basisdienste bis zum KIM-Clientmodul, zeigt seine Innenansicht auf der <a href="#karte:bc">Landkarte</a>.</p>
 ${MAP3D('kim', ['praxis', 'kon', 'kim', 'vzd', 'bc', 'kk'])}
 <h2>Roadmap</h2>
 <ul>
 <li><b>TI-G 3.0 – Optimierung Cloud-Anbindung:</b> einfachere, skalierbare Anbindung cloudbasierter Clientsysteme, in der Phase Inbetriebnahme, eingeplant für 2027 H1 ${S('rm-q4-26', 'rm-q4-26-ue')}.</li>
 <li><b>TI-G 2.0.1 – HSM-B und PoPP</b> sowie der Konnektor mit PoPP-Unterstützung (Konn 1.2.1, PTV6 Teil 2) sind im Rollout ${S('rm-q4-26-ue')}.</li>
 <li><b>BaCo 1.3</b> für den Basis-Consumer ist im Rollout ${S('rm-q4-26-ue')}.</li>
-<li>Neue Dienste erreicht man über ZETA, also über einen abgesicherten Zugang vor dem jeweiligen Dienst (Stufe 5).</li>
+<li>Neue Dienste erreicht man über ZETA, also über einen abgesicherten Zugang vor dem jeweiligen Dienst. Mehr dazu im Modul ${ML('zerotrust', 'Zero Trust und ZETA')}.</li>
 </ul>
 ${ZUL([
   ['Konnektor', 'Produktzulassung, gemProdT_Kon_PTV6 (6.0.3-0)', 'Hersteller', 'CC-Zertifikat des BSI, Tests laut Steckbrief'],

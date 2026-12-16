@@ -18,7 +18,7 @@ In der Mitte liegt der Zugang zur TI. Das ist ein Konnektor in der Praxis, ein T
 Dahinter liegt die zentrale Plattform: Zertifikate und Vertrauenslisten, der Verzeichnisdienst, die Föderation der Identitäten und der Dienst für den Nachweis des Patientenkontakts.
 Ganz rechts die Fachdienste: ePA-Aktensysteme, der E-Rezept-Fachdienst, KIM, der TI-Messenger und die Stammdatendienste der Krankenkassen.
 Und wo steht die Krankenkasse? Sie gibt die Gesundheitskarte aus, betreibt selbst oder über Dienstleister den Fachdienst für die Stammdaten, bietet ihren Versicherten die ePA und eine App an, stellt auf Wunsch die GesundheitsID bereit und empfängt zum Beispiel Arbeitsunfähigkeitsbescheinigungen über KIM.
-Wähle in der Karte einen Ablauf und beobachte, welchen Weg die Daten nehmen. Und merke dir für jede Prüfung: Zuerst wird die Systemgrenze gezeichnet.
+Wähle in der Karte eine Szene und beobachte, welchen Weg die Daten nehmen. Jeden Baustein kannst du auf der Landkarte öffnen, über seine Teile bis zu den einzelnen Anforderungen der gematik. Im Ablauf-Simulator gehst du Abläufe Schritt für Schritt durch. Und merke dir für jede Prüfung: Zuerst wird die Systemgrenze gezeichnet.
 
 ## akteure – Akteure und Rechtsrahmen
 
@@ -137,7 +137,7 @@ Für die Zulassung heißt das: Der Fachdienst braucht eine Produktzulassung, der
 Digitale Gesundheitsanwendungen, kurz DiGA, sind Anwendungen, auf die Versicherte einen gesetzlichen Anspruch haben. Das Bundesinstitut für Arzneimittel und Medizinprodukte nimmt sie in sein Verzeichnis auf. Mit der Telematikinfrastruktur hat eine DiGA an vier Stellen zu tun.
 Erstens die Anmeldung: Versicherte müssen sich mit ihrer GesundheitsID anmelden können. Die DiGA prüft die Identität dabei nicht selbst, sondern verlässt sich auf den Anmeldedienst der Krankenkasse.
 Zweitens die elektronische Patientenakte: Mit Einwilligung überträgt die DiGA Daten in die Akte, lesbar für Menschen und nach festen Regeln strukturiert.
-Drittens das E-Rezept: Hier ruft nicht eine Apotheke das Rezept ab, sondern die Krankenkasse. Sie prüft den Anspruch und hinterlegt einen Freischaltcode, den ihre App anzeigt. Für Praxen ist das bisher freiwillig, das Papierrezept bleibt möglich.
+Drittens das E-Rezept: Hier ruft nicht eine Apotheke das Rezept ab, sondern die Krankenkasse. Sie prüft den Anspruch und hinterlegt einen Freischaltcode, den eine E-Rezept-App anzeigt. Für Praxen ist das bisher freiwillig, das Papierrezept bleibt möglich.
 Viertens Gerätedaten: Ab Juli 2027 müssen Hilfsmittel und Implantate ihre Daten an DiGA weitergeben können.
 Für die Anbindung bestätigt die gematik jede DiGA nach Paragraf 327 des Fünften Buchs Sozialgesetzbuch. Nötig sind ein erfolgreicher Test, eine Erklärung des Herstellers und der Bescheid des Bundesinstituts, aber kein Sicherheitsgutachten. Die Datensicherheit weist die DiGA getrennt davon mit einem Zertifikat des Bundesamts für Sicherheit in der Informationstechnik nach.
 Wer solche Unterlagen prüft, achtet auf Versionen. Der Steckbrief der gematik verweist noch auf eine ältere Fassung der Spezifikation zur Anmeldung, und in der neuen haben sich Nummern geändert.
@@ -169,7 +169,7 @@ PoPP eins für das Einlesen vor Ort ist im Betrieb. PoPP zwei soll die Telemediz
 ## vsdm2 – VSDM 2.0: Stammdaten aus dem Fachdienst
 
 Mit VSDM 2.0 holt die Praxis die Versichertenstammdaten online beim Fachdienst der Krankenkasse. Die Karte wird nicht mehr beschrieben.
-Der Ablauf verbindet alles, was du in dieser Stufe gelernt hast. Das Praxissystem meldet sich über ZETA beim PoPP-Dienst an, die Gesundheitskarte wird gelesen, und der Dienst stellt ein Token aus. Dann fragt das Praxissystem über den ZETA-Guard beim Fachdienst an und legt das Token vor. Der Guard prüft Client, Gerät und Richtlinie, der Fachdienst prüft das Token, und die aktuellen Daten kommen zurück.
+Der Abruf der Stammdaten verbindet alles, was du in dieser Stufe gelernt hast. Das Praxissystem meldet sich über ZETA beim PoPP-Dienst an, die Gesundheitskarte wird gelesen, und der Dienst stellt ein Token aus. Dann fragt das Praxissystem über den ZETA-Guard beim Fachdienst an und legt das Token vor. Der Guard prüft Client, Gerät und Richtlinie, der Fachdienst prüft das Token, und die aktuellen Daten kommen zurück.
 Den Fachdienst betreibt die Kasse selbst oder ein Dienstleister, der auch mehrere Kassen bedienen kann. Vor jedem Fachdienst steht ein eigener ZETA-Guard. Die Reihenfolge der Zulassung ist festgelegt: zuerst ein bestätigtes Sicherheitsgutachten, dann die Produktzulassung, danach die Anbieterzulassung.
 VSDM 2.0 wird kontrolliert in Betrieb genommen und ist laut Roadmap in der Hypercare. Die alte Variante läuft parallel weiter.
 

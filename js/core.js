@@ -5,6 +5,7 @@ window.TI = (function () {
   const stages = [], modules = [], sources = {}, glossary = [], roadmap = { items: [], meta: {} }, sims = {}, byId = {}, ebenen = {}, afos = {}, flows = {}, produkte = {};
   const meta = { stand: 'Dezember 2026', expertStage: 6 };
   const arr = v => (Array.isArray(v) ? v : []);
+  const AFOSIMS = {};
   return {
     stages, modules, sources, glossary, roadmap, sims, byId, meta, ebenen, afos, flows, produkte,
     setMeta(o) { Object.assign(meta, o || {}); },
@@ -27,6 +28,10 @@ window.TI = (function () {
     afo(id, a) { if (afos[id] && a.t && afos[id].t !== a.t) console.warn('AFO mit abweichendem Titel:', id); afos[id] = Object.assign(afos[id] || {}, a); },
     afosAll(o) { Object.keys(o).forEach(k => this.afo(k, o[k])); },
     flow(f) { flows[f.id] = f; },
+    /* AFO-Prüfstände (data/afosim.js, Engine js/afosim.js): TI.afosim(def) registriert einen Prüfstand, TI.afosimFor(afoId) liefert die IDs der Prüfstände zu einer AFO */
+    afosims: AFOSIMS,
+    afosim(d) { if (!d || !d.id) return; if (AFOSIMS[d.id]) console.warn('Prüfstand doppelt:', d.id); d.afos = arr(d.afos); AFOSIMS[d.id] = d; },
+    afosimFor(id) { return Object.keys(AFOSIMS).filter(k => AFOSIMS[k].afos.includes(id)); },
     /* AFO-Listen der Steckbriefe (data/produkte.js, erzeugt von tools/quellen-update.mjs); Quellenstand in TI.stand, Register in TI.register */
     produkteAll(o) { Object.keys(o || {}).forEach(k => (produkte[k] = o[k])); },
     ordered() {

@@ -3,13 +3,15 @@
    TI.flow({ id, group, order, title, short, intro, note, module, modules, nodes,
      appLabel: Kopf der Gruppe „in der App“, appOne: Name der zusammengefassten Spalte im Modus „Nur zwischen Anwendungen“,
      lanes: [{ id, n, sub, grp: 'app' (in der App bzw. im Primärsystem) | 'sys' (andere Anwendungen und Dienste), box, inn }],
-     steps: [{ f, t, m, d, app: [], inn, msg, draft, pk, ans, afo: [], gut, src: [] }],
+     steps: [{ f, t, m, d, app: [], inn, msg, draft, pk, ans, afo: [], gut, src: [], variant, open, via, link: { h, t } }],
      faults: [{ id, n, at, sev: 'red' | 'orange', d, steps: [ … wie oben … ] }],
      sources: [] })
    f === t: Schritt innerhalb einer Spalte. box: gemeinsamer Rahmen mehrerer Spalten. inn: Überschrift der Teilschritte dieser Spalte
    (beim Schritt: abweichende Überschrift für app; sonst gilt die Spalte des Schritts, bei einer Nachricht die beteiligte App-Spalte, zwischen zwei Diensten der Empfänger).
    msg: gekürzte Beispielnachricht, alle Werte erfunden. draft: Nachricht oder Endpunkt aus dem Entwurf gemILF_ZETA_API 2.0.0-draft-1.
    pk: Beschriftung des Datenpakets in der Animation. ans: Antwort auf einen vorherigen Schritt.
+   variant: Der Schritt zeigt nur eine von mehreren Varianten (Text der Marke). open: offener Punkt, wird als eigener Kasten gezeigt.
+   via: Spalte, durch die die Nachricht läuft (zum Beispiel der Basis-Consumer als Netzzugang). link: weiterführender Link unter dem Prüfblick.
    at: Schritt, nach dem der Fehlerzweig abbiegt. Belegt in research/_flows_facts.md, research/gegenpruefung.json und den Bausteinen in research/*.json (Stand 16.12.2026). */
 
 TI.flow({
@@ -23,7 +25,7 @@ TI.flow({
   lanes: [
     { id: 'pvs', n: 'Fachlogik', sub: 'z. B. Praxissoftware', grp: 'app' },
     { id: 'zc', n: 'ZETA-Client', sub: 'holt die Tokens', grp: 'app' },
-    { id: 'smcb', n: 'SM(C)-B', sub: 'Karte der Einrichtung', grp: 'sys', inn: 'An der SM(C)-B' },
+    { id: 'smcb', n: 'SM(C)-B', sub: 'über Konnektor oder TI-Gateway', grp: 'sys', inn: 'An der SM(C)-B' },
     { id: 'pep', n: 'PEP', sub: 'HTTP-Proxy', grp: 'sys', box: 'ZETA Guard', inn: 'Im PEP' },
     { id: 'as', n: 'Authorization Server', sub: 'PDP', grp: 'sys', box: 'ZETA Guard', inn: 'Im Authorization Server' },
     { id: 'pe', n: 'Policy Engine', sub: 'PDP (OPA)', grp: 'sys', box: 'ZETA Guard', inn: 'In der Policy Engine' },
@@ -53,11 +55,13 @@ HTTP/1.1 304 Not Modified`,
       afo: ['A_28426', 'A_28421-01'], src: ['spec-zeta', 'fl-zeta-api'] },
     { f: 'zc', t: 'zc', m: 'Schlüssel erzeugen',
       d: 'Ist der Client noch nicht registriert, erzeugt er zuerst lokal seine Schlüsselpaare: Client.Sig für die eigene Signatur und DPoP.Sig für DPoP-Nachweise. DPoP (RFC 9449) heißt: Jede Anfrage trägt einen frischen Nachweis, dass der Absender den privaten Schlüssel besitzt. Ein gestohlenes Token allein nützt dann nichts.',
-      app: ['Schlüsselpaar Client.Sig erzeugen', 'Schlüsselpaar DPoP.Sig erzeugen', 'Ein stationäres Gerät mit TPM bereitet die Attestierung vor.'],
+      app: ['Schlüsselpaar Client.Sig erzeugen', 'Schlüsselpaar DPoP.Sig erzeugen', 'Nur in der Variante mit TPM-Attestierung: Das Gerät bereitet die Attestierung vor.'],
       afo: ['A_25432-01', 'A_25767', 'A_25782'], src: ['spec-zeta'],
       gut: 'Der Client muss Access Token, Refresh Token und DPoP-Schlüssel sicher aufbewahren (A_25782). Frag nach, wo die privaten Schlüssel liegen und wie sie geschützt sind.' },
     { f: 'zc', t: 'as', m: 'Client registrieren', pk: 'Registrierung', draft: true,
-      d: 'Der Client registriert sich am Authorization Server (Dynamic Client Registration) und schickt seinen öffentlichen Schlüssel PuK.Client.Sig mit. Bei einer Attestierung über das TPM kommen PuK.AK.Sig, PuK.EK.Sig und C.EK.Sig dazu. Laut Entwurf antwortet der Server zuerst mit einer Aufgabe.',
+      variant: 'Variante mit TPM-Attestierung',
+      d: 'Der Client registriert sich am Authorization Server (Dynamic Client Registration) und schickt seinen öffentlichen Schlüssel PuK.Client.Sig mit. Gezeigt ist hier die Variante mit einer Attestierung über das TPM: Dann kommen PuK.AK.Sig, PuK.EK.Sig und C.EK.Sig dazu, und laut Entwurf antwortet der Server zuerst mit einer Aufgabe.',
+      open: 'Ob Primärsysteme in Stufe 1 schon per TPM attestieren müssen, ist noch offen. Belegt ist für Stufe 1 eine vereinfachte Prüfung: Der Guard bindet das Access Token an die IP-Adresse des Clients (A_28827) und prüft bei jeder Anfrage auf unmögliche Ortswechsel (A_28803).',
       msg: `POST /register
 { "attestation_type": "tpm",
   "jwks": { "keys": [ { "kty": "EC", "kid": "client-sig-1", … } ] } }
@@ -66,13 +70,13 @@ HTTP/1.1 202 Accepted
 { "challenge_type": "tpm_activation", … }`,
       afo: ['A_25644-01', 'A_25650', 'A_25434', 'A_25768'], src: ['spec-zeta', 'fl-zeta-api'],
       gut: 'Hier entscheidet sich, ob nur echte Clients Token bekommen. Prüfe, welche Attestierung das Produkt nutzt: das TPM bei stationären Geräten, Key and ID Attestation bei Android (A_25434) oder die Variante für Apple (A_25768).' },
-    { f: 'zc', t: 'as', m: 'TPM-Aufgabe lösen', pk: 'Antwort', draft: true,
+    { f: 'zc', t: 'as', m: 'TPM-Aufgabe lösen', pk: 'Antwort', draft: true, variant: 'Variante mit TPM-Attestierung',
       d: 'Der Client löst die Aufgabe mit seinem TPM (Trusted Platform Module, ein Sicherheitschip im Rechner) und schickt das entschlüsselte Geheimnis zurück. Der Server bestätigt die Registrierung und vergibt eine client_id.',
       msg: `POST /register/verify
 { "tpm_decrypted_secret": "…" }
 
 HTTP/1.1 201 Created
-{ "client_id": "c-4711", "status": "pending_attestation" }`,
+{ "client_id": "c-4711" }`,
       afo: ['A_25432-01'], src: ['spec-zeta', 'fl-zeta-api'] },
     { f: 'zc', t: 'as', m: 'Nonce holen', pk: 'Nonce', draft: true,
       d: 'Für die Anmeldung holt der Client eine Nonce, eine Zufallszahl für genau einen Versuch. Laut Entwurf gilt sie 300 Sekunden. So kann niemand eine alte Anmeldung noch einmal abspielen.',
@@ -82,11 +86,11 @@ HTTP/1.1 200 OK
 "n-8f3a…"`,
       afo: ['A_28144'], src: ['spec-zeta', 'fl-zeta-api'] },
     { f: 'zc', t: 'smcb', m: 'Subject Token signieren lassen', pk: 'Subject Token',
-      d: 'Der Client baut ein Subject Token, ein JSON Web Token (JWT). Es enthält die Nonce und bindet die öffentlichen Schlüssel PuK.Client.Sig und PuK.DPoP.Sig. Signiert wird es mit der SM(C)-B der Einrichtung; so weist sich die Einrichtung aus.',
+      d: 'Der Client baut ein Subject Token, ein JSON Web Token (JWT). Es enthält die Nonce und bindet die öffentlichen Schlüssel PuK.Client.Sig und PuK.DPoP.Sig. Signiert wird es mit der SM(C)-B der Einrichtung, und zwar über den Konnektor oder das TI-Gateway. Beim TI-Gateway kann die Identität der Einrichtung auch als HSM-B in einem Hardware-Sicherheitsmodul liegen. So weist sich die Einrichtung aus.',
       msg: `Subject Token (JWT, vereinfacht)
   Inhalt:   Nonce "n-8f3a…"
             PuK.Client.Sig, PuK.DPoP.Sig
-  Signatur: SM(C)-B der Einrichtung`,
+  Signatur: SM(C)-B der Einrichtung (über Konnektor oder TI-Gateway)`,
       afo: ['A_26984', 'A_25645-01', 'A_26985'], src: ['spec-zeta', 'fl-zeta-api', 'eb-spec-vsdm-2-1-5-0'],
       gut: 'Wie oft die SM(C)-B gebraucht wird, regelt für VSDM 2.0 die A_26985 („Authentifizierung mit SM(C)-B einmal am Tag“). Dazwischen erneuert der Client seine Tokens mit dem Refresh Token.' },
     { f: 'zc', t: 'as', m: 'Token Exchange', pk: 'Subject Token', draft: true,
@@ -132,8 +136,8 @@ If-None-Match: "17"`,
       afo: ['A_27802-02', 'A_28963', 'A_26477', 'A_26493-01', 'A_27329', 'A_27330', 'A_28803'], src: ['spec-zeta', 'eb-spec-vsdm-2-1-5-0'],
       gut: 'Hier liegt der Kern von Zero Trust: Geprüft wird jede Anfrage, nicht nur die erste Anmeldung. Weicht die IP-Adresse ab, sperrt der Guard Access Token und Refresh Token.' },
     { f: 'pep', t: 'rs', m: 'An den Fachdienst weiterleiten', pk: 'geprüfte Anfrage',
-      d: 'Der PEP leitet die geprüfte Anfrage an den Resource Server weiter und gibt ihm geprüfte Angaben in zusätzlichen HTTP-Headern mit. Der Fachdienst ordnet die Stammdaten über die KVNR (Krankenversichertennummer) aus dem PoPP-Token zu.',
-      afo: ['A_25669-01', 'A_26763'], src: ['spec-zeta', 'eb-spec-vsdm-2-1-5-0'],
+      d: 'Der PEP leitet die geprüfte Anfrage an den Resource Server weiter und gibt ihm geprüfte Angaben in zusätzlichen HTTP-Headern mit. Der Fachdienst ordnet die Stammdaten über die KVNR (Krankenversichertennummer) aus dem PoPP-Token zu. Laut gemSpec_VSDM_2 gibt der Guard den Inhalt des PoPP-Tokens im Header ZETA-PoPP-Token-Content weiter (A_26759).',
+      afo: ['A_25669-01', 'A_26759', 'A_26763'], src: ['spec-zeta', 'eb-spec-vsdm-2-1-5-0'],
       gut: 'Der Fachdienst gibt nur das Bundle zur KVNR aus dem Token zurück, keine Sammlungen mit Daten anderer Versicherter (A_26763).' },
     { f: 'rs', t: 'zc', m: 'Antwort: 200 oder 304', pk: 'VSD oder 304', ans: true,
       d: 'Haben sich die Stammdaten geändert, kommt das Bundle mit Status 200 zurück, sonst nur Status 304 ohne Daten. Jede fehlerfreie Antwort enthält den neuen Änderungsindikator als ETag und die Prüfziffer im Header vsdm-pz. Die Antwort läuft über den PEP zurück.',
@@ -191,6 +195,33 @@ grant_type=refresh_token
         { f: 'zc', t: 'pvs', m: 'Ersatzverfahren', pk: 'Hinweis', ans: true,
           d: 'Bleibt der Fachdienst unerreichbar, liest das Primärsystem die Stammdaten aus dem ungeschützten Bereich der eGK. So bleibt die Abrechnung über ein Ersatzverfahren möglich.',
           afo: ['A_28038', 'A_27014-03'], src: ['eb-spec-vsdm-2-1-5-0'] }
+      ] },
+    { id: 'ip', n: 'Die IP-Adresse passt nicht zum Token', at: 12, sev: 'red',
+      d: 'In Stufe 1 steht im Access Token die IP-Adresse, von der aus der Client es geholt hat. Angenommen, jemand nutzt das Token von einem anderen Ort aus, oder die Praxis bekommt zwischendurch eine neue Adresse.',
+      steps: [
+        { f: 'pep', t: 'pep', m: 'Unmöglicher Ortswechsel erkannt',
+          d: 'Der PEP vergleicht die IP-Adresse im Token mit der Adresse, von der die Anfrage tatsächlich kommt. Weichen sie ab, wertet er das als unmöglichen Ortswechsel (Impossible Travel) und sperrt Access Token und Refresh Token.',
+          afo: ['A_28827', 'A_28803'], src: ['spec-zeta'] },
+        { f: 'pep', t: 'zc', m: 'Abgelehnt', pk: 'Fehler', ans: true,
+          d: 'Der PEP lehnt die Anfrage mit einem HTTP-Fehler ab. Der Fachdienst bekommt sie nie zu sehen.',
+          afo: ['A_26661'], src: ['spec-zeta'] },
+        { f: 'zc', t: 'pvs', m: 'Neu anmelden', pk: 'Fehler', ans: true,
+          d: 'Weil auch das Refresh Token gesperrt ist, hilft kein einfaches Erneuern. Der Client wertet den Fehler aus und meldet sich neu an, also wieder mit der SM(C)-B wie in den Schritten 7 bis 11.',
+          afo: ['A_27007', 'A_27014-03'], src: ['spec-zeta', 'eb-spec-vsdm-2-1-5-0'],
+          gut: 'Prüfe, was das Clientsystem macht, wenn sich die IP-Adresse der Einrichtung ändert, zum Beispiel nach einer Zwangstrennung des Internetanschlusses.' }
+      ] },
+    { id: 'popp-falsch', n: 'Das PoPP-Token ist falsch signiert oder zu alt', at: 12, sev: 'red',
+      d: 'Angenommen, das PoPP-Token wurde verändert, ist nicht mit einem Schlüssel des PoPP-Dienstes signiert oder stammt aus einem früheren Quartal.',
+      steps: [
+        { f: 'pep', t: 'pep', m: 'PoPP-Prüfung schlägt fehl',
+          d: 'Der PEP prüft das PoPP-Token mit den Schlüsseln (JWKS) des PoPP-Dienstes. Die Signatur passt nicht zum Schlüssel, auf den kid zeigt, oder die Angaben iss, iat oder actorId stimmen nicht. Für VSDM 2.0 muss das Token außerdem im laufenden Quartal ausgestellt sein.',
+          afo: ['A_26477', 'A_26493-01', 'A_26450', 'A_26452', 'A_27330'], src: ['spec-zeta', 'spec-popp', 'eb-spec-vsdm-2-1-5-0'] },
+        { f: 'pep', t: 'zc', m: 'Abgelehnt', pk: 'Fehler', ans: true,
+          d: 'Der PEP lehnt die Anfrage mit einem HTTP-Fehler ab. Access Token und DPoP-Nachweis allein reichen nicht, wenn der Nachweis über die Patientin fehlt.',
+          afo: ['A_26661'], src: ['spec-zeta'] },
+        { f: 'zc', t: 'pvs', m: 'Neuer Nachweis nötig', pk: 'Fehler', ans: true,
+          d: 'Der Client meldet den Fehler an die Fachlogik. Für ein neues PoPP-Token braucht die Praxis wieder die eGK der Patientin, wie im Ablauf „PoPP-Token mit der eGK“.',
+          afo: ['A_27007', 'A_27014-03'], src: ['spec-zeta', 'eb-spec-vsdm-2-1-5-0'] }
       ] }
   ],
   sources: ['spec-zeta', 'eb-vz-afo-zeta-guard-1-3-0-0', 'fl-zeta-api', 'eb-spec-vsdm-2-1-5-0', 'eb-sst-cs-vsdm-2-1-2-1-0', 'vsdm-zeta-popp']
@@ -235,7 +266,7 @@ DPoP: eyJ…`,
     { f: 'pc', t: 'egk', m: 'An die eGK weitergeben', pk: 'APDUs',
       d: 'Die Kommandos erreichen die eGK. Die Karte beantwortet jedes Kommando.',
       afo: ['AF_10387'], src: ['spec-popp'] },
-    { f: 'egk', t: 'popp', m: 'Antworten der Karte', pk: 'Antworten', ans: true,
+    { f: 'pc', t: 'popp', m: 'Antworten der Karte weiterleiten', pk: 'Antwort der eGK (weitergeleitet)', ans: true,
       d: 'Der PoPP-Client schickt die Antworten der Karte zurück an den Dienst. So liest der Dienst die Karte aus, obwohl sie in der Praxis steckt.',
       afo: ['AF_10387', 'AF_10393'], src: ['spec-popp'] },
     { f: 'popp', t: 'popp', m: 'Karte und Zertifikat prüfen',
@@ -320,7 +351,7 @@ TI.flow({
   short: 'Wie sich die E-Rezept-App mit eGK und PIN am IDP-Dienst anmeldet und danach die Rezepte abruft.',
   intro: 'Die Versicherte öffnet die E-Rezept-App und will ihre Rezepte sehen. Dafür braucht die App ein ACCESS_TOKEN vom IDP-Dienst, dem zentralen Identity Provider der TI. In der App arbeiten zwei Teile zusammen: die Oberfläche (Anwendungsfrontend) und das Authenticator-Modul, das die eGK anspricht.',
   note: 'Viele Anforderungen an das Authenticator-Modul stehen in gemSpec_IDP_Frontend, aber nicht im Produkttypsteckbrief der E-Rezept-App. Für sie gibt es dort kein eigenes Prüfverfahren.',
-  module: 'erezept', modules: ['erezept', 'gesundheitsid'], nodes: ['vers', 'egk', 'erp'],
+  module: 'erezept', modules: ['erezept', 'gesundheitsid'], nodes: ['vers', 'egk', 'idpd', 'erp'],
   appLabel: 'In der E-Rezept-App', appOne: 'E-Rezept-App',
   lanes: [
     { id: 'af', n: 'Oberfläche', sub: 'Anwendungsfrontend', grp: 'app' },
@@ -330,18 +361,18 @@ TI.flow({
     { id: 'erp', n: 'E-Rezept-Fachdienst', sub: 'mit VAU', grp: 'sys', inn: 'Im Fachdienst' }
   ],
   steps: [
+    { f: 'af', t: 'auth', m: 'Anmeldung anstoßen', pk: 'Auftrag',
+      d: 'Die Versicherte öffnet ihre Rezepte. Die App braucht für den Fachdienst ein ACCESS_TOKEN und hat keines, also startet sie die Anmeldung. Das Authenticator-Modul ist in der E-Rezept-App eingebaut; es darf auch aus einer anderen zugelassenen App kommen.',
+      app: ['PKCE vorbereiten (Proof Key for Code Exchange): einen geheimen CODE_VERIFIER bilden und daraus die CODE_CHALLENGE. Nur wer den Verifier kennt, kann den Code später einlösen (A_20309).'],
+      afo: ['A_20117-01', 'A_20167-02', 'A_20309'], src: ['eb-spec-erp-fdv-2-6-0', 'eb-spec-idp-frontend-2-0-0'] },
     { f: 'auth', t: 'idp', m: 'Discovery Document laden', pk: 'Discovery',
-      d: 'Die App lädt das Discovery Document des IDP-Dienstes. Darin stehen seine Endpunkte und Schlüssel. Sie liest es regelmäßig neu ein, spätestens alle 24 Stunden, und prüft seine Signatur.',
+      d: 'Bevor das Modul den IDP-Dienst anspricht, braucht es dessen Discovery Document. Darin stehen seine Endpunkte und Schlüssel. Das Modul liest es regelmäßig neu ein, spätestens alle 24 Stunden, und prüft seine Signatur.',
       msg: `GET /.well-known/openid-configuration
 
 HTTP/1.1 200 OK
 (signiertes JWT mit Endpunkten und Schlüsseln)`,
-      app: ['Signatur prüfen mit dem Zertifikat C.FD.SIG, das die Rolle oid_idpd tragen muss (A_20614)'],
+      app: ['Neu laden, wenn die gespeicherte Fassung älter als 24 Stunden ist (A_20613)', 'Signatur prüfen mit dem Zertifikat C.FD.SIG, das die Rolle oid_idpd tragen muss (A_20614)'],
       afo: ['A_20613', 'A_20614'], src: ['eb-spec-idp-frontend-2-0-0'] },
-    { f: 'af', t: 'auth', m: 'Anmeldung anstoßen', pk: 'Auftrag',
-      d: 'Die App braucht für den Fachdienst ein ACCESS_TOKEN und hat keines, also startet sie die Anmeldung. Das Authenticator-Modul ist in der E-Rezept-App eingebaut; es darf auch aus einer anderen zugelassenen App kommen.',
-      app: ['PKCE vorbereiten (Proof Key for Code Exchange): einen geheimen CODE_VERIFIER bilden und daraus die CODE_CHALLENGE. Nur wer den Verifier kennt, kann den Code später einlösen (A_20309).'],
-      afo: ['A_20117-01', 'A_20167-02', 'A_20309'], src: ['eb-spec-erp-fdv-2-6-0', 'eb-spec-idp-frontend-2-0-0'] },
     { f: 'auth', t: 'idp', m: 'Authorization Request', pk: 'Anfrage',
       d: 'Zuerst prüft das Modul, ob ein gültiges SSO_TOKEN vorliegt; damit ginge die Anmeldung ohne Karte. Hier gibt es keines, also beginnt eine neue Anmeldung. Das Modul schickt den Authorization Request mit der code_challenge und dem Verfahren S256.',
       msg: `GET /auth?response_type=code
@@ -450,7 +481,7 @@ TI.flow({
   short: 'Wie sich eine Versicherte in einer DiGA mit ihrer GesundheitsID anmeldet: über die TI-Föderation und den IdP ihrer Krankenkasse.',
   intro: 'DiGA (digitale Gesundheitsanwendungen) müssen eine Anmeldung mit der GesundheitsID ermöglichen (§ 7 Abs. 5 DiGAV). Das Backend der DiGA ist dabei Relying Party der TI-Föderation, also ein Dienst, der sich auf die Anmeldung bei einem Identity Provider (IdP) verlässt. Anmelden muss sich die Versicherte nicht bei der DiGA, sondern beim sektoralen IdP ihrer Krankenkasse.',
   note: 'Bezugsversion ist gemSpec_IDP_FD 2.2.0 vom 16.07.2026. Der Steckbrief gemAnw_DiGA 2.1.0 verweist noch auf die Vorversion 2.1.0; dort tragen einige AFOs ältere Endungen, und einige gibt es in 2.2.0 nicht mehr.',
-  module: 'diga', modules: ['diga', 'gesundheitsid'], nodes: ['vers', 'fed', 'idp'],
+  module: 'diga', modules: ['diga', 'gesundheitsid'], nodes: ['vers', 'diga', 'fed', 'idp'],
   appLabel: 'In der DiGA (App und Backend)', appOne: 'DiGA',
   lanes: [
     { id: 'fe', n: 'DiGA-App', sub: 'auf dem Gerät', grp: 'app' },
@@ -579,11 +610,11 @@ TI.flow({
   title: 'E-Rezept für eine DiGA (Flowtype 162)',
   short: 'Wie eine DiGA-Verordnung von der Praxis über den E-Rezept-Fachdienst zur Krankenkasse kommt und als Freischaltcode bei der Versicherten landet.',
   intro: 'Eine Ärztin verordnet eine DiGA. Für Ärztinnen und Ärzte ist die elektronische Verordnung bisher freiwillig, das Papiermuster 16 bleibt möglich. Elektronisch läuft sie als Flowtype 162 über den E-Rezept-Fachdienst und nutzt das Statusmodell des Flowtype 160. Statt einer Apotheke beliefert hier die Krankenkasse, und zwar mit einem Freischaltcode.',
-  module: 'diga', modules: ['diga', 'erezept'], nodes: ['praxis', 'erp', 'vers', 'kk', 'bc'],
-  appLabel: 'Im System der Krankenkasse', appOne: 'Krankenkasse',
+  module: 'diga', modules: ['diga', 'erezept'], nodes: ['praxis', 'erp', 'vers', 'kk', 'bc', 'idpd', 'diga'],
+  appLabel: 'Bei der Krankenkasse', appOne: 'Krankenkasse',
   lanes: [
     { id: 'ktr', n: 'Client\u00ADsystem', sub: 'der Krankenkasse', grp: 'app' },
-    { id: 'bc', n: 'Basis-Consumer', sub: 'mit SM-B der Kasse', grp: 'app' },
+    { id: 'bc', n: 'Basis-Consumer', sub: 'Netzzugang, SM-B der Kasse', grp: 'app' },
     { id: 'idp', n: 'IDP-Dienst', sub: 'Anmeldung der Kasse', grp: 'sys', inn: 'Im IDP-Dienst' },
     { id: 'erp', n: 'E-Rezept-Fachdienst', sub: 'mit VAU', grp: 'sys', inn: 'Im Fachdienst' },
     { id: 'pvs', n: 'Praxis', sub: 'Primärsystem', grp: 'sys', inn: 'Im Primärsystem der Praxis' },
@@ -592,13 +623,13 @@ TI.flow({
   ],
   steps: [
     { f: 'pvs', t: 'erp', m: 'Task anlegen', pk: 'Flowtype 162',
-      d: 'Die Praxis verordnet die DiGA elektronisch. Das Primärsystem legt dafür beim E-Rezept-Fachdienst einen Task an, den Vorgang zum Rezept, mit dem Flowtype 162. Der Fachdienst vergibt die Rezept-ID und einen AccessCode.',
+      d: 'Die Praxis verordnet die DiGA elektronisch. Das Primärsystem legt dafür beim E-Rezept-Fachdienst einen Task an, den Vorgang zum Rezept, mit dem Flowtype 162. Der Fachdienst vergibt die Rezept-ID und einen AccessCode. Die letzten beiden Ziffern der Rezept-ID sind eine Prüfziffer nach dem Modulo-97-Verfahren aus ISO 7064.',
       msg: `POST /Task/$create
 flowType = 162
 
 HTTP/1.1 201 Created
-(Task mit Rezept-ID 162.000.000.000.001.23 und AccessCode)`,
-      afo: ['A_19019-01', 'A_26373'], src: ['eb-f-erp-diga-1-0-0', 'spec-fd-erp', 'eb-ilf-ps-erp-1-14-0'],
+(Task mit Rezept-ID 162.000.000.000.001.45 und AccessCode)`,
+      afo: ['A_19019-01', 'A_26373'], src: ['eb-f-erp-diga-1-0-0', 'spec-fd-erp', 'eb-ilf-ps-erp-1-14-0', 'eb-spec-dm-erp-1-14-0'],
       gut: 'Zu Lasten einer Berufsgenossenschaft oder Unfallkasse wird eine DiGA nicht elektronisch verordnet (A_26373).' },
     { f: 'pvs', t: 'pvs', m: 'Verordnung signieren',
       d: 'Das Primärsystem erstellt die Verordnung als FHIR-Datensatz (FHIR ist ein Standard für Gesundheitsdaten) und lässt sie mit dem Heilberufsausweis der Ärztin qualifiziert elektronisch signieren (QES).',
@@ -606,7 +637,7 @@ HTTP/1.1 201 Created
       afo: ['A_28862'], src: ['eb-ilf-ps-erp-1-14-0', 'eb-f-erp-diga-1-0-0'] },
     { f: 'pvs', t: 'erp', m: 'Task aktivieren', pk: 'Verordnung',
       d: 'Das Primärsystem schickt die signierte Verordnung an den Fachdienst. Der prüft sie gründlich, signiert das Rezept dann selbst und aktiviert es.',
-      msg: `POST /Task/162.000.000.000.001.23/$activate
+      msg: `POST /Task/162.000.000.000.001.45/$activate
 (mit AccessCode und der QES-signierten Verordnung)
 
 HTTP/1.1 200 OK`,
@@ -614,33 +645,35 @@ HTTP/1.1 200 OK`,
       afo: ['A_19025-03', 'A_25990', 'A_25991', 'A_23443-01', 'A_26372', 'A_25992', 'A_19029-06', 'A_20704'], src: ['spec-fd-erp', 'eb-prodt-erp-fd-1-10-0-0'],
       gut: 'Ist die QES ungültig, verzögert der Fachdienst seine Antwort, um Rezeptfälschungen zu bremsen (A_20704).' },
     { f: 'fdv', t: 'erp', m: 'Der Kasse zuweisen', pk: 'DispReq', inn: 'In der E-Rezept-App',
-      d: 'Die Versicherte sieht die Verordnung in der E-Rezept-App ihrer Krankenkasse und wählt die Kasse als Empfänger. Die App stellt dazu eine Nachricht (Communication DispReq) mit Task-ID und AccessCode auf dem Fachdienst ein. Ohne App kann sie den Ausdruck bei der Kasse einreichen.',
+      d: 'Die Versicherte sieht die Verordnung in ihrer E-Rezept-App, das kann auch die App ihrer Krankenkasse sein. Sie wählt die Kasse als Empfänger. Die App stellt dazu eine Nachricht (Communication DispReq) mit Task-ID und AccessCode auf dem Fachdienst ein. Ohne App kann sie den Ausdruck bei der Kasse einreichen.',
       msg: `POST /Communication  (vereinfacht)
   Profil:           GEM_ERP_PR_Communication_DispReq
-  bezieht sich auf: Task 162.000.000.000.001.23 mit AccessCode
+  bezieht sich auf: Task 162.000.000.000.001.45 mit AccessCode
   Empfänger:        IK der Krankenkasse 109999999`,
       app: ['Kostenträger auswählen (A_26007)', 'Für die Zuweisung braucht die App das IK der Kasse; gemF_eRp_DiGA ergänzt dafür den Claim organizationIK.'],
       afo: ['A_26007', 'A_19200-03', 'A_19203'], src: ['eb-spec-erp-fdv-2-6-0', 'eb-f-erp-diga-1-0-0'] },
-    { f: 'ktr', t: 'idp', m: 'Anmeldung der Kasse starten', pk: 'Anfrage',
-      d: 'Die Kasse will ihre Nachrichten abholen und braucht dafür ein ACCESS_TOKEN. Ihr Clientsystem fragt beim IDP-Dienst einen AUTHORIZATION_CODE an und bekommt eine Challenge zum Signieren.',
-      afo: ['A_20661-01'], src: ['eb-ilf-ps-erp-1-14-0', 'eb-sst-cs-erp-ktr-1-3-0-0'] },
+    { f: 'ktr', t: 'idp', m: 'Anmeldung der Kasse starten', pk: 'Anfrage', via: 'bc',
+      d: 'Die Kasse will die Zuweisungen ihrer Versicherten abholen und braucht dafür ein ACCESS_TOKEN. Ihr Clientsystem fragt beim IDP-Dienst einen AUTHORIZATION_CODE an und bekommt eine Challenge zum Signieren. Die Verbindung läuft über den Basis-Consumer der Kasse ins zentrale Netz der TI.',
+      afo: ['A_20661-01'], src: ['eb-ilf-ps-erp-1-14-0', 'eb-sst-cs-erp-ktr-1-3-0-0', 'eb-f-erp-diga-1-0-0'],
+      gut: 'Genau dieser Weg ist umstritten: Die Spezifikation des Basis-Consumers schließt Fachanwendungen für die Kassen aus, gemF_eRp_DiGA nutzt ihn dagegen als Netzzugang zum IDP-Dienst und zum E-Rezept-Fachdienst. Kläre für das geprüfte Produkt, auf welche Fassung sich die Zulassung stützt.',
+      link: { h: '#m/diga', t: 'Mehr dazu im Modul DiGA' } },
     { f: 'ktr', t: 'bc', m: 'Challenge signieren', pk: 'Challenge',
       d: 'Der Basis-Consumer bietet Kassen kryptographische Basisdienste der TI an. Das Clientsystem lässt die Challenge von ihm signieren, mit der Operation ExternalAuthenticate und dem Authentisierungsschlüssel der SM-B der Kasse (PrK.HCI.AUT).',
       afo: ['A_17578-04', 'A_20665-02'], src: ['spec-bc', 'eb-ilf-ps-erp-1-14-0'],
       gut: 'Die Kasse meldet sich in der Rolle Kostenträger an (oid_kostentraeger). Der Fachdienst erkennt diese Rolle später am ACCESS_TOKEN (A_19390-01).' },
-    { f: 'ktr', t: 'idp', m: 'ACCESS_TOKEN holen', pk: 'Signatur',
+    { f: 'ktr', t: 'idp', m: 'ACCESS_TOKEN holen', pk: 'Signatur', via: 'bc',
       d: 'Mit der signierten Challenge bekommt die Kasse einen AUTHORIZATION_CODE. Den tauscht sie gegen ein ACCESS_TOKEN.',
       afo: ['A_20668-01', 'A_20673-02'], src: ['eb-ilf-ps-erp-1-14-0'] },
-    { f: 'ktr', t: 'erp', m: 'Zuweisung abholen', pk: 'ACCESS_TOKEN',
-      d: 'Über TLS und einen VAU-Kanal ruft die Kasse ihre Nachrichten beim Fachdienst ab. Der Fachdienst prüft ihre Rolle. Die Kasse findet die Zuweisung mit Task-ID und AccessCode.',
+    { f: 'ktr', t: 'erp', m: 'Zuweisung abholen', pk: 'ACCESS_TOKEN', via: 'bc',
+      d: 'Über TLS und einen VAU-Kanal ruft die Kasse ihre Nachrichten beim Fachdienst ab. Die Verbindung läuft über den Basis-Consumer der Kasse ins zentrale Netz der TI. Der Fachdienst prüft ihre Rolle. Die Kasse findet die Zuweisung mit Task-ID und AccessCode.',
       msg: `GET /Communication
 Authorization: Bearer eyJ…  (ACCESS_TOKEN)
 
 (im VAU-Kanal verschlüsselt)`,
       afo: ['A_18617-01', 'A_19446-02', 'A_19741-01'], src: ['eb-f-erp-diga-1-0-0', 'spec-fd-erp', 'eb-ilf-ps-erp-1-14-0'] },
-    { f: 'ktr', t: 'erp', m: 'Verordnung abrufen', pk: 'AccessCode',
+    { f: 'ktr', t: 'erp', m: 'Verordnung abrufen', pk: 'AccessCode', via: 'bc',
       d: 'Mit Task-ID und AccessCode ruft die Kasse die Verordnung ab ($accept). Der Fachdienst prüft Rolle und AccessCode. Der Task steht danach auf „in Abgabe“, und die Kasse erhält ein Secret für die weiteren Schritte.',
-      msg: `POST /Task/162.000.000.000.001.23/$accept?ac=777bea0e…
+      msg: `POST /Task/162.000.000.000.001.45/$accept?ac=777bea0e…
 
 HTTP/1.1 200 OK
 (Task mit Secret und die signierte Verordnung)`,
@@ -649,9 +682,9 @@ HTTP/1.1 200 OK
       d: 'Die Kasse prüft den Leistungsanspruch. Besteht er, schreibt sie den Freischaltcode für die DiGA in die Abgabeinformation. Das ist eine MedicationDispense nach dem Profil GEM_ERP_PR_MedicationDispense_DiGA.',
       app: ['Leistungsanspruch prüfen', 'MedicationDispense mit dem Freischaltcode erstellen (A_26004-01)'],
       afo: ['A_26004-01'], src: ['eb-ilf-ps-erp-1-14-0', 'eb-f-erp-diga-1-0-0'] },
-    { f: 'ktr', t: 'erp', m: 'Abgabe abschließen', pk: 'MedicationDispense',
+    { f: 'ktr', t: 'erp', m: 'Abgabe abschließen', pk: 'MedicationDispense', via: 'bc',
       d: 'Die Kasse schließt den Task mit der MedicationDispense ab ($close). Der Fachdienst prüft Rolle, Secret und Profil, erstellt eine signierte Quittung und setzt den Status auf „quittiert“.',
-      msg: `POST /Task/162.000.000.000.001.23/$close?secret=c36c…
+      msg: `POST /Task/162.000.000.000.001.45/$close?secret=c36c…
 (MedicationDispense, darin der Freischaltcode DEMO-ABCD-1234)
 
 HTTP/1.1 200 OK
@@ -659,13 +692,13 @@ HTTP/1.1 200 OK
       afo: ['A_19230-01', 'A_19231-02', 'A_26003-01', 'A_19233-06', 'A_18514-01'], src: ['spec-fd-erp', 'eb-prodt-erp-fd-1-10-0-0', 'eb-f-erp-diga-1-0-0'] },
     { f: 'fdv', t: 'erp', m: 'Code in der App anzeigen', pk: 'Abfrage',
       d: 'Die E-Rezept-App fragt die Abgabeinformationen ab und zeigt den Freischaltcode an. Laut KBV übermittelt die Kasse den Code digital, per Post oder auf beiden Wegen.',
-      msg: `GET /MedicationDispense?identifier=…|162.000.000.000.001.23
+      msg: `GET /MedicationDispense?identifier=…|162.000.000.000.001.45
 
 HTTP/1.1 200 OK
 (MedicationDispense mit Freischaltcode)`,
       afo: ['A_26013'], src: ['eb-spec-erp-fdv-2-6-0', 'diga-kbv-pn'] },
-    { f: 'fdv', t: 'diga', m: 'DiGA freischalten', pk: 'Freischaltcode',
-      d: 'Die Versicherte gibt den Code in der DiGA ein und kann sie nutzen. Der DiGA-Hersteller hat keinen Zugang zum E-Rezept-Fachdienst; er sieht nur den Code, den die Versicherte eingibt.',
+    { f: 'diga', t: 'diga', m: 'Code in der DiGA eingeben',
+      d: 'Die Versicherte tippt den Freischaltcode selbst in der DiGA ein und kann sie dann nutzen. Eine technische Verbindung zwischen E-Rezept-App und DiGA gibt es dafür nicht. Der DiGA-Hersteller hat keinen Zugang zum E-Rezept-Fachdienst; er sieht nur den Code, den die Versicherte eingibt.',
       afo: [], src: ['eb-f-erp-diga-1-0-0'],
       gut: 'Für die Prüfung einer DiGA heißt das: Für das E-Rezept braucht sie keine eigene Schnittstelle zum Fachdienst.' }
   ],
@@ -698,11 +731,37 @@ HTTP/1.1 200 OK
       steps: [
         { f: 'ktr', t: 'erp', m: 'Rezept zurückgeben', pk: 'Secret',
           d: 'Die Kasse gibt das Rezept über den Fachdienst zurück ($reject). Der Fachdienst prüft dabei ihre Rolle.',
-          msg: `POST /Task/162.000.000.000.001.23/$reject?secret=c36c…`,
+          msg: `POST /Task/162.000.000.000.001.45/$reject?secret=c36c…`,
           afo: ['A_18512-01', 'A_19170-02'], src: ['eb-f-erp-diga-1-0-0', 'spec-fd-erp'] },
         { f: 'ktr', t: 'erp', m: 'Nachricht an die Versicherte', pk: 'Nachricht',
           d: 'Zusätzlich schickt sie der Versicherten über den Fachdienst eine Nachricht, damit sie weiß, was zu tun ist.',
           afo: ['A_19013-01', 'A_19446-02'], src: ['eb-f-erp-diga-1-0-0', 'spec-fd-erp'] }
+      ] },
+    { id: 'ausdruck', n: 'Die Versicherte hat keine E-Rezept-App', at: 3, sev: 'orange',
+      d: 'Die Versicherte nutzt keine E-Rezept-App. Zuweisen kann sie die Verordnung dann nicht.',
+      steps: [
+        { f: 'pvs', t: 'pvs', m: 'Patientenausdruck mitgeben',
+          d: 'Die Praxis gibt der Versicherten einen Patientenausdruck der Verordnung mit.',
+          afo: ['A_28862'], src: ['eb-ilf-ps-erp-1-14-0', 'eb-f-erp-diga-1-0-0'] },
+        { f: 'ktr', t: 'ktr', m: 'Ausdruck bei der Kasse',
+          d: 'Die Versicherte reicht den Ausdruck bei ihrer Krankenkasse ein. Eine Zuweisung über den Fachdienst gibt es in diesem Fall nicht.',
+          afo: [], src: ['eb-f-erp-diga-1-0-0'] },
+        { f: 'ktr', t: 'erp', m: 'Verordnung abrufen', pk: 'AccessCode', via: 'bc',
+          d: 'Die Kasse ruft die Verordnung über die TI beim Fachdienst ab. Anmelden muss sie sich dafür wie in den Schritten 5 bis 7. Danach geht es weiter wie ab Schritt 10.',
+          afo: ['A_18511-01', 'A_25993', 'A_19167-04'], src: ['eb-f-erp-diga-1-0-0', 'spec-fd-erp'] }
+      ] },
+    { id: 'angenommen', n: 'Das Rezept ist schon in Abgabe', at: 9, sev: 'red',
+      d: 'Angenommen, die Kasse ruft dieselbe Verordnung ein zweites Mal ab. Der Task steht seit Schritt 9 schon auf „in Abgabe“.',
+      steps: [
+        { f: 'ktr', t: 'erp', m: 'Verordnung abrufen', pk: 'AccessCode', via: 'bc',
+          d: 'Die Kasse ruft dieselbe Verordnung noch einmal mit Task-ID und AccessCode ab ($accept).',
+          msg: `POST /Task/162.000.000.000.001.45/$accept?ac=777bea0e…`,
+          afo: ['A_18511-01'], src: ['eb-f-erp-diga-1-0-0'] },
+        { f: 'erp', t: 'ktr', m: 'Abgelehnt: 409 Conflict', pk: 'Fehler', ans: true,
+          d: 'Einen Task, der schon in Abgabe oder Bearbeitung ist, nimmt der Fachdienst nicht noch einmal an. Er antwortet mit Status 409 Conflict. Die Schnittstellenbeschreibung der gematik zeigt das am Abruf durch eine Apotheke; die Kasse nutzt dieselbe Operation $accept.',
+          msg: `HTTP/1.1 409 Conflict
+(OperationOutcome: Task has invalid status in-progress)`,
+          afo: ['A_19168-01'], src: ['eb-api-erp-docs-erp-abrufen-adoc', 'eb-prodt-erp-fd-1-10-0-0'] }
       ] }
   ],
   sources: ['eb-f-erp-diga-1-0-0', 'spec-fd-erp', 'eb-prodt-erp-fd-1-10-0-0', 'eb-ilf-ps-erp-1-14-0', 'eb-sst-cs-erp-ktr-1-3-0-0', 'eb-spec-erp-fdv-2-6-0', 'eb-api-erp-docs-erp-diga-adoc', 'spec-bc', 'diga-kbv-pn', 'diga-kbv-pi']
@@ -712,9 +771,9 @@ TI.flow({
   id: 'diga-epa', group: 'DiGA', order: 3,
   title: 'DiGA schreibt in die ePA',
   short: 'Wie das Backend einer DiGA die Akte findet, einen verschlüsselten Kanal in das Aktensystem aufbaut und ein Dokument einstellt.',
-  intro: 'Mit Einwilligung der Versicherten müssen DiGA ihre Daten in die elektronische Patientenakte (ePA) übermitteln können, lesbar für Menschen und nach den Festlegungen zur Interoperabilität (§ 6a DiGAV). Das DiGA-Backend arbeitet dabei als ePA-Clientsystem. Die Anbindung an die TI über Konnektor, SMC-B und VPN-Zugangsdienst bleibt wie bisher.',
+  intro: 'Mit Einwilligung der Versicherten müssen DiGA ihre Daten in die elektronische Patientenakte (ePA) übermitteln können, lesbar für Menschen und nach den Festlegungen zur Interoperabilität (§ 6a DiGAV). Das DiGA-Backend arbeitet dabei als ePA-Clientsystem. Seinen Zugang zur TI hat es über einen Konnektor mit SMC-B und einen VPN-Zugangsdienst.',
   note: 'Die Anforderungen stammen aus dem Steckbrief gemSST_CS_ePA_DiGA 1.2.0-0 vom 08.12.2026 (ePA für alle 27). Fast alle weist der Hersteller per Konformitätsbestätigung nach, A_16187 und A_25392-01 per Herstellererklärung.',
-  module: 'diga', modules: ['diga', 'epa'], nodes: ['vers', 'aks', 'kon'],
+  module: 'diga', modules: ['diga', 'epa'], nodes: ['vers', 'diga', 'aks', 'kon'],
   appLabel: 'In der DiGA (App und Backend)', appOne: 'DiGA',
   lanes: [
     { id: 'fe', n: 'DiGA-App', sub: 'auf dem Gerät', grp: 'app' },
@@ -727,20 +786,20 @@ TI.flow({
   ],
   steps: [
     { f: 'epa', t: 'vau', m: 'Befugnis für die DiGA', pk: 'Befugnis',
-      d: 'Bevor eine DiGA schreiben darf, erteilt die Versicherte in ihrer ePA-App eine Befugnis für die DiGA. Ohne diese Befugnis kommt die DiGA nicht an die Akte.',
-      afo: [], src: ['fl-epa-diga-folien'] },
+      d: 'Bevor eine DiGA schreiben darf, erteilt die Versicherte in ihrer ePA-App eine Befugnis für die DiGA. Ohne diese Befugnis kommt die DiGA nicht an die Akte. Befugnisse, die über die ePA-App entstehen, prüft das Aktensystem in seinem Befugnisverifikations-Modul.',
+      afo: ['A_24691'], src: ['fl-epa-diga-folien', 'eb-spec-aktensystem-epafueralle-2-0-0'] },
     { f: 'fe', t: 'cs', m: 'Einwilligung in der DiGA', pk: 'Einwilligung',
       d: 'In der DiGA willigt die Versicherte ein, dass Daten in ihre ePA übertragen werden. Das ist ein Opt-in: Ohne Einwilligung überträgt die DiGA nichts.',
       afo: [], src: ['diga-digav-6a', 'fl-epa-diga-folien'] },
     { f: 'cs', t: 'ims', m: 'Akte finden', pk: 'KVNR',
       d: 'Das Backend fragt die Information Services der Aktensysteme, wo die Akte der Versicherten liegt. Die Adressen (FQDN) der Aktensysteme sind als Wert konfigurierbar. Den zuständigen Service-Endpunkt merkt sich das Backend für später.',
       msg: `GET <Information Service>/…  (vereinfacht)
-x-insurantid: X123456789
+x-insurantId: X123456789
 x-useragent: DiGA-Beispiel/1.0
 
 Antwort: Akte vorhanden`,
       app: ['Die Lokalisierung läuft als Hintergrundprozess (A_25146); wie oft, regelt A_26260.', 'Ist der Service-Endpunkt schon bekannt, nutzt das Backend ihn (A_26259-01).'],
-      afo: ['A_24380-01', 'A_24447', 'A_24435-02', 'A_24439-02', 'A_25146', 'A_26259-01', 'A_26260', 'A_24344'], src: ['diga-sst-epa', 'fl-epa-diga-folien'] },
+      afo: ['A_24380-01', 'A_24447', 'A_24435-02', 'A_24439-02', 'A_25146', 'A_26259-01', 'A_26260', 'A_24344'], src: ['diga-sst-epa', 'fl-epa-diga-folien', 'eb-ilf-ps-epa-4-0-0'] },
     { f: 'cs', t: 'vau', m: 'VAU-Kanal: Nachricht 1', pk: 'Nachricht 1',
       d: 'Jetzt baut das Backend einen verschlüsselten Kanal direkt in die vertrauenswürdige Ausführungsumgebung (VAU) des Aktensystems auf. Dafür tauschen beide vier Nachrichten aus. Nachricht 1 eröffnet den Schlüsselaustausch.',
       app: ['TLS-Verbindung nach den Vorgaben der TI aufbauen, mit OCSP-Stapling: Der Server liefert den Sperrstatus seines Zertifikats gleich mit (A_24500, A_24502, A_24913).'],
@@ -774,14 +833,14 @@ Antwort: Akte vorhanden`,
     { f: 'cs', t: 'vau', m: 'Dokument einstellen', pk: 'Dokument',
       d: 'Im VAU-Kanal stellt das Backend das Dokument direkt in die Akte ein, mit der Operation Provide and Register Document Set-b [ITI-41]. Die Datei reist per MTOM als Anhang der Nachricht. Im Nachrichtenheader steht die Kennung der Versicherten.',
       msg: `POST <Dokumentenschnittstelle>  (vereinfacht)
-x-insurantid: X123456789
+x-insurantId: X123456789
 x-useragent: DiGA-Beispiel/1.0
 Content-Type: multipart/related; type="application/xop+xml"
 
 ProvideAndRegisterDocumentSetRequest  [ITI-41]
   Metadaten: Titel "Tagebuch Juni", uniqueId …
   Dokument:  als MTOM-Anhang`,
-      afo: ['A_24661-04', 'A_14418-01', 'A_24998-01', 'A_22470-06'], src: ['diga-sst-epa', 'fl-epa-diga-folien'] },
+      afo: ['A_24661-04', 'A_14418-01', 'A_24998-01', 'A_22470-06'], src: ['diga-sst-epa', 'fl-epa-diga-folien', 'eb-ilf-ps-epa-4-0-0'] },
     { f: 'vau', t: 'vau', m: 'Aktensystem prüft',
       d: 'Das Aktensystem prüft die Eingaben, den Dokumententitel und ob das Format zulässig ist. Dokumente einer DiGA ordnet es automatisch dem passenden Ordner zu.',
       app: ['Eingaben bereinigen und prüfen (A_25188-02)', 'Pflichttitel in DocumentEntry.title (A_23369-04)', 'zulässiges Format, bei PDF nur erlaubte Formate (A_24864-06, A_25233)', 'automatische Ordner-Zuordnung für DiGA (A_22994-01)'],
@@ -831,6 +890,22 @@ ProvideAndRegisterDocumentSetRequest  [ITI-41]
           afo: ['A_14179', 'A_14691'], src: ['diga-sst-epa'] },
         { f: 'cs', t: 'fe', m: 'Verständlich melden', pk: 'Hinweis', ans: true,
           d: 'Die DiGA zeigt eine verständliche Fehlermeldung, damit die Versicherte weiß, dass nichts in der Akte gelandet ist.',
+          afo: ['A_14179'], src: ['diga-sst-epa'] }
+      ] },
+    { id: 'befugnis', n: 'Die DiGA hat keine Befugnis', at: 12, sev: 'red',
+      d: 'Die Versicherte hat in ihrer ePA-App keine Befugnis für die DiGA erteilt, Schritt 1 hat also nie stattgefunden.',
+      steps: [
+        { f: 'cs', t: 'vau', m: 'Dokument einstellen', pk: 'Dokument',
+          d: 'Das Backend will das Dokument wie gewohnt im VAU-Kanal einstellen.',
+          afo: ['A_24661-04'], src: ['diga-sst-epa'] },
+        { f: 'vau', t: 'vau', m: 'Keine Befugnis gefunden',
+          d: 'Das Befugnisverifikations-Modul des Aktensystems prüft nach seinen Regeln, ob die DiGA auf diese Akte zugreifen darf. Ohne Befugnis der Versicherten verweigert es den Zugriff, und nichts landet in der Akte.',
+          afo: ['A_24573-07', 'A_24691'], src: ['eb-spec-aktensystem-epafueralle-2-0-0', 'eb-prodt-aktensystem-epa-4-0-0-0'] },
+        { f: 'vau', t: 'cs', m: 'Zugriff verweigert', pk: 'Fehler', ans: true,
+          d: 'Das Backend bekommt eine Fehlermeldung statt einer Bestätigung.',
+          afo: [], src: ['eb-spec-aktensystem-epafueralle-2-0-0'] },
+        { f: 'cs', t: 'fe', m: 'Verständlich melden', pk: 'Hinweis', ans: true,
+          d: 'Die DiGA zeigt eine verständliche Meldung. So weiß die Versicherte, dass sie zuerst in ihrer ePA-App eine Befugnis für die DiGA erteilen muss.',
           afo: ['A_14179'], src: ['diga-sst-epa'] }
       ] }
   ],
