@@ -1,5 +1,5 @@
-Heute führt der Weg in die TI über ein virtuelles privates Netz. Es gibt drei typische Varianten.
-Die klassische Variante ist der Konnektor in der Praxis. Er baut das VPN auf, steuert die Kartenterminals, prüft Zertifikate und enthält die Logik einiger Fachanwendungen.
-Beim TI-Gateway steht der Konnektor nicht mehr in der Praxis, sondern als Highspeed-Konnektor im Rechenzentrum eines Anbieters. Die Praxis verbindet sich gesichert dorthin. Die Institutionskarte kann dann als Schlüssel in einem Sicherheitsmodul liegen.
-Für Krankenkassen und andere Organisationen gibt es den Basis-Consumer. Er wird im Rechenzentrum betrieben und erlaubt zum Beispiel die Teilnahme an KIM, aber keinen Zugriff auf Fachanwendungen.
-Laut Roadmap kommt 2027 das TI-Gateway 3.0 für cloudbasierte Clients. Langfristig ersetzt der Zero-Trust-Zugang das reine VPN-Modell.
+Wer in die heutige TI will, braucht einen zugelassenen Zugang. Es gibt drei typische Varianten.
+Die klassische Variante ist der Konnektor in der Praxis. Er baut ein VPN zur TI auf, steuert die Kartenterminals und bietet dem Praxissystem Signatur, Verschlüsselung und Zertifikatsprüfung. Fachmodule enthält er nur noch für die Versichertenstammdaten, die Arzneimitteltherapiesicherheit und die Notfalldaten. Ein ePA- oder KIM-Modul gibt es im Konnektor nicht.
+Beim TI-Gateway steht der Konnektor als Highspeed-Konnektor im Rechenzentrum eines Anbieters. Die Praxis verbindet sich über ein Zugangsmodul per VPN dorthin. Der Anbieter braucht dafür eine Anbieterzulassung, und die eingesetzten Produkte müssen selbst zugelassen sein.
+Für Krankenkassen und andere berechtigte Organisationen gibt es den Basis-Consumer. Er läuft im Rechenzentrum, ist über einen sicheren zentralen Zugangspunkt angebunden und erlaubt zum Beispiel KIM und den Verzeichnisdienst. Auf Fachanwendungen darf er nicht zugreifen.
+Laut Roadmap kommt 2027 das TI-Gateway 3.0 für cloudbasierte Systeme. Und die neuen Dienste der TI 2.0 erreicht man über den Zero-Trust-Zugang ZETA.

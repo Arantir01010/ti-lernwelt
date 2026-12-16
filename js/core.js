@@ -1,15 +1,21 @@
-/* TI-Lernwelt – Kern: Registry für Stufen, Module, Quellen, Glossar, Roadmap.
-   Neues Modul hinzufügen:  TI.module({ id, stage, order, title, ... })  in einer Datei unter modules/
-   und die Datei in index.html einbinden. Mehr dazu in README.md. */
+/* TI-Lernwelt – Kern: Registry für Stufen, Module, Quellen, Glossar, Roadmap, Simulationen.
+   Neues Modul:  TI.module({ id, stage, order, title, minutes, icon, short, goals, pre, key, html, narration, quiz, sources })
+   in einer Datei unter modules/ und die Datei in index.html einbinden. Mehr dazu in README.md. */
 window.TI = (function () {
-  const stages = [], modules = [], sources = {}, glossary = [], roadmap = { items: [], meta: {} }, sims = {};
-  const byId = {};
+  const stages = [], modules = [], sources = {}, glossary = [], roadmap = { items: [], meta: {} }, sims = {}, byId = {};
+  const meta = { stand: 'Dezember 2026', expertStage: 6 };
+  const arr = v => (Array.isArray(v) ? v : []);
   return {
-    stages, modules, sources, glossary, roadmap, sims, byId,
+    stages, modules, sources, glossary, roadmap, sims, byId, meta,
+    setMeta(o) { Object.assign(meta, o || {}); },
     stage(s) { stages.push(s); stages.sort((a, b) => a.n - b.n); },
     module(m) {
       if (byId[m.id]) { console.warn('Modul doppelt:', m.id); return; }
-      m.order = m.order ?? 99; m.minutes = m.minutes ?? 8; m.quiz = m.quiz || []; m.sources = m.sources || [];
+      if (m.order == null) m.order = 99;
+      if (m.minutes == null) m.minutes = 8;
+      m.quiz = arr(m.quiz); m.sources = arr(m.sources);
+      m.goals = arr(m.goals); m.pre = arr(m.pre); m.key = arr(m.key);
+      m.html = m.html || ''; m.narration = m.narration || '';
       modules.push(m); byId[m.id] = m;
     },
     source(id, s) { sources[id] = s; },
@@ -18,15 +24,35 @@ window.TI = (function () {
     sim(id, fn) { sims[id] = fn; },
     ordered() {
       return stages.flatMap(s => modules.filter(m => m.stage === s.n).sort((a, b) => a.order - b.order));
-    }
+    },
+    /* interne Helfer für die Schreibhilfen */
+    _esc: s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
+    _icon: (n, c) => (typeof window.ICON === 'function' ? window.ICON(n, c) : '')
   };
 })();
 
-/* Schreibhilfen für Modultexte */
-const S = (...ids) => ids.map(id => `<cite class="s" data-s="${id}"></cite>`).join('');      // Quellenverweis
-const U = (txt, why) => `<span class="uv" title="${(why || 'Nicht gegen eine Primärquelle geprüft. Bitte im Original nachlesen.').replace(/"/g, '&quot;')}">${txt}</span>`; // ungeprüft
-const GUT = (html, title) => `<div class="box gut"><div class="gut-label">Blick der Gutachterin, des Gutachters</div>${title ? `<h4>${title}</h4>` : ''}${html}</div>`;
-const WARN = (html, title) => `<div class="box warn">${title ? `<h4>${title}</h4>` : ''}${html}</div>`;
+/* ---------- Schreibhilfen für Modultexte (geben HTML-Strings zurück) ----------
+   S('id', …)          Quellenverweis(e) auf data/sources.js → hochgestellt [n]
+   U(text, warum)      ungeprüfte Aussage, gestrichelt; Klick/Tap zeigt die Begründung
+   GUT(html, titel?)   Kasten „Prüfblick“: worauf man in Prüfung und Begleitung achtet
+   WARN(html, titel?)  Kasten „Achtung“
+   BOX(html, titel?)   neutraler Kasten
+   DEEP(titel, html)   aufklappbare Vertiefung
+   ZUL(rows, titel?)   Tabelle „Zulassung und Nachweise auf einen Blick“; rows = [[Gegenstand, Verfahren, Antragsteller, Nachweise], …]
+   ML('id', text)      Link auf ein anderes Modul (wird von tools/check.mjs geprüft)
+   SIM('id')           Simulation aus js/sims.js
+   MAP3D(ablauf, [knoten])  Ausschnitt der 3D-Landkarte mit Ablauf
+   In GUT/WARN/BOX/DEEP/ZUL immer Template-Strings (Backticks) verwenden, damit ${S(…)} funktioniert. */
+const S = (...ids) => ids.map(id => `<cite class="s" data-s="${id}"></cite>`).join('');
+const U = (txt, why) => {
+  const w = TI._esc(why || 'Nicht gegen eine Primärquelle geprüft. Bitte im Original nachlesen.');
+  return `<span class="uv" tabindex="0" role="button" aria-haspopup="true" data-why="${w}" title="${w}">${txt}<span class="sr"> (ungeprüft)</span></span>`;
+};
+const GUT = (html, title) => `<aside class="box gut"><div class="box-l">${TI._icon('magnifier')}<span>Prüfblick</span></div>${title ? `<h4>${title}</h4>` : ''}${html}</aside>`;
+const WARN = (html, title) => `<aside class="box warn"><div class="box-l">${TI._icon('warn')}<span>Achtung</span></div>${title ? `<h4>${title}</h4>` : ''}${html}</aside>`;
 const BOX = (html, title) => `<div class="box">${title ? `<h4>${title}</h4>` : ''}${html}</div>`;
+const DEEP = (title, html) => `<details class="deep"><summary><span class="deep-l">Vertiefung</span><span class="deep-t">${title}</span>${TI._icon('chevron-down', 'deep-i')}</summary><div class="deep-b">${html}</div></details>`;
+const ZUL = (rows, title) => `<div class="zul"><div class="zul-h">${TI._icon('check')}<span>${title || 'Zulassung und Nachweise auf einen Blick'}</span></div><div class="tw"><table class="zul-t"><thead><tr><th>Gegenstand</th><th>Verfahren</th><th>Antragsteller</th><th>Nachweise</th></tr></thead><tbody>${(rows || []).map(r => `<tr><td data-l="Gegenstand">${r[0] || ''}</td><td data-l="Verfahren">${r[1] || ''}</td><td data-l="Antragsteller">${r[2] || ''}</td><td data-l="Nachweise">${r[3] || ''}</td></tr>`).join('')}</tbody></table></div><p class="zul-f">Versionsangaben, wo genannt: Steckbriefe auf gemspec, Stand Dezember 2026. Zulassungsfähig ist nur eine Version, die das Dokument gemPTV_ATV_Festlegungen nennt.</p></div>`;
+const ML = (id, text) => `<a class="ml" href="#m/${id}" data-ml="${id}">${text}</a>`;
 const SIM = id => `<div class="simhost" data-sim="${id}"></div>`;
 const MAP3D = (scenario, nodes) => `<div class="map3dhost" data-scen="${scenario || ''}" data-nodes="${(nodes || []).join(',')}"></div>`;

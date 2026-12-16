@@ -1,0 +1,4 @@
+Mit VSDM 2.0 holt die Praxis die Versichertenstammdaten online beim Fachdienst der Krankenkasse. Die Karte wird nicht mehr beschrieben.
+Der Ablauf verbindet alles, was du in dieser Stufe gelernt hast. Das Praxissystem meldet sich über ZETA beim PoPP-Dienst an, die Gesundheitskarte wird gelesen, und der Dienst stellt ein Token aus. Dann fragt das Praxissystem über den ZETA-Guard beim Fachdienst an und legt das Token vor. Der Guard prüft Client, Gerät und Richtlinie, der Fachdienst prüft das Token, und die aktuellen Daten kommen zurück.
+Den Fachdienst betreibt die Kasse selbst oder ein Dienstleister, der auch mehrere Kassen bedienen kann. Vor jedem Fachdienst steht ein eigener ZETA-Guard. Die Reihenfolge der Zulassung ist festgelegt: zuerst ein bestätigtes Sicherheitsgutachten, dann die Produktzulassung, danach die Anbieterzulassung.
+VSDM 2.0 wird kontrolliert in Betrieb genommen und ist laut Roadmap in der Hypercare. Die alte Variante läuft parallel weiter.

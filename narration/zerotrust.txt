@@ -1,5 +1,6 @@
 Zero Trust heißt: Niemandem wird automatisch vertraut, jeder Zugriff wird geprüft.
-In der heutigen TI gilt: Wer über einen Konnektor im Netz ist, kommt an die Dienste. Das ist wie eine Burg mit Graben. In der TI 2.0 sitzt vor jedem Fachdienst ein Wächter, der ZETA-Guard. Er prüft bei jeder Anfrage, wer fragt, mit welchem Gerät und ob die Richtlinie das erlaubt.
-Auf der Seite der Praxis oder der App steckt ein ZETA-Client, eine Bibliothek, die das Gerät registriert, seinen Zustand belegt und die Anmeldung übernimmt. Die Richtlinien stellt die gematik maschinenlesbar bereit.
-ZETA kommt in Stufen. Stufe eins für stationäre Systeme läuft seit Ende 2026. Stufe zwei für mobile Geräte und Versicherte ist für 2027 geplant.
-Für Gutachten heißt das: Man prüft weniger Netzgrenzen und mehr Richtlinien, Geräteprüfung und Protokolle.
+In der heutigen TI gilt im Kern: Wer über einen Konnektor im Netz ist, kommt an die Dienste. Das ist wie eine Burg mit Graben. In der TI 2.0 bekommt jeder Dienst seinen eigenen Wächter, den ZETA-Guard. Die gematik stellt ihn bereit, betrieben wird er vom Anbieter des Dienstes.
+Der Guard hat zwei Teile. Ein Durchsetzungspunkt nimmt alle Anfragen entgegen. Ein Entscheidungspunkt, technisch ein OAuth-Autorisierungsserver, prüft Identität, Gerät und Kontext gegen eine Richtlinie, die die gematik signiert bereitstellt. Nur dann gibt es ein Zugriffstoken, das an den Client gebunden ist.
+Auf der anderen Seite steckt im Praxissystem oder in der App ein ZETA-Client. Er registriert sich bei jedem Guard, belegt den Zustand des Geräts und holt die Tokens.
+ZETA kommt in Ausbaustufen. Die erste für Einrichtungen läuft bereits, die ersten Dienste dahinter sind VSDM 2.0 und der PoPP-Dienst. Die zweite für Versicherte ist für 2027 eingeplant. ePA und E-Rezept erreicht man heute noch ohne ZETA.
+Für Gutachten heißt das: weniger Netzgrenzen, mehr Richtlinien, Geräteprüfung, Tokens und Protokolle.

@@ -1,4 +1,4 @@
-Im Werkzeugkasten findest du Vorlagen für die Praxis.
-Das wichtigste Werkzeug ist die Prüfmatrix. Für jede Anforderung aus dem Steckbrief steht dort die Nummer mit Version, das Quelldokument, die Prüfmethode, der konkrete Nachweis, die Bewertung und gegebenenfalls die Feststellung mit Maßnahme.
-Dazu kommen eine Dokumentenliste vom Sicherheitskonzept bis zum Notfallhandbuch, Beispielfragen für Interviews und eine Liste typischer Feststellungen. Ein Klassiker: Das Konzept beschreibt den Soll-Zustand, aber der Betrieb sieht anders aus.
-Plane für ein Gutachten je nach Umfang einige Wochen bis mehrere Monate ein, plus die Bewertungszeit bei der gematik.
+Im Werkzeugkasten findest du Arbeitshilfen für die Praxis.
+Das wichtigste Werkzeug ist die Prüfmatrix. Für jede Anforderung aus dem Steckbrief stehen dort die Nummer, die Prüfmethode, der konkrete Nachweis, der Umsetzungsstatus und die Sicherheitsbewertung, also OK, NC-A, NC-B oder PI. Du kannst sie als Tabellenvorlage herunterladen.
+Dazu kommen eine Dokumentenliste, Beispielfragen für Interviews und typische Feststellungen. Sie helfen dir, Konzept und Betrieb zu vergleichen, denn was im Konzept steht, prüfst du im Betrieb nach. Ein Klassiker: Das Konzept beschreibt den Soll-Zustand, aber der Betrieb sieht anders aus.
+Vor dem Einreichen gehst du die Checkliste durch: Verfahrensschlüssel, exakter Gegenstand und Version, vollständige Anforderungstabelle, Begründungen, zwei Gutachter und die Unabhängigkeitserklärung.
