@@ -93,7 +93,7 @@ Im Gutachten liegt der Fokus auf der Ersteinrichtung, der Gerätebindung und der
 Wer in die heutige TI will, braucht einen zugelassenen Zugang. Es gibt drei typische Varianten.
 Die klassische Variante ist der Konnektor in der Praxis. Er baut ein VPN zur TI auf, steuert die Kartenterminals und bietet dem Praxissystem Signatur, Verschlüsselung und Zertifikatsprüfung. Fachmodule enthält er nur noch für die Versichertenstammdaten, die Arzneimitteltherapiesicherheit und die Notfalldaten. Ein ePA- oder KIM-Modul gibt es im Konnektor nicht.
 Beim TI-Gateway steht der Konnektor als Highspeed-Konnektor im Rechenzentrum eines Anbieters. Die Praxis verbindet sich über ein Zugangsmodul per VPN dorthin. Der Anbieter braucht dafür eine Anbieterzulassung, und die eingesetzten Produkte müssen selbst zugelassen sein.
-Für Krankenkassen und andere berechtigte Organisationen gibt es den Basis-Consumer. Er läuft im Rechenzentrum, ist über einen sicheren zentralen Zugangspunkt angebunden und erlaubt zum Beispiel KIM und den Verzeichnisdienst. Auf Fachanwendungen darf er nicht zugreifen.
+Für Krankenkassen und andere berechtigte Organisationen gibt es den Basis-Consumer. Er läuft im Rechenzentrum, ist über einen sicheren zentralen Zugangspunkt angebunden und erlaubt zum Beispiel KIM und den Verzeichnisdienst. Seine Spezifikation schließt Fachanwendungen aus. Beim E-Rezept für DiGA nutzt die Kasse ihn trotzdem als Netzzugang. Das Modul DiGA erklärt, warum.
 Laut Roadmap kommt 2027 das TI-Gateway 3.0 für cloudbasierte Systeme. Und die neuen Dienste der TI 2.0 erreicht man über den Zero-Trust-Zugang ZETA.
 
 ## vsdm – Versichertenstammdaten heute (VSDM)
@@ -132,12 +132,22 @@ Der TI-Messenger ist der Chat der Telematikinfrastruktur. Er basiert auf dem off
 Es gibt zwei Welten: TI-M Pro für Praxen, Kliniken und andere Einrichtungen, und TI-M ePA für Versicherte, eingebaut in die ePA-App der Krankenkasse. Den Dienst für Versicherte stellt immer die jeweilige Kasse bereit, und seit Juli 2025 muss sie ihn in der App anbieten.
 Für die Zulassung heißt das: Der Fachdienst braucht eine Produktzulassung, der Betreiber eine Anbieterzulassung. Und wer den Messenger-Client in die App einbaut, braucht eine Herstellerzulassung mit Prozessprüfung. Das sollte man früh im Projektplan berücksichtigen.
 
+## diga – DiGA in der TI
+
+Digitale Gesundheitsanwendungen, kurz DiGA, sind Anwendungen, auf die Versicherte einen gesetzlichen Anspruch haben. Das Bundesinstitut für Arzneimittel und Medizinprodukte nimmt sie in sein Verzeichnis auf. Mit der Telematikinfrastruktur hat eine DiGA an vier Stellen zu tun.
+Erstens die Anmeldung: Versicherte müssen sich mit ihrer GesundheitsID anmelden können. Die DiGA prüft die Identität dabei nicht selbst, sondern verlässt sich auf den Anmeldedienst der Krankenkasse.
+Zweitens die elektronische Patientenakte: Mit Einwilligung überträgt die DiGA Daten in die Akte, lesbar für Menschen und nach festen Regeln strukturiert.
+Drittens das E-Rezept: Hier ruft nicht eine Apotheke das Rezept ab, sondern die Krankenkasse. Sie prüft den Anspruch und hinterlegt einen Freischaltcode, den ihre App anzeigt. Für Praxen ist das bisher freiwillig, das Papierrezept bleibt möglich.
+Viertens Gerätedaten: Ab Juli 2027 müssen Hilfsmittel und Implantate ihre Daten an DiGA weitergeben können.
+Für die Anbindung bestätigt die gematik jede DiGA nach Paragraf 327 des Fünften Buchs Sozialgesetzbuch. Nötig sind ein erfolgreicher Test, eine Erklärung des Herstellers und der Bescheid des Bundesinstituts, aber kein Sicherheitsgutachten. Die Datensicherheit weist die DiGA getrennt davon mit einem Zertifikat des Bundesamts für Sicherheit in der Informationstechnik nach.
+Wer solche Unterlagen prüft, achtet auf Versionen. Der Steckbrief der gematik verweist noch auf eine ältere Fassung der Spezifikation zur Anmeldung, und in der neuen haben sich Nummern geändert.
+
 ## weitere – Weitere Anwendungen und Standards
 
 Neben ePA, E-Rezept, KIM und Messenger gibt es viele weitere Bausteine.
 Die elektronische Arbeitsunfähigkeitsbescheinigung ist gesetzlich vorgeschrieben und läuft über KIM. Der Medikationsplan zieht von der Karte in die ePA. Neu entstehen die digitale Patientenrechnung für Privatversicherte und die E-Überweisung. Für Krankenhäuser legt ISiK verbindliche Schnittstellen fest.
 Europa setzt Fristen. Nach der Verordnung über den Europäischen Gesundheitsdatenraum sollen Patientenkurzakte und E-Rezept ab März 2029 grenzüberschreitend austauschbar sein, Laborbefunde, Entlassberichte und Bilder ab März 2031.
-Mit HDDT sollen Daten aus Hilfsmitteln und Implantaten in digitale Gesundheitsanwendungen fließen. Ab Juli 2027 ist das Pflicht. Und digitale Gesundheitsanwendungen selbst brauchen seit Anfang 2025 ein Zertifikat des BSI über ihre Datensicherheit.
+Über eine neue Schnittstelle für Gerätedaten sollen Daten aus Hilfsmitteln und Implantaten in digitale Gesundheitsanwendungen fließen. Ab Juli 2027 ist das Pflicht. Wie digitale Gesundheitsanwendungen selbst an die Telematikinfrastruktur angebunden sind, erklärt das vorige Modul.
 
 ## zerotrust – Zero Trust und ZETA
 

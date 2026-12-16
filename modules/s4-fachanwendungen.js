@@ -137,8 +137,11 @@ ${MAP3D('erp', ['praxis', 'hba', 'erp', 'vers', 'apo'])}
 </ol>
 <h2>Einlösewege und CardLink</h2>
 <p>Die eGK in der Apotheke vor Ort, der Code aus App oder Ausdruck und CardLink. CardLink ist ein Übergangsverfahren: Die eGK wird per NFC am Smartphone über die App einer Apotheke gelesen, auch bei Versandapotheken ${S('steckbriefe')}. Laut Roadmap soll PoPP 2.0 die Fernversorgung übernehmen. Ein offizielles Enddatum für CardLink ist nicht veröffentlicht ${S('rm-q4-26')}.</p>
+<p>Verordnungen für digitale Gesundheitsanwendungen laufen anders: Dort ruft die Krankenkasse das Rezept ab, nicht eine Apotheke ${S('eb-f-erp-diga-1-0-0')}. Das zeigt das Modul ${ML('diga', 'DiGA in der TI')}.</p>
 <h2>E-Rezept in der App der Krankenkasse</h2>
 <p>Die Komponenten für Versicherte entwickelt die gematik. Ihre Sicherheit wird durch ein externes Sicherheitsgutachten belegt, das das BSI prüft und bestätigt. Krankenkassen <b>dürfen</b> ihren Versicherten nur so bestätigte Komponenten anbieten, und zwar über die ePA-App ${S('sgbv-360')}. Für die Zulassung der ePA-App bedeutet das eine Herstellerzulassung, wenn das E-Rezept-Modul eingebunden wird ${S('zul-fdv')}.</p>
+<p>Wie sich eine E-Rezept-App, also das E-Rezept-Frontend des Versicherten (FdV), mit der eGK am zentralen IDP-Dienst anmeldet und danach Rezepte abruft, kannst du im Ablauf-Simulator Schritt für Schritt nachspielen. Grundlage sind der Produkttypsteckbrief des E-Rezept-FdV und die Spezifikation des IDP-Frontends ${S('eb-prodt-erp-fdv-1-0-0', 'eb-spec-idp-frontend-2-0-0')}, ergänzt um die Umsetzungshinweise zur E-Rezept-App der gematik für iOS ${S('fl-erp-ios-notes')}.</p>
+${FLOW('erp-app')}
 <h2>Rechtlicher Rahmen</h2>
 <p>§ 360 SGB V regelt die elektronischen Verordnungen. Für Betäubungsmittel und T-Rezepte sieht das Gesetz die elektronische Form ab 01.07.2025 vor, sofern sie technisch möglich ist ${S('sgbv-360')}. Das elektronische T-Rezept kam mit eRp 26.4 und ist in der Hypercare, das E-BtM-Rezept folgt mit eRp 27.3 ${S('rm-q4-26-ue')}.</p>
 <h2>Roadmap</h2>
@@ -167,7 +170,7 @@ Das elektronische T-Rezept ist schon in der Hypercare. Als Nächstes kommen laut
     { q: 'Unter welcher Bedingung darf eine Kassen-App E-Rezept-Funktionen anbieten?', a: ['Immer', 'Nur mit Komponenten der gematik, deren Sicherheit das BSI bestätigt hat', 'Nur mit einer eigenen Entwicklung der Kasse'], c: 1, e: '§ 360 Abs. 10 SGB V.' },
     { q: 'Was ist CardLink?', a: ['Ein neues Kartenterminal für Praxen', 'Ein Übergangsverfahren, bei dem die eGK per NFC am Smartphone über die App einer Apotheke gelesen wird', 'Die Verbindung zwischen zwei Konnektoren'], c: 1, e: 'Laut Roadmap soll PoPP 2.0 die Fernversorgung übernehmen. Ein offizielles Enddatum für CardLink ist nicht veröffentlicht.' }
   ],
-  sources: ['bmg-erp', 'spec-fd-erp', 'kpt-epa', 'sgbv-360', 'zul-fdv', 'rm-q4-26', 'rm-q4-26-pdf', 'steckbriefe', 'rm-q4-26-ue']
+  sources: ['bmg-erp', 'spec-fd-erp', 'kpt-epa', 'sgbv-360', 'zul-fdv', 'rm-q4-26', 'rm-q4-26-pdf', 'steckbriefe', 'rm-q4-26-ue', 'eb-prodt-erp-fdv-1-0-0', 'eb-spec-idp-frontend-2-0-0', 'eb-f-erp-diga-1-0-0', 'fl-erp-ios-notes']
 });
 
 TI.module({
@@ -298,21 +301,180 @@ Für die Zulassung heißt das: Der Fachdienst braucht eine Produktzulassung, der
 });
 
 TI.module({
-  id: 'weitere', stage: 4, order: 6, title: 'Weitere Anwendungen und Standards', minutes: 10, icon: 'grid',
-  short: 'eAU, Notfalldaten, DiPag, E-Überweisung, MyHealth@EU und EHDS, ISiK, HDDT, Terminologieserver und DiGA.',
+  id: 'diga', stage: 4, order: 6, title: 'DiGA in der TI', minutes: 25, icon: 'phone',
+  short: 'Digitale Gesundheitsanwendungen und die TI: Anmeldung mit GesundheitsID, Daten in die ePA, E-Rezept mit Freischaltcode, Gerätedaten über HDDT und die Bestätigung durch die gematik.',
+  goals: [
+    'Du erklärst, was eine DiGA ist und welche Aufgaben BfArM, BSI und gematik dabei haben.',
+    'Du ordnest die vier Berührungspunkte einer DiGA mit der TI ein: GesundheitsID, ePA, E-Rezept und HDDT.',
+    'Du beschreibst, wie die Krankenkasse beim E-Rezept für DiGA das Rezept abruft und den Freischaltcode bereitstellt.',
+    'Du kennst die Nachweise für die Bestätigung durch die gematik und grenzt sie vom Zertifikat des BSI ab.',
+    'Du prüfst, ob AFO-Nummern und Fundstellen in Unterlagen zu einer DiGA aktuell sind.'
+  ],
+  pre: ['gesundheitsid', 'erezept', 'epa'],
+  key: [
+    'Eine DiGA ist eine digitale Gesundheitsanwendung nach § 33a SGB V. Das BfArM nimmt sie nach § 139e SGB V in sein Verzeichnis auf.',
+    'Die TI berührt eine DiGA an vier Stellen: Anmeldung mit der GesundheitsID, Daten in die ePA, E-Rezept mit Freischaltcode und ab 01.07.2027 Gerätedaten über HDDT.',
+    'Beim E-Rezept für DiGA (Flowtype 162) ruft die Krankenkasse das Rezept ab und schreibt den Freischaltcode in die Abgabeinformation. Der Hersteller der DiGA hat keinen Zugriff auf den Fachdienst.',
+    'Die gematik bestätigt jede DiGA nach § 327 SGB V. Sie verlangt einen erfolgreichen Test, eine Anbietererklärung und den Bescheid des BfArM, aber weder Sicherheitsgutachten noch Penetrationstest. Die Datensicherheit belegt das Zertifikat des BSI.',
+    'Der Steckbrief gemAnw_DiGA verweist noch auf gemSpec_IDP_FD 2.1.0. In der aktuellen Version 2.2.0 haben vier dieser AFOs eine neue Endung, sechs fehlen ganz.'
+  ],
+  html: `
+<p class="memo">Eine DiGA nutzt die TI an vier Stellen: bei der Anmeldung, bei der ePA, beim E-Rezept und künftig bei Gerätedaten. Für diese Anbindung bestätigt die gematik jede DiGA in einem eigenen Verfahren ${S('diga-zul-best')}.</p>
+<h2>Was eine DiGA ist</h2>
+<p>Versicherte haben nach § 33a SGB V Anspruch auf digitale Gesundheitsanwendungen, kurz DiGA ${S('diga-sgbv-33a')}. ${U('Das sind Medizinprodukte, deren Hauptfunktion auf digitaler Technik beruht, meist Apps oder Webanwendungen.', 'Eigene Zusammenfassung von § 33a SGB V. Die Definition wurde nicht Wort für Wort gegen das Gesetz geprüft.')} Ärztinnen, Ärzte, Psychotherapeutinnen und Psychotherapeuten können sie verordnen ${S('diga-kbv-pn')}. Einzelheiten regelt die Digitale Gesundheitsanwendungen-Verordnung (DiGAV) ${S('diga-digav')}. Drei Stellen sind beteiligt:</p>
+<div class="cards">
+<div class="card"><h4>BfArM</h4><p>Das Bundesinstitut für Arzneimittel und Medizinprodukte führt das Verzeichnis der DiGA und entscheidet über die Aufnahme ${S('sgbv-139e')}.</p></div>
+<div class="card"><h4>BSI</h4><p>Legt im Einvernehmen mit dem BfArM die Anforderungen an die Datensicherheit fest. Seit 01.01.2025 braucht jede DiGA ein Zertifikat des BSI ${S('sgbv-139e')}.</p></div>
+<div class="card"><h4>gematik</h4><p>Legt Schnittstellen der TI fest, etwa zur ePA, und bestätigt jede DiGA als Anwendung in der TI ${S('diga-digav-6a', 'diga-zul-best')}.</p></div>
+</div>
+<h2>Vier Berührungspunkte mit der TI</h2>
+<div class="tw"><table>
+<thead><tr><th>Berührungspunkt</th><th>Was passiert</th><th>Beteiligt</th><th>Grundlage</th></tr></thead>
+<tbody>
+<tr><td>Anmelden mit der GesundheitsID</td><td>Versicherte melden sich in der DiGA mit ihrer digitalen Identität an.</td><td>DiGA, Federation Master, Identity Provider der Kasse</td><td>§ 7 Abs. 5 DiGAV, gemSpec_IDP_FD ${S('diga-digav-7', 'eb-spec-idp-fd-2-2-0')}</td></tr>
+<tr><td>Daten in die ePA schreiben</td><td>Mit Einwilligung stellt die DiGA Daten in die ePA ein.</td><td>DiGA, ePA-Aktensystem</td><td>§ 6a DiGAV, gemSST_CS_ePA_DiGA ${S('diga-digav-6a', 'diga-sst-epa')}</td></tr>
+<tr><td>E-Rezept für DiGA</td><td>Die Kasse ruft die Verordnung ab und stellt einen Freischaltcode bereit.</td><td>Praxis, E-Rezept-Fachdienst, Kasse und ihre E-Rezept-App, nicht der Hersteller der DiGA</td><td>gemF_eRp_DiGA, Flowtype 162 ${S('eb-f-erp-diga-1-0-0')}</td></tr>
+<tr><td>Gerätedaten über HDDT</td><td>Hilfsmittel und Implantate übermitteln ihre Daten mit Einwilligung an die DiGA.</td><td>Hersteller von Hilfsmitteln und Implantaten, DiGA</td><td>§ 374a SGB V, Leitfaden HDDT 1.0.1 ${S('diga-sgbv-374a', 'hddt-ig')}</td></tr>
+</tbody></table></div>
+<h3>1. Anmelden mit der GesundheitsID</h3>
+<p>Nach § 7 Abs. 5 DiGAV müssen sich Versicherte in der DiGA mit ihrer GesundheitsID anmelden können, der digitalen Identität nach § 291 Abs. 8 SGB V ${S('diga-digav-7', 'sgbv-291')}. Die DiGA wird dafür Teil der TI-Föderation, des Verbunds aus Federation Master, Identity Providern und Fachdiensten. Sie ist darin eine <b>Relying Party</b>: Sie identifiziert Nutzer nicht selbst, sondern verlässt sich auf die Bestätigung des Identity Providers der Krankenkasse ${S('eb-spec-idp-fd-2-2-0')}. Ihr Backend muss dafür die Anforderungen an Fachdienste aus gemSpec_IDP_FD erfüllen ${S('diga-anw')}. Nach der aktuellen Version 2.2.0 dieser Spezifikation läuft die Anmeldung so ab ${S('eb-spec-idp-fd-2-2-0')}:</p>
+<ol class="steps">
+<li><b>Liste holen:</b> Das Backend holt beim Federation Master die signierte Liste der Identity Provider, wenn es sie nicht kennt oder seine Kopie älter als 24 Stunden ist. Die App prüft, ob die Liste unverändert ist.</li>
+<li><b>Auswählen:</b> Die Nutzerin wählt den Identity Provider ihrer Kasse. Dessen Entity Statement, eine signierte Selbstauskunft mit Schlüsseln und Adressen, lädt das Backend ebenfalls, wenn es dieses nicht kennt oder seine Kopie älter als 24 Stunden ist.</li>
+<li><b>Anfrage vorab schicken:</b> Per Pushed Authorization Request (PAR) schickt das Backend die Anfrage direkt an den Identity Provider und erhält eine <code>request_uri</code>.</li>
+<li><b>Anmelden:</b> Mit der <code>request_uri</code> öffnet die App den Identity Provider. Wie sich die Nutzerin dort ausweist, ist Sache des Identity Providers.</li>
+<li><b>Code einlösen:</b> Das Backend löst den Autorisierungscode ein und erhält ein signiertes und verschlüsseltes ID_TOKEN, das die Anmeldung bestätigt.</li>
+</ol>
+${FLOW('gid-diga')}
+${DEEP('Technische Details der Anmeldung', `<ul>
+<li>Die drei Anwendungsfälle heißen AF_10116 „Bereitstellung Liste registrierte Identity Provider“, AF_10117 „OAuth 2.0 Pushed Authorization Request“ und AF_10118 „Benutzerauthentifizierung und Erhalt des ID_TOKEN“.</li>
+<li>Der PAR enthält zufällige Werte für <code>state</code> und <code>nonce</code>. Das Backend weist sich mit einem selbst signierten TLS-Zertifikat aus (<code>self_signed_tls_client_auth</code>, A_23183). PKCE schützt den Code davor, dass ein anderer ihn einlöst (A_23047).</li>
+<li>Das ID_TOKEN ist mit ES256 signiert und mit ECDH-ES und A256GCM verschlüsselt.</li>
+<li>Nach zehn Minuten ohne Aktivität muss die DiGA die Token verwerfen (A_23204 „Verwerfen der Token bei Inaktivität“) ${S('eb-spec-idp-fd-2-2-0')}.</li>
+</ul>`)}
+${DEEP('Warum die Fundstelle für die GesundheitsID gewechselt hat', `<p>Die Pflicht zur Anmeldung mit der GesundheitsID gilt seit Januar 2024. Damals stand sie in Anlage 1 der DiGAV, laut TI-Leitfaden der gematik unter Punkt 15a ${S('diga-wiki')}. Als die DiGAV Anfang 2025 durch das Krankenhaus&shy;versorgungs&shy;verbesserungs&shy;gesetz geändert wurde, wurde dieser Punkt nicht übernommen. Laut einem Pressebericht mit Auskunft des BfArM fehlte danach zeitweise die Rechtsgrundlage. Bereits gelistete DiGA waren nicht betroffen ${S('diga-heise')}. Heute steht die Pflicht in § 7 Abs. 5 DiGAV ${S('diga-digav-7', 'diga-digav')}. Prüfe deshalb in älteren Unterlagen, ob noch Anlage 1 als Fundstelle genannt ist.</p>`)}
+<h3>2. Daten in die ePA schreiben</h3>
+<p>Nach § 6a DiGAV muss eine DiGA ihre Daten mit Einwilligung der Versicherten in die ePA übermitteln können, über die Schnittstelle, die die gematik nach § 354 Abs. 2 Nr. 6 SGB V festgelegt hat. Die Daten müssen für Menschen lesbar sein und zusätzlich den Festlegungen zur semantischen und syntaktischen Interoperabilität nach § 355 Abs. 2a SGB V folgen, also zu Bedeutung und Format der Daten ${S('diga-digav-6a')}. Konkrete Formate nennt die DiGAV nicht.</p>
+<p>Was der Client der DiGA können muss, steht im Steckbrief gemSST_CS_ePA_DiGA 1.2.0-0 ${S('diga-sst-epa')}. Die gematik gliedert den Ablauf in drei Schritte ${S('fl-epa-diga-folien')}:</p>
+<ol class="steps">
+<li><b>Akte finden:</b> Die DiGA ermittelt, welches Aktensystem das Aktenkonto der Person führt.</li>
+<li><b>Nutzersitzung aufbauen:</b> Sie baut über TLS und das VAU-Protokoll einen geschützten Kanal in die vertrauenswürdige Ausführungsumgebung (VAU) des Aktensystems auf und meldet sich an.</li>
+<li><b>Dokument hochladen:</b> Sie stellt das Dokument ein. Das Aktensystem prüft das Format und legt das Dokument automatisch im Ordner für DiGA ab ${S('diga-sst-epa')}.</li>
+</ol>
+${FLOW('diga-epa')}
+${DEEP('Die Anforderungen im Steckbrief', `<p>Beispiele aus gemSST_CS_ePA_DiGA 1.2.0-0 vom 08.12.2026, geordnet nach den drei Schritten ${S('diga-sst-epa')}:</p>
+<ul>
+<li><b>Akte finden:</b> A_24435-02 „Ermitteln des zuständigen Service-Endpunkts zu einem Aktenkonto“.</li>
+<li><b>Nutzersitzung:</b> A_24494 „Kommunikation mit der Vertrauenswürdigen Ausführungsumgebung (VAU)“, A_24760 „Start der Nutzerauthentifizierung“, A_20665-02 „CS: Signatur der Challenge des IdP-Dienstes“, A_24401-01 „Mandantenweite Verwendung der korrekten SMC-B“ und A_24998-01 „InsurantID im Nachrichtenheader“.</li>
+<li><b>Dokument hochladen:</b> A_24661-04 „Nutzung der Dokumentenmanagement-Schnittstelle I_Document_Management“, A_24864-06 „XDS Document Service - Prüfen auf zulässiges Format beim Einstellen von Dokumenten“, A_22994-01 „XDS Document Service - automatische Folder-Zuordnung für DiGA“, A_25233 „XDS Document Service - erlaubte Formate für PDF-Dokumente“ und A_26443 „Pflicht zur Verwendung des Implementation Guides für strukturierte Dokumente“.</li>
+</ul>
+<p>Als Prüfverfahren nennt der Steckbrief die Konformitätsbestätigung, nur für A_16187 und A_25392-01 die Herstellererklärung. A_20667 steht zweimal darin, als A_20667-02 und als A_20667-03 ${S('diga-sst-epa')}.</p>`)}
+<h3>3. E-Rezept für DiGA</h3>
+<p>Für DiGA gibt es im E-Rezept-Fachdienst einen eigenen Ablauf, den Flowtype 162. Er nutzt das Statusmodell des Flowtype 160 ${S('eb-f-erp-diga-1-0-0')}. ${U('Der Flowtype 160 ist der Ablauf für gewöhnliche Arzneimittelrezepte.', 'Eigene Erklärung, nicht gegen die Spezifikation geprüft.')} Der Unterschied: Statt einer Apotheke ruft die Krankenkasse das Rezept ab, prüft den Anspruch und stellt einen Freischaltcode bereit. Der Hersteller der DiGA hat keinen Zugriff auf den Fachdienst ${S('eb-f-erp-diga-1-0-0')}.</p>
+<p>Laut der Kassenärztlichen Bundesvereinigung (KBV) ist die elektronische Verordnung für Ärztinnen, Ärzte, Psychotherapeutinnen und Psychotherapeuten bis auf Weiteres freiwillig. Das Papierformular Muster 16 bleibt möglich, und den Code übermittelt die Kasse digital, per Post oder auf beiden Wegen. Den freiwilligen Start meldete die KBV im März 2026 ${S('diga-kbv-pn', 'diga-kbv-pi')}. Ein genaues technisches Startdatum nennen die geprüften Quellen nicht. Zulasten von Berufsgenossenschaften und Unfallkassen gibt es keine elektronische Verordnung einer DiGA (A_26373) ${S('eb-ilf-ps-erp-1-14-0')}. Was die Kasse im Einzelnen tut, steht weiter unten.</p>
+${FLOW('erp-diga')}
+<h3>4. Gerätedaten über HDDT</h3>
+<p>Ab 01.07.2027 müssen Hilfsmittel und Implantate, die Daten über öffentliche Netze an ihren Hersteller oder an Dritte senden, diese Daten mit Einwilligung der Versicherten auch an gelistete DiGA übermitteln können. Das BfArM führt ein Verzeichnis der Schnittstellen. Die technischen Festlegungen trifft das Kompetenzzentrum für Interoperabilität im Gesundheitswesen ${S('diga-sgbv-374a')}.</p>
+<p>Die Schnittstelle beschreibt der Implementierungsleitfaden Health Device Data Transfer (HDDT) 1.0.1 mit Stand 30.04.2026. Version 1 deckt drei Bereiche ab: Diabetes-Selbstmanagement mit Blutzuckermessung und kontinuierlicher Glukosemessung, Lungenfunktionsprüfung und Blutdruckmessung. Eine Reihenfolge zwischen den Bereichen nennt der Leitfaden nicht ${S('hddt-ig', 'diga-hddt-roadmap')}. Den Stand laut Roadmap zeigt das Modul ${ML('weitere', 'Weitere Anwendungen und Standards')}.</p>
+<h2>Die Krankenkasse beim E-Rezept für DiGA</h2>
+<p>Beim Flowtype 162 übernimmt die Krankenkasse als Kostenträger die Aufgabe, die bei Arzneimitteln die Apotheke hat ${S('eb-f-erp-diga-1-0-0', 'eb-api-erp-docs-erp-diga-adoc')}.</p>
+<ol class="steps">
+<li><b>Verordnen:</b> Die Praxis signiert die Verordnung qualifiziert und stellt sie in den Fachdienst ein. Wer keine App nutzt, bekommt einen Patientenausdruck (A_28862) ${S('eb-f-erp-diga-1-0-0', 'eb-ilf-ps-erp-1-14-0')}.</li>
+<li><b>Zuweisen:</b> Die Person weist die Verordnung in der E-Rezept-App ihrer Kasse dieser Kasse zu (A_26007). Die App nutzt dafür dieselbe Nachricht wie bei einer Apotheke, das Profil <code>GEM_ERP_PR_<wbr>Communication_<wbr>DispReq</code>. Ohne App reicht die Person den Ausdruck bei der Kasse ein ${S('eb-spec-erp-fdv-2-6-0', 'eb-api-erp-docs-erp-diga-adoc', 'eb-f-erp-diga-1-0-0')}.</li>
+<li><b>Anmelden:</b> Die Kasse ist über den Basis-Consumer an die TI angebunden. Mit ihrer Institutionsidentität für Kostenträger (SM-B KTR, als Karte oder im HSM) meldet sie sich am zentralen IDP-Dienst an. Die Signatur dafür erzeugt der Basis-Consumer mit der Operation <code>ExternalAuthenticate</code>. Die Kasse erhält ein ACCESS_TOKEN, also einen Zugriffsnachweis für den Fachdienst ${S('eb-f-erp-diga-1-0-0', 'spec-bc')}.</li>
+<li><b>Abrufen:</b> Über TLS und die VAU des Fachdienstes ruft die Kasse die Verordnung ab. Der Status wechselt auf „in Abgabe“ ${S('eb-f-erp-diga-1-0-0')}.</li>
+<li><b>Prüfen und Code hinterlegen:</b> Die Kasse prüft den Leistungsanspruch. Den Freischaltcode schreibt sie in die Abgabeinformation. Das ist eine Ressource im Datenstandard FHIR namens MedicationDispense, mit dem Profil <code>GEM_ERP_PR_<wbr>MedicationDispense_<wbr>DiGA</code> (A_26004-01). Ohne Anspruch steht dort ein Hinweis auf den Grund ${S('eb-ilf-ps-erp-1-14-0', 'eb-f-erp-diga-1-0-0')}. Der Fachdienst prüft das Profil (A_26003-01), setzt den Status „quittiert“, und die Kasse erhält eine signierte Quittung ${S('eb-prodt-erp-fd-1-10-0-0', 'eb-f-erp-diga-1-0-0')}.</li>
+<li><b>Code anzeigen:</b> Die E-Rezept-App ruft die Abgabeinformation ab und zeigt den Freischaltcode an (A_26013) ${S('eb-spec-erp-fdv-2-6-0')}.</li>
+</ol>
+<p>Hat die Person die falsche Kasse gewählt, gibt die Kasse die Verordnung zurück und schickt eine Nachricht ${S('eb-f-erp-diga-1-0-0')}. Für das Clientsystem der Kasse gilt der Steckbrief gemSST_CS_eRp_KTR 1.3.0-0 ${S('eb-sst-cs-erp-ktr-1-3-0-0')}.</p>
+${WARN(`<p>Die Spezifikation des Basis-Consumers schließt Fachanwendungen für diese Nutzergruppe aus. Der Satz steht im Systemüberblick und ist keine AFO ${S('spec-bc')}. Das Feature-Dokument gemF_eRp_DiGA ist das speziellere Dokument für genau diesen Anwendungsfall: Das Clientsystem der Kasse verbindet sich über den Basis-Consumer mit dem zentralen Netz der TI. Er dient dort der Anbindung an IDP-Dienst und E-Rezept-Fachdienst ${S('eb-f-erp-diga-1-0-0')}. Welcher Weg im Einzelfall gilt, vor Projektbeginn mit der gematik klären. Mehr zum Basis-Consumer steht im Modul ${ML('zugang', 'Konnektor, TI-Gateway und Basis-Consumer')}.</p>`, 'Basis-Consumer und Fachanwendungen')}
+<h2>Bestätigung durch die gematik</h2>
+<p>Die gematik bestätigt DiGA als Anwendung in der TI nach § 327 SGB V. Das Verfahren regelt gemZul_Best_Anw_DiGA, Version 1.0.1 vom 06.03.2024. Eine neuere Fassung wurde nicht gefunden ${S('diga-zul-best')}.</p>
+<ol class="steps">
+<li><b>Testen:</b> Erst nach einem erfolgreichen Test in der Testumgebung der gematik darf der Hersteller den Antrag stellen.</li>
+<li><b>Beantragen:</b> Für jede DiGA stellt er einen eigenen Antrag über das Antragsportal der gematik.</li>
+<li><b>Erklären:</b> Mit seiner Unterschrift gibt er eine Anbietererklärung ab. Er erklärt damit, dass er die Anforderungen an die funktionale und sicherheitstechnische Eignung und an den Datenschutz erfüllt.</li>
+<li><b>BfArM-Bescheid beilegen:</b> Dazu gehört eine Kopie des Bescheids über die Aufnahme ins DiGA-Verzeichnis. Sie kann als Auflage nachgereicht werden ${S('diga-zul-best')}.</li>
+<li><b>Gebühr:</b> Die gematik erhebt eine Gebühr nach § 328 SGB V und der Telematik-Gebührenverordnung, per gesondertem Gebührenbescheid ${S('diga-zul-best', 'diga-telegebv')}. ${U('Ein älterer Text im Wiki der gematik nennt 500 Euro je DiGA.', 'Steht nur im TI-Leitfaden für DiGA-Hersteller im gematik-Wiki. Dessen jüngster datierter Hinweis stammt vom 10.09.2024, Teile sind veraltet. Die Verfahrensbeschreibung nennt keinen Betrag. Den aktuellen Betrag bei der gematik erfragen.')} ${S('diga-wiki')}</li>
+</ol>
+<p><b>Nicht verlangt</b> sind ein Sicherheitsgutachten und ein Penetrationstest, also ein gezielter Angriffsversuch durch Fachleute ${S('diga-zul-best')}. Auch der Anwendungssteckbrief gemAnw_DiGA 2.1.0 mit Steckbrief 1.1.0 vom 02.04.2026 sieht nur Anbietererklärungen zur funktionalen, sicherheitstechnischen und betrieblichen Eignung vor. Seine Abschnitte für Sicherheitsgutachten und Prozessprüfung sind leer ${S('diga-anw')}.</p>
+<p>Die Sicherheit wird an anderer Stelle geprüft. Im Verfahren zur Aufnahme ins Verzeichnis kann das BfArM nach § 7 Abs. 3 DiGAV Berichte über Penetrationstests oder Sicherheitsgutachten verlangen. Die Datensicherheit belegt das Zertifikat des BSI ${S('diga-digav-7', 'diga-zul-best', 'sgbv-139e')}.</p>
+<h2>Drei Verfahren für eine DiGA</h2>
+<p>Bei einer DiGA laufen drei Verfahren bei verschiedenen Stellen nebeneinander. Zum Vergleich steht die ePA-App der Krankenkasse darunter.</p>
+${ZUL([
+  ['Aufnahme ins DiGA-Verzeichnis', 'Entscheidung des BfArM nach § 139e SGB V ' + S('sgbv-139e'), 'Hersteller der DiGA', 'Nachweise laut DiGAV, darunter das Zertifikat des BSI. Das BfArM kann Berichte über Penetrationstests oder Sicherheitsgutachten verlangen ' + S('diga-digav-7')],
+  ['Datensicherheit der DiGA', 'Zertifikat des BSI nach § 139e Abs. 10 SGB V, Pflicht seit 01.01.2025 ' + S('sgbv-139e'), 'Hersteller der DiGA', 'Prüfung nach den Anforderungen der BSI-Richtlinie TR-03161, die das Gesetz selbst nicht nennt ' + S('bsi-tr03161', 'sgbv-139e')],
+  ['DiGA als Anwendung in der TI', 'Bestätigung der gematik nach § 327 SGB V, gemZul_Best_Anw_DiGA 1.0.1 ' + S('diga-zul-best'), 'Hersteller der DiGA, ein Antrag je DiGA', 'Erfolgreicher Test, Anbietererklärung, Kopie des BfArM-Bescheids. Kein Sicherheitsgutachten, kein Penetrationstest'],
+  ['Zum Vergleich: ePA-App der Krankenkasse', 'Produktzulassung der gematik ' + S('zul-fdv'), 'Hersteller der App', 'Tests und Produktgutachten nach der Prüfvorschrift des BSI oder IT-Sicherheitsprüfung mit Zertifikat des BSI ' + S('zul-fdv', 'bsi-pv-fdv')]
+], 'DiGA und ePA-App: welcher Nachweis wofür')}
+<p>Mehr zum Zertifikat steht im Modul ${ML('tr03161', 'BSI TR-03161 und C5')}. Wie Zulassungen und Bestätigungen allgemein ablaufen, erklärt ${ML('zulassung', 'Zulassungsverfahren der gematik')}, wie man ein Produktgutachten bewertet, zeigt ${ML('gutachten', 'Gutachten bewerten')}.</p>
+${GUT(`<ul>
+<li><b>Bezugsversion festlegen:</b> Der Anwendungssteckbrief gemAnw_DiGA 2.1.0 ist weiterhin die aktuelle Fassung, verweist aber auf gemSpec_IDP_FD 2.1.0 vom 14.11.2025. Aktuell ist gemSpec_IDP_FD 2.2.0 vom 16.07.2026 ${S('diga-anw', 'diga-idp-fd-210', 'eb-spec-idp-fd-2-2-0')}. Lege fest, gegen welche Fassung du prüfst, und mische die beiden nicht.</li>
+<li><b>Endungen abgleichen:</b> Vier Anforderungen zur Anmeldung tragen in 2.2.0 eine neue Endung, etwa A_23004-01 statt A_23004. Sechs stehen dort gar nicht mehr, etwa A_23045-02 „Registrierung des Fachdienstes“. Die Vertiefung unten listet alle.</li>
+<li><b>Alle Steckbriefe einbeziehen:</b> Für die ePA gilt zusätzlich gemSST_CS_ePA_DiGA mit eigenem Prüfverfahren. Dort steht A_14932-02, im Anwendungssteckbrief noch A_14932-01 ${S('diga-sst-epa', 'diga-anw')}.</li>
+<li><b>Fundstellen prüfen:</b> Die GesundheitsID regelt heute § 7 Abs. 5 DiGAV, die ePA § 6a DiGAV. Veraltet sind Verweise auf Anlage 1 der DiGAV oder auf § 6 Abs. 1 DiGAV für die ePA ${S('diga-digav-7', 'diga-digav-6a')}.</li>
+<li><b>Gebühr und Verfahrensbeschreibung:</b> Nenne keinen Betrag aus dem Wiki, sondern verweise auf den Gebührenbescheid. Die Verfahrensbeschreibung 1.0.1 ist von 2024. Frage nach, ob es eine neuere gibt ${S('diga-zul-best', 'diga-telegebv')}.</li>
+<li><b>Abgrenzung zum Zertifikat:</b> Kläre, ob die Anbindung an die TI, etwa Anmeldung und ePA-Client, im Prüfumfang des BSI-Zertifikats lag. Die gematik prüft sie in der Bestätigung nicht mit einem Gutachten.</li>
+</ul>`, 'Worauf du bei einer DiGA-Bestätigung achtest')}
+${DEEP('Geänderte AFO-Nummern im Überblick', `<p>Der Anwendungssteckbrief gemAnw_DiGA 2.1.0 übernimmt die Anforderungen zur Anmeldung aus gemSpec_IDP_FD 2.1.0. So sieht es in der aktuellen Fassung 2.2.0 aus ${S('diga-anw', 'diga-idp-fd-210', 'eb-spec-idp-fd-2-2-0')}:</p>
+<div class="tw"><table>
+<thead><tr><th>Im Steckbrief</th><th>In gemSpec_IDP_FD 2.2.0</th><th>Titel</th></tr></thead>
+<tbody>
+<tr><td>A_23004</td><td>A_23004-01</td><td>Anforderung eines Vertrauensniveaus</td></tr>
+<tr><td>A_23034-01</td><td>A_23034-02</td><td>Entity Statement veröffentlichen</td></tr>
+<tr><td>A_23042</td><td>A_23042-01</td><td>Verifikation der Certificate Transparency für TLS Verbindungen in die VAU</td></tr>
+<tr><td>A_27504</td><td>A_27504-01</td><td>Informationspflicht bei Änderungen der benötigten Werte „scope“ und „redirect_uris“</td></tr>
+<tr><td>A_23038</td><td>nicht mehr enthalten</td><td>Entity Statement abrufen</td></tr>
+<tr><td>A_23039</td><td>nicht mehr enthalten</td><td>Entity Statement vorhalten</td></tr>
+<tr><td>A_23040</td><td>nicht mehr enthalten</td><td>Fachdienst: Prüfung der Signatur des Entity Statements</td></tr>
+<tr><td>A_23045-02</td><td>nicht mehr enthalten</td><td>Registrierung des Fachdienstes</td></tr>
+<tr><td>A_23046</td><td>nicht mehr enthalten</td><td>öffentlicher Schlüssel des Federation Master</td></tr>
+<tr><td>A_27989</td><td>nicht mehr enthalten</td><td>Bekanntgabe von Änderungen im Entity Statement einer Relying Party der TI-Föderation</td></tr>
+</tbody></table></div>
+<p>A_23185-01 behält Nummer und Endung, heißt in 2.2.0 aber „Maximale Verwendungsdauer für Schlüssel von Relying Parties der TI-Föderation“. Im Steckbrief steht noch „Maximale Verwendungsdauer für Schlüssel von Fachdienst Authorization Servern“. Kapitel 4 von 2.2.0 enthält nur noch einen Einleitungstext ohne Anforderungen ${S('eb-spec-idp-fd-2-2-0')}.</p>
+<p>Auch beim E-Rezept für DiGA haben sich Endungen geändert. Das Feature-Dokument gemF_eRp_DiGA 1.0.0 nennt noch die alten Nummern ${S('eb-f-erp-diga-1-0-0')}:</p>
+<div class="tw"><table>
+<thead><tr><th>In gemF_eRp_DiGA 1.0.0</th><th>Aktuell</th><th>Dokument</th></tr></thead>
+<tbody>
+<tr><td>A_26003</td><td>A_26003-01</td><td>gemProdT_eRp_FD 1.10.0-0 ${S('eb-prodt-erp-fd-1-10-0-0')}</td></tr>
+<tr><td>A_20524-06</td><td>A_20524-07</td><td>gemSpec_IDP_Dienst 2.2.0 ${S('diga-idp-dienst')}</td></tr>
+<tr><td>A_22271-02</td><td>A_22271-04</td><td>gemSpec_IDP_Dienst 2.2.0 ${S('diga-idp-dienst')}</td></tr>
+<tr><td>A_20297-06</td><td>A_20297-07</td><td>gemSpec_IDP_FD 2.2.0 ${S('eb-spec-idp-fd-2-2-0')}</td></tr>
+</tbody></table></div>`)}
+`,
+  narration: `Digitale Gesundheitsanwendungen, kurz DiGA, sind Anwendungen, auf die Versicherte einen gesetzlichen Anspruch haben. Das Bundesinstitut für Arzneimittel und Medizinprodukte nimmt sie in sein Verzeichnis auf. Mit der Telematikinfrastruktur hat eine DiGA an vier Stellen zu tun.
+Erstens die Anmeldung: Versicherte müssen sich mit ihrer GesundheitsID anmelden können. Die DiGA prüft die Identität dabei nicht selbst, sondern verlässt sich auf den Anmeldedienst der Krankenkasse.
+Zweitens die elektronische Patientenakte: Mit Einwilligung überträgt die DiGA Daten in die Akte, lesbar für Menschen und nach festen Regeln strukturiert.
+Drittens das E-Rezept: Hier ruft nicht eine Apotheke das Rezept ab, sondern die Krankenkasse. Sie prüft den Anspruch und hinterlegt einen Freischaltcode, den ihre App anzeigt. Für Praxen ist das bisher freiwillig, das Papierrezept bleibt möglich.
+Viertens Gerätedaten: Ab Juli 2027 müssen Hilfsmittel und Implantate ihre Daten an DiGA weitergeben können.
+Für die Anbindung bestätigt die gematik jede DiGA nach Paragraf 327 des Fünften Buchs Sozialgesetzbuch. Nötig sind ein erfolgreicher Test, eine Erklärung des Herstellers und der Bescheid des Bundesinstituts, aber kein Sicherheitsgutachten. Die Datensicherheit weist die DiGA getrennt davon mit einem Zertifikat des Bundesamts für Sicherheit in der Informationstechnik nach.
+Wer solche Unterlagen prüft, achtet auf Versionen. Der Steckbrief der gematik verweist noch auf eine ältere Fassung der Spezifikation zur Anmeldung, und in der neuen haben sich Nummern geändert.`,
+  quiz: [
+    { q: 'Welche Rolle hat eine DiGA, wenn sich Versicherte mit der GesundheitsID anmelden?', a: ['Sie ist selbst ein Identity Provider', 'Sie ist Relying Party der TI-Föderation und verlässt sich auf den Identity Provider der Kasse', 'Sie meldet sich mit der SMC-B der Praxis an'], c: 1, e: 'Nach § 7 Abs. 5 DiGAV muss die DiGA die Anmeldung mit der GesundheitsID ermöglichen. In der Föderation ist sie Relying Party. Die Identität prüft der Identity Provider.' },
+    { q: 'Wer ruft beim E-Rezept für DiGA (Flowtype 162) die Verordnung beim Fachdienst ab?', a: ['Der Hersteller der DiGA', 'Eine Apotheke', 'Die Krankenkasse'], c: 2, e: 'Die Kasse ruft ab, prüft den Anspruch und schreibt den Freischaltcode in die MedicationDispense. Der Hersteller hat keinen Zugriff auf den Fachdienst.' },
+    { q: 'Was verlangt die gematik für die Bestätigung einer DiGA nicht?', a: ['Einen erfolgreichen Test in der Testumgebung', 'Ein Sicherheitsgutachten', 'Eine Kopie des BfArM-Bescheids'], c: 1, e: 'Laut gemZul_Best_Anw_DiGA 1.0.1 gehören Test, Anbietererklärung und BfArM-Bescheid dazu, aber weder Sicherheitsgutachten noch Penetrationstest.' },
+    { q: 'Eine Prüfunterlage nennt A_23038 „Entity Statement abrufen“ und verweist auf gemSpec_IDP_FD 2.2.0. Was stimmt?', a: ['Alles korrekt', 'A_23038 steht im Steckbrief und in gemSpec_IDP_FD 2.1.0, aber nicht mehr in 2.2.0', 'In 2.2.0 heißt sie A_23038-01'], c: 1, e: 'Der Steckbrief gemAnw_DiGA verweist auf gemSpec_IDP_FD 2.1.0. In 2.2.0 enthält Kapitel 4 keine Anforderungen mehr. Bezugsversion festlegen und nicht mischen.' },
+    { q: 'Welche Vorschrift verpflichtet DiGA, ihre Daten mit Einwilligung in die ePA übermitteln zu können?', a: ['§ 6a DiGAV', '§ 6 Abs. 1 DiGAV', '§ 374a SGB V'], c: 0, e: '§ 6a DiGAV regelt die Übermittlung in die ePA über die Schnittstelle der gematik. § 374a SGB V betrifft Daten aus Hilfsmitteln und Implantaten.' }
+  ],
+  sources: ['diga-zul-best', 'diga-sgbv-33a', 'diga-kbv-pn', 'sgbv-139e', 'diga-digav', 'diga-digav-6a', 'diga-digav-7', 'eb-spec-idp-fd-2-2-0', 'diga-sst-epa', 'eb-f-erp-diga-1-0-0', 'diga-sgbv-374a', 'hddt-ig', 'sgbv-291', 'diga-anw', 'diga-wiki', 'diga-heise', 'diga-kbv-pi', 'eb-ilf-ps-erp-1-14-0', 'diga-hddt-roadmap', 'eb-api-erp-docs-erp-diga-adoc', 'eb-spec-erp-fdv-2-6-0', 'spec-bc', 'eb-prodt-erp-fd-1-10-0-0', 'eb-sst-cs-erp-ktr-1-3-0-0', 'diga-telegebv', 'bsi-tr03161', 'zul-fdv', 'bsi-pv-fdv', 'diga-idp-fd-210', 'diga-idp-dienst', 'fl-epa-diga-folien']
+});
+
+TI.module({
+  id: 'weitere', stage: 4, order: 7, title: 'Weitere Anwendungen und Standards', minutes: 10, icon: 'grid',
+  short: 'eAU, Notfalldaten, DiPag, E-Überweisung, MyHealth@EU und EHDS, ISiK, HDDT und Terminologieserver.',
   goals: [
     'Du kannst die kleineren Anwendungen und Standards der TI einordnen.',
     'Du kennst die EU-Fristen des Europäischen Gesundheitsdatenraums.',
-    'Du weißt, wie DiGA ihre Datensicherheit nachweisen.'
+    'Du ordnest HDDT als Verbindung zwischen Hilfsmitteln und DiGA ein.'
   ],
   pre: ['kim', 'epa'],
   key: [
     'Viele kleinere Bausteine stehen noch in frühen Phasen. Die Roadmap zeigt den aktuellen Stand.',
     'Der Europäische Gesundheitsdatenraum setzt Fristen: 2029 für Patientenkurzakte und E-Rezept, 2031 für Labor, Entlassberichte und Bilder.',
-    'DiGA brauchen spätestens seit 01.01.2025 ein Zertifikat des BSI über ihre Datensicherheit.'
+    'Ab 01.07.2027 müssen Hilfsmittel und Implantate ihre Daten an DiGA weitergeben können. Die Schnittstelle beschreibt der Leitfaden HDDT.'
   ],
   html: `
-<p class="memo">Neben den großen Anwendungen gibt es viele kleinere oder neue Bausteine. Für die Beratung von Kassen sind vor allem HDDT, DiGA und die EU-Anbindung relevant.</p>
+<p class="memo">Neben den großen Anwendungen gibt es viele kleinere oder neue Bausteine. Für die Beratung von Kassen sind vor allem HDDT und die EU-Anbindung relevant. DiGA selbst behandelt das Modul ${ML('diga', 'DiGA in der TI')}.</p>
 <h2>Überblick</h2>
 <div class="tw"><table>
 <tr><th>Baustein</th><th>Worum es geht</th><th>Stand laut Roadmap Q4 2026 ${S('rm-q4-26', 'rm-q4-26-ue')}</th></tr>
@@ -327,19 +489,19 @@ TI.module({
 </table></div>
 <h2>Europa: der Gesundheitsdatenraum</h2>
 <p>Die Verordnung (EU) 2025/327 über den Europäischen Gesundheitsdatenraum (EHDS) verlangt den grenzüberschreitenden Austausch in Stufen: Patientenkurzakte und E-Rezept ab 26.03.2029, Laborbefunde, Entlassberichte und Bildbefunde ab 26.03.2031 ${S('ehds')}. Die gematik plant die deutsche Anbindung über den nationalen Kontaktpunkt (NCPeH), wie die Roadmap zeigt.</p>
-<h2>HDDT und DiGA</h2>
-<p>Ab 01.07.2027 müssen Hilfsmittel und Implantate ihre Daten an DiGA weitergeben können (§ 374a SGB V). Die technische Grundlage beschreibt die gematik im Implementierungsleitfaden HDDT ${S('hddt-ig')}.</p>
-<p>DiGA sind Apps auf Rezept. Den Anspruch regelt § 33a, die Aufnahme ins Verzeichnis § 139e SGB V. Das BSI legt die Anforderungen an die Datensicherheit fest. Seit 01.06.2024 gibt es Zertifikate, und spätestens ab 01.01.2025 muss jede DiGA ein solches Zertifikat vorlegen. Grundlage der Prüfung ist die BSI TR-03161 ${S('sgbv-139e', 'bsi-tr03161')}. Mehr dazu in Stufe 6.</p>
+<h2>HDDT: Gerätedaten für DiGA</h2>
+<p>Ab 01.07.2027 müssen Hilfsmittel und Implantate ihre Daten an DiGA weitergeben können ${S('diga-sgbv-374a')}. Die technische Grundlage beschreibt die gematik im Implementierungsleitfaden HDDT ${S('hddt-ig')}.</p>
+<p>Wie DiGA selbst an die TI angebunden sind, mit GesundheitsID, ePA und E-Rezept, und wie sie ihre Datensicherheit nachweisen, zeigt das Modul ${ML('diga', 'DiGA in der TI')}.</p>
 ${GUT(`<p>Neue Anwendungen bringen neue Datenflüsse. Prüfe bei jedem neuen Baustein, ob er die Systemgrenze eines bestehenden Gutachtens überschreitet, etwa wenn eine App neue Daten aus anderen Systemen empfängt oder weitergibt. Dann kann eine wesentliche Änderung vorliegen, die neue Nachweise auslöst.</p>`)}
 `,
   narration: `Neben ePA, E-Rezept, KIM und Messenger gibt es viele weitere Bausteine.
 Die elektronische Arbeitsunfähigkeitsbescheinigung ist gesetzlich vorgeschrieben und läuft über KIM. Der Medikationsplan zieht von der Karte in die ePA. Neu entstehen die digitale Patientenrechnung für Privatversicherte und die E-Überweisung. Für Krankenhäuser legt ISiK verbindliche Schnittstellen fest.
 Europa setzt Fristen. Nach der Verordnung über den Europäischen Gesundheitsdatenraum sollen Patientenkurzakte und E-Rezept ab März 2029 grenzüberschreitend austauschbar sein, Laborbefunde, Entlassberichte und Bilder ab März 2031.
-Mit HDDT sollen Daten aus Hilfsmitteln und Implantaten in digitale Gesundheitsanwendungen fließen. Ab Juli 2027 ist das Pflicht. Und digitale Gesundheitsanwendungen selbst brauchen seit Anfang 2025 ein Zertifikat des BSI über ihre Datensicherheit.`,
+Über eine neue Schnittstelle für Gerätedaten sollen Daten aus Hilfsmitteln und Implantaten in digitale Gesundheitsanwendungen fließen. Ab Juli 2027 ist das Pflicht. Wie digitale Gesundheitsanwendungen selbst an die Telematikinfrastruktur angebunden sind, erklärt das vorige Modul.`,
   quiz: [
-    { q: 'Was muss eine DiGA spätestens seit 01.01.2025 zur Datensicherheit vorlegen?', a: ['Nichts, eine Herstellererklärung genügt', 'Ein Zertifikat des BSI', 'Eine Zulassung der gematik'], c: 1, e: 'Die Anforderungen legt das BSI fest, Grundlage der Prüfung ist die TR-03161.' },
+    { q: 'Was legt ISiK fest?', a: ['Verbindliche FHIR-Schnittstellen für Krankenhäuser', 'Eine neue Karte für Krankenhäuser', 'Den Austausch mit dem EU-Ausland'], c: 0, e: 'ISiK steht für Informationstechnische Systeme in Krankenhäusern. Die verbindlichen Schnittstellen beruhen auf § 373 SGB V.' },
     { q: 'Ab wann verlangt der EHDS den Austausch von Patientenkurzakte und E-Rezept?', a: ['26.03.2027', '26.03.2029', '26.03.2035'], c: 1, e: 'Labor, Entlassberichte und Bilder folgen ab 26.03.2031.' },
     { q: 'Was soll HDDT ermöglichen?', a: ['Daten aus Hilfsmitteln und Implantaten für DiGA nutzbar machen', 'Ein neues Kartenterminal', 'Die E-Überweisung'], c: 0, e: 'Health Device Data Transfer, HDDT 1.0 ist für 2027 H1 geplant.' }
   ],
-  sources: ['rm-q4-26', 'rm-q4-26-pdf', 'sgbv-295', 'ehds', 'hddt-ig', 'sgbv-139e', 'bsi-tr03161', 'rm-q4-26-ue']
+  sources: ['rm-q4-26', 'rm-q4-26-pdf', 'sgbv-295', 'ehds', 'hddt-ig', 'diga-sgbv-374a', 'rm-q4-26-ue']
 });

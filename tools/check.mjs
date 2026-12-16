@@ -5,7 +5,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = { console, document: undefined, navigator: {}, matchMedia: () => ({ matches: false }) }; ctx.window = ctx; vm.createContext(ctx);
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const files = [...html.matchAll(/<script src="((?:js\/icons|js\/core|data|modules)[^"]+)"/g)].map(m => m[1]);
-for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8').replace(/^const (S|U|GUT|WARN|BOX|DEEP|ZUL|ML|SIM|MAP3D) =/gm, 'var $1 ='), ctx, { filename: f });
+for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8').replace(/^const (S|U|GUT|WARN|BOX|DEEP|ZUL|ML|SIM|MAP3D|FLOW) =/gm, 'var $1 ='), ctx, { filename: f });
 const TI = ctx.TI, ord = TI.ordered(), err = [], warn = [];
 const pos = Object.fromEntries(ord.map((m, i) => [m.id, i]));
 const simSrc = fs.readFileSync(path.join(root, 'js/sims.js'), 'utf8');

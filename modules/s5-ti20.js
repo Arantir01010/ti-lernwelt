@@ -33,6 +33,8 @@ ${MAP3D('zeta', ['praxis', 'vers', 'zeta', 'vsdm', 'popp'])}
 <li>Der PDP prüft Identität, Gerät und Kontext gegen die Richtlinie und stellt ein Zugriffstoken aus, das per DPoP an einen Schlüssel des Clients gebunden ist ${S('spec-popp')}.</li>
 <li>Jede Anfrage geht mit diesem Token an den PEP. Er prüft es und leitet erst dann an den Dienst weiter.</li>
 </ol>
+<p>Im Ablauf-Simulator gehst du diese Schritte einzeln durch, vom Token-Austausch bis zum Abruf beim Fachdienst VSDM 2.0, jeweils mit den passenden AFOs. Er folgt gemSpec_ZETA ${S('spec-zeta')}. Endpunkte und Beispielnachrichten stammen teils aus dem Entwurf des Implementierungsleitfadens gemILF_ZETA_API ${S('fl-zeta-api')}.</p>
+${FLOW('zeta')}
 <h2>Ausbaustufen laut Roadmap</h2>
 <ul>
 <li><b>ZETA 1.0, Ausbaustufe 1:</b> stationärer Zugang für Leistungserbringerinstitutionen. Erste Dienste dahinter sind VSDM 2.0 und der PoPP-Dienst. In der Hypercare ${S('rm-q4-26-pdf', 'rm-q4-26-ue')}.</li>
@@ -57,7 +59,7 @@ Für Gutachten heißt das: weniger Netzgrenzen, mehr Richtlinien, Geräteprüfun
     { q: 'Welche Dienste liegen in der ersten Ausbaustufe von ZETA zuerst hinter einem Guard?', a: ['ePA und E-Rezept', 'VSDM 2.0 und der PoPP-Dienst', 'KIM und TI-Messenger'], c: 1, e: 'ePA und E-Rezept folgen später.' },
     { q: 'Was ist der Kern von Zero Trust?', a: ['Wer im Netz ist, darf alles', 'Jede einzelne Anfrage wird anhand von Identität, Gerät und Richtlinie geprüft', 'Alle Daten werden doppelt verschlüsselt'], c: 1, e: 'Nicht der Ort im Netz entscheidet, sondern die Prüfung jeder einzelnen Anfrage.' }
   ],
-  sources: ['spec-zeta', 'spec-popp', 'rm-q4-26', 'rm-q4-26-pdf', 'rm-q4-26-ue', 'zul-vsdm2', 'vsdm-zeta-popp']
+  sources: ['spec-zeta', 'spec-popp', 'rm-q4-26', 'rm-q4-26-pdf', 'rm-q4-26-ue', 'zul-vsdm2', 'vsdm-zeta-popp', 'fl-zeta-api']
 });
 
 TI.module({
@@ -90,6 +92,8 @@ ${WARN(`<p>Das PoPP-Konzept von 2024 sah vor, das Token per DPoP an den Client z
 <li>Der Fachdienst prüft Signatur und Zeitpunkt des Tokens und gibt Zugriff, bei der ePA als befristete Befugnis.</li>
 </ol>
 ${SIM('popp-flow')}
+<p>Mit allen Nachrichten und den AFOs je Schritt zeigt der Ablauf-Simulator, wie das Token entsteht und wie der Fachdienst es prüft. Grundlage ist gemSpec_PoPP_Service ${S('spec-popp')}.</p>
+${FLOW('popp')}
 <h2>Was PoPP nicht ist</h2>
 <ul>
 <li>Keine Signatur und kein Nachweis, dass eine Leistung erbracht wurde.</li>
@@ -156,6 +160,8 @@ ${MAP3D('vsdm', ['egk', 'praxis', 'popp', 'zeta', 'vsdm'])}
 <li>Der Guard prüft Client, Gerät und Richtlinie, der Fachdienst prüft das Token.</li>
 <li>Die aktuellen Stammdaten kommen zurück. Die Karte bleibt unverändert.</li>
 </ol>
+<p>Wie das Primärsystem über den ZETA Guard beim Fachdienst anfragt, zeigt der Ablauf-Simulator. Der eigentliche Abruf der Stammdaten beginnt bei Schritt 12. Die Schritte davor zeigen, wie der ZETA-Client sein Token bekommt. Für den Abruf gilt gemSpec_VSDM_2 ${S('eb-spec-vsdm-2-1-5-0')}.</p>
+${FLOW('zeta')}
 <h2>Fachdienst der Krankenkasse</h2>
 <p>Den Fachdienst betreibt die Kasse selbst oder ein Dienstleister. Ein Fachdienst kann mehrere Kassen bedienen: Im Inbetriebnahmekonzept werden dafür die Institutionskennzeichen der beteiligten Kassen aufgelistet ${S('kpt-ibn-vsdm2')}. Vor jedem Fachdienst steht ein eigener ZETA-Guard. Laut Verfahrensbeschreibung braucht der Fachdienst zuerst ein bestätigtes Sicherheitsgutachten, dann die Produktzulassung und danach die Anbieterzulassung ${S('zul-vsdm2')}.</p>
 <h2>Stand</h2>
@@ -175,7 +181,7 @@ VSDM 2.0 wird kontrolliert in Betrieb genommen und ist laut Roadmap in der Hyper
     { q: 'Wer betreibt den VSDM-2.0-Fachdienst?', a: ['Die gematik zentral für alle', 'Die Kasse selbst oder ein Dienstleister, der auch mehrere Kassen bedienen kann', 'Die Kassenärztliche Vereinigung'], c: 1, e: 'Vor jedem Fachdienst steht ein eigener ZETA-Guard.' },
     { q: 'Was muss vor der Produktzulassung des Fachdienstes vorliegen?', a: ['Eine Anbieterzulassung', 'Ein bestätigtes Sicherheitsgutachten', 'Nichts'], c: 1, e: 'Laut gemZul_Prod_VSDM_2_FD.' }
   ],
-  sources: ['zul-vsdm2', 'kpt-ibn-vsdm2', 'rm-q4-26-pdf', 'rm-q4-26-ue']
+  sources: ['zul-vsdm2', 'kpt-ibn-vsdm2', 'rm-q4-26-pdf', 'rm-q4-26-ue', 'eb-spec-vsdm-2-1-5-0']
 });
 
 TI.module({

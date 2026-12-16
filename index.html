@@ -10,6 +10,9 @@
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='6.5' fill='%231d1d1f'/%3E%3Cpath d='M7.5 15.5 12 8l4.5 7.5Z' fill='none' stroke='%23fff' stroke-width='1.7' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='8' r='2' fill='%23fff'/%3E%3Ccircle cx='7.5' cy='15.5' r='2' fill='%23fff'/%3E%3Ccircle cx='16.5' cy='15.5' r='2' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/ebenen.css">
+<link rel="stylesheet" href="css/flows.css">
+<link rel="stylesheet" href="css/quellen.css">
 <script>try{var t=localStorage.getItem('tiw-theme');if(t)document.documentElement.dataset.theme=JSON.parse(t)}catch(e){}</script>
 </head>
 <body>
@@ -23,6 +26,8 @@
     <nav class="topnav" aria-label="Bereiche">
       <a href="#pfad" data-nav="pfad">Lernpfad</a>
       <a href="#karte" data-nav="karte">Landkarte</a>
+      <a href="#simulator" data-nav="simulator">Simulator</a>
+      <a href="#afo" data-nav="afo">AFOs</a>
       <a href="#roadmap" data-nav="roadmap">Roadmap</a>
       <a href="#glossar" data-nav="glossar">Glossar</a>
       <a href="#quellen" data-nav="quellen">Quellen</a>
@@ -45,7 +50,7 @@
       <p class="foot-small">Stand der Recherche: <span id="standFoot">Dezember 2026</span>. Fortschritt und Einstellungen bleiben nur in diesem Browser (localStorage). Die Seite lädt keine Inhalte von fremden Servern und überträgt keine Daten.</p>
     </div>
     <nav class="foot-nav" aria-label="Weitere Seiten">
-      <a href="#pfad">Lernpfad</a><a href="#karte">Landkarte</a><a href="#roadmap">Roadmap</a><a href="#glossar">Glossar</a><a href="#quellen">Quellen</a><a href="#sprecher">Sprechertexte</a>
+      <a href="#pfad">Lernpfad</a><a href="#karte">Landkarte</a><a href="#simulator">Ablauf-Simulator</a><a href="#afo">AFO-Verzeichnis</a><a href="#roadmap">Roadmap</a><a href="#glossar">Glossar</a><a href="#quellen">Quellen</a><a href="#sprecher">Sprechertexte</a>
     </nav>
   </div>
 </footer>
@@ -76,6 +81,16 @@
 <script src="data/sources.js"></script>
 <script src="data/glossary.js"></script>
 <script src="data/roadmap.js"></script>
+<script src="data/sources-ebenen.js"></script>
+<script src="data/sources-diga.js"></script>
+<script src="data/sources-flows.js"></script>
+<script src="data/afos.js"></script>
+<script src="data/afos-flows.js"></script>
+<script src="data/register.js"></script>
+<script src="data/stand.js"></script>
+<script src="data/produkte.js"></script>
+<script src="data/ebenen.js"></script>
+<script src="data/flows.js"></script>
 <!-- Module: neue Datei anlegen und hier eine Zeile ergänzen. Reihenfolge innerhalb einer Stufe über "order". -->
 <script src="modules/s0-orientierung.js"></script>
 <script src="modules/s1-spielregeln.js"></script>
@@ -87,6 +102,9 @@
 <script src="modules/s7-praxis.js"></script>
 <script src="js/ti3d.js"></script>
 <script src="js/sims.js"></script>
+<script src="js/quellen.js"></script>
+<script src="js/ebenen.js"></script>
+<script src="js/flows.js"></script>
 <script src="audio/manifest.js"></script>
 <script src="js/tts.js"></script>
 <script src="js/app.js"></script>

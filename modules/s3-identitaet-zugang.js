@@ -97,6 +97,8 @@ ${MAP3D('login', ['vers', 'idp', 'fed', 'aks'])}
 <li>Der Fachdienst tauscht den Code beim IdP gegen das ID-Token und richtet die Sitzung ein. Das Token landet also beim Fachdienst, nicht in der App ${S('spec-idp')}.</li>
 </ol>
 ${DEEP('Warum PAR und PKCE?', `<p><b>Pushed Authorization Request (PAR):</b> Die Parameter der Anmeldung werden nicht über den Browser oder die App transportiert, sondern vorab direkt zwischen Fachdienst und IdP hinterlegt. Niemand kann sie unterwegs verändern.</p><p><b>PKCE (Proof Key for Code Exchange):</b> Der Fachdienst erzeugt ein Geheimnis und schickt nur dessen Hash mit. Beim Einlösen des Codes muss er das Geheimnis selbst vorlegen. Ein abgefangener Code ist für Angreifer damit wertlos.</p>`)}
+<p>Wie das für eine DiGA aussieht, zeigt der Ablauf-Simulator: vom Knopf „Mit GesundheitsID anmelden“ über den Federation Master und den IdP der Kasse bis zum geprüften ID-Token im Backend der DiGA. Grundlage ist gemSpec_IDP_FD ${S('eb-spec-idp-fd-2-2-0')}.</p>
+${FLOW('gid-diga')}
 ${BOX(`<ul>
 <li><b>OAuth 2.0</b> regelt, wie ein Dienst im Auftrag einer Person Zugriff bekommt, ohne ihr Passwort zu kennen. <b>OpenID Connect</b> baut darauf auf und liefert zusätzlich die Identität der Person.</li>
 <li>Ein <b>Token</b> ist ein signierter Datensatz, oft ein <b>JSON Web Token</b> (JWT) aus drei Teilen: Kopf, Inhalt und Signatur.</li>
@@ -125,7 +127,7 @@ Im Gutachten liegt der Fokus auf der Ersteinrichtung, der Gerätebindung und der
     { q: 'Was ändert sich am 01.01.2027?', a: ['Die eGK wird abgeschafft', 'Die digitale Identität dient auch als Versicherungsnachweis', 'Die GesundheitsID wird Pflicht für alle'], c: 1, e: 'Sie dient dann in gleicher Weise wie die eGK.' },
     { q: 'Ein Angreifer fängt beim Login den Autorisierungscode ab. Warum kann er ihn nicht einlösen?', a: ['Weil der Code verschlüsselt ist', 'Weil beim Einlösen das Geheimnis vorgelegt werden muss, dessen Hash vorher mitgeschickt wurde (PKCE)', 'Weil der Code nur eine Sekunde gilt'], c: 1, e: 'PKCE bindet den Code an den, der die Anmeldung gestartet hat.' }
   ],
-  sources: ['sgbv-291', 'sgbv-336', 'gid-blick', 'spec-idp', 'zul-idp', 'rm-q4-26', 'rm-q4-26-pdf', 'spec-popp']
+  sources: ['sgbv-291', 'sgbv-336', 'gid-blick', 'spec-idp', 'zul-idp', 'rm-q4-26', 'rm-q4-26-pdf', 'spec-popp', 'eb-spec-idp-fd-2-2-0']
 });
 
 TI.module({
@@ -141,7 +143,7 @@ TI.module({
   key: [
     'Konnektor und TI-Gateway verbinden per VPN. Der Basis-Consumer ist über einen sicheren zentralen Zugangspunkt angebunden. Neue Dienste der TI 2.0 erreicht man über ZETA.',
     'Der Konnektor enthält nur noch die Fachmodule VSDM, AMTS und NFDM, kein ePA- und kein KIM-Fachmodul.',
-    'Der Basis-Consumer ist für berechtigte Organisationen wie Kostenträger. KIM und Verzeichnisdienst darf er nutzen, Fachanwendungen nicht.',
+    'Der Basis-Consumer ist für berechtigte Organisationen wie Kostenträger. Gedacht ist er für KIM und den Verzeichnisdienst, ohne Fachmodule. Beim E-Rezept für DiGA dient er der Kasse aber als Netzzugang zu IDP-Dienst und E-Rezept-Fachdienst.',
     'Ein TI-Gateway-Anbieter braucht eine Anbieterzulassung, die zugelassene Produkte voraussetzt.'
   ],
   html: `
@@ -149,7 +151,7 @@ TI.module({
 <div class="cards">
 <div class="card"><h4>Konnektor (vor Ort)</h4><p>Gerät in der Einrichtung. Baut das VPN zur TI auf, spricht die Kartenterminals an und stellt Basisdienste für das Primärsystem bereit ${S('spec-kon')}.</p></div>
 <div class="card"><h4>TI-Gateway (Rechenzentrum)</h4><p>Ein Anbieter betreibt Highspeed-Konnektoren (HSK) im Rechenzentrum. Die Einrichtung verbindet sich über ein Zugangsmodul per VPN dorthin.</p></div>
-<div class="card"><h4>Basis-Consumer (Kostenträger)</h4><p>Produkttyp für berechtigte Organisationen, etwa Krankenkassen. Ermöglicht KIM und den Verzeichnisdienst, aber keine Fachanwendungen ${S('spec-bc')}. Zum Begriff siehe ${ML('ueberblick', 'Die TI als Landkarte')}.</p></div>
+<div class="card"><h4>Basis-Consumer (Kostenträger)</h4><p>Produkttyp für berechtigte Organisationen, etwa Krankenkassen. Gedacht für KIM und den Verzeichnisdienst, ohne Fachmodule. Seine Spezifikation schließt Fachanwendungen für diese Nutzergruppe aus ${S('spec-bc')}. Für das E-Rezept zu DiGA nutzt die Kasse ihn laut gemF_eRp_DiGA aber als Netzzugang zu IDP-Dienst und E-Rezept-Fachdienst ${S('eb-f-erp-diga-1-0-0')}. Zum Begriff siehe ${ML('ueberblick', 'Die TI als Landkarte')}.</p></div>
 </div>
 <h2>Was ein Konnektor tut</h2>
 <ul>
@@ -160,7 +162,7 @@ TI.module({
 </ul>
 <p>Konnektoren werden nach Common Criteria gegen Schutzprofile des BSI zertifiziert ${S('spec-kon', 'bsi-pp-ehealth')}. Ihre Identitäten liegen auf der gSMC-K ${S('spec-kon')}.</p>
 <h2>Der Basis-Consumer</h2>
-<p>Der Basis-Consumer richtet sich an Organisationen mit einer SMC-B für Kostenträger oder sonstige Organisationen. Er enthält ein integriertes KIM-Clientmodul, einen Proxy für den Verzeichnisdienst und kryptografische Grunddienste. Die Schlüssel liegen in einem HSM oder auf einer Karte. Die Spezifikation ist deutlich: „Der Zugriff auf Fachanwendungen der TI ist dieser Nutzergruppe nicht gestattet.“ Angebunden wird er über einen sicheren zentralen Zugangspunkt, nicht über das VPN eines Konnektors ${S('spec-bc')}.</p>
+<p>Der Basis-Consumer richtet sich an Organisationen mit einer SMC-B für Kostenträger oder sonstige Organisationen. Er enthält ein integriertes KIM-Clientmodul, einen Proxy für den Verzeichnisdienst und kryptografische Grunddienste. Die Schlüssel liegen in einem HSM oder auf einer Karte. Fachmodule wie der Konnektor hat er nicht. Im Systemüberblick seiner Spezifikation steht: „Der Zugriff auf Fachanwendungen der TI ist dieser Nutzergruppe nicht gestattet.“ Dieser Satz ist keine AFO ${S('spec-bc')}. Für das E-Rezept zu DiGA legt das Feature-Dokument gemF_eRp_DiGA fest: Das Clientsystem der Kasse verbindet sich über den Basis-Consumer mit dem zentralen Netz der TI. Er dient dort der Anbindung an IDP-Dienst und E-Rezept-Fachdienst, die Anmeldung am IDP-Dienst signiert er mit der SM-B KTR ${S('eb-f-erp-diga-1-0-0')}. Mehr dazu im Modul ${ML('diga', 'DiGA in der TI')}. Angebunden wird er über einen sicheren zentralen Zugangspunkt, nicht über das VPN eines Konnektors ${S('spec-bc')}.</p>
 ${MAP3D('kim', ['praxis', 'kon', 'kim', 'vzd', 'bc', 'kk'])}
 <h2>Roadmap</h2>
 <ul>
@@ -180,13 +182,13 @@ ${GUT(`<p>Beim TI-Gateway und beim Basis-Consumer liegt viel Verantwortung beim 
   narration: `Wer in die heutige TI will, braucht einen zugelassenen Zugang. Es gibt drei typische Varianten.
 Die klassische Variante ist der Konnektor in der Praxis. Er baut ein VPN zur TI auf, steuert die Kartenterminals und bietet dem Praxissystem Signatur, Verschlüsselung und Zertifikatsprüfung. Fachmodule enthält er nur noch für die Versichertenstammdaten, die Arzneimitteltherapiesicherheit und die Notfalldaten. Ein ePA- oder KIM-Modul gibt es im Konnektor nicht.
 Beim TI-Gateway steht der Konnektor als Highspeed-Konnektor im Rechenzentrum eines Anbieters. Die Praxis verbindet sich über ein Zugangsmodul per VPN dorthin. Der Anbieter braucht dafür eine Anbieterzulassung, und die eingesetzten Produkte müssen selbst zugelassen sein.
-Für Krankenkassen und andere berechtigte Organisationen gibt es den Basis-Consumer. Er läuft im Rechenzentrum, ist über einen sicheren zentralen Zugangspunkt angebunden und erlaubt zum Beispiel KIM und den Verzeichnisdienst. Auf Fachanwendungen darf er nicht zugreifen.
+Für Krankenkassen und andere berechtigte Organisationen gibt es den Basis-Consumer. Er läuft im Rechenzentrum, ist über einen sicheren zentralen Zugangspunkt angebunden und erlaubt zum Beispiel KIM und den Verzeichnisdienst. Seine Spezifikation schließt Fachanwendungen aus. Beim E-Rezept für DiGA nutzt die Kasse ihn trotzdem als Netzzugang. Das Modul DiGA erklärt, warum.
 Laut Roadmap kommt 2027 das TI-Gateway 3.0 für cloudbasierte Systeme. Und die neuen Dienste der TI 2.0 erreicht man über den Zero-Trust-Zugang ZETA.`,
   quiz: [
-    { q: 'Wofür nutzt eine Krankenkasse typischerweise den Basis-Consumer?', a: ['Für den Zugriff auf ePA-Dokumente', 'Für KIM und den Verzeichnisdienst aus dem Rechenzentrum', 'Für die Kartenausgabe'], c: 1, e: 'Fachanwendungen sind dieser Nutzergruppe nicht gestattet.' },
+    { q: 'Wofür nutzt eine Krankenkasse typischerweise den Basis-Consumer?', a: ['Für den Zugriff auf ePA-Dokumente', 'Für KIM und den Verzeichnisdienst aus dem Rechenzentrum', 'Für die Kartenausgabe'], c: 1, e: 'Gedacht ist er für KIM und den Verzeichnisdienst. Seine Spezifikation schließt Fachanwendungen für diese Nutzergruppe aus, nur beim E-Rezept für DiGA dient er laut gemF_eRp_DiGA als Netzzugang.' },
     { q: 'Welche Fachmodule enthält ein heutiger Konnektor?', a: ['ePA und KIM', 'VSDM, AMTS und NFDM', 'Keine'], c: 1, e: 'Ein ePA- oder KIM-Fachmodul gibt es nicht.' },
     { q: 'Stimmt die Aussage „Heute läuft jeder TI-Zugang über ein VPN“?', a: ['Ja', 'Nein: Der Basis-Consumer hängt an einem sicheren zentralen Zugangspunkt, neue Dienste laufen über ZETA', 'Nur bei Apotheken'], c: 1, e: 'Konnektor und TI-Gateway nutzen VPN, andere Wege nicht.' },
     { q: 'Was braucht ein TI-Gateway-Anbieter?', a: ['Nichts, das Gateway ist zertifiziert', 'Eine Anbieterzulassung, die zugelassene Produkte voraussetzt', 'Nur eine Herstellererklärung'], c: 1, e: 'Highspeed-Konnektor und Zugangsmodul brauchen eigene Produktzulassungen.' }
   ],
-  sources: ['spec-kon', 'spec-bc', 'rm-q4-26', 'rm-q4-26-pdf', 'rm-q4-26-ue', 'steckbriefe', 'bsi-pp-ehealth']
+  sources: ['spec-kon', 'spec-bc', 'eb-f-erp-diga-1-0-0', 'rm-q4-26', 'rm-q4-26-pdf', 'rm-q4-26-ue', 'steckbriefe', 'bsi-pp-ehealth']
 });
