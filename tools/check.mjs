@@ -1,6 +1,6 @@
 // Konsistenzprüfung ohne Browser: node tools/check.mjs
-// Prüft Quellen-IDs, Vorwissen-Reihenfolge, Simulationen, 3D-Abläufe, Quiz, Glossar- und Roadmap-Verweise.
-import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url';
+// Prüft Quellen-IDs, Vorwissen-Reihenfolge, Simulationen, 3D-Abläufe, Quiz, Glossar- und Roadmap-Verweise und die Daten des AFO-Labors.
+import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url'; import { pruefeDatensatz } from './wissen-schema.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = { console, document: undefined, navigator: {}, matchMedia: () => ({ matches: false }) }; ctx.window = ctx; vm.createContext(ctx);
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -13,7 +13,7 @@ const sims = new Set([...simSrc.matchAll(/TI\.sim\('([a-z0-9-]+)'/g)].map(m => m
 const t3 = fs.readFileSync(path.join(root, 'js/ti3d.js'), 'utf8');
 const scen = new Set([...t3.slice(t3.indexOf('const SCEN')).matchAll(/^\s{4}([a-z0-9]+): \{ n:/gm)].map(m => m[1]));
 const nodeMods = [...t3.slice(t3.indexOf('const N = {'), t3.indexOf('const EDGES')).matchAll(/'(?:phone|card|house|box|rack|core|gate|server)', '([a-z0-9-]+)'/g)].map(m => m[1]);
-let uv = 0, cites = 0;
+let uv = 0, cites = 0; const wissenText = [];
 for (const m of ord) {
   const h = m.html || '';
   for (const [, id] of h.matchAll(/data-s="([^"]+)"/g)) { cites++; if (!TI.sources[id]) err.push(`${m.id}: Quelle ${id} fehlt`); else if (!m.sources.includes(id)) warn.push(`${m.id}: ${id} zitiert, aber nicht in sources[]`); }
@@ -38,7 +38,37 @@ for (const id of nodeMods) if (!(id in pos)) err.push(`3D-Knoten: Modul ${id} fe
 const used = new Set(ord.flatMap(m => m.sources)); used.add(TI.roadmap.meta.src); used.add(TI.roadmap.meta.srcPhase);
 for (const id of Object.keys(TI.sources)) if (!used.has(id)) warn.push(`Quelle ${id} wird nirgends verwendet`);
 const all = files.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n') + fs.readFileSync(path.join(root, 'js/sims.js'), 'utf8') + t3 + fs.readFileSync(path.join(root, 'js/app.js'), 'utf8') + html;
-for (const re of [/sk_[a-z0-9]{20,}/i, /xi-api-key\s*[:=]\s*['"][a-z0-9]/i]) if (re.test(all)) err.push(`Verbotener Begriff oder Schlüssel gefunden: ${re}`);
+// AFO-Labor: Index und Datenstücke (data/wissen*, gebaut mit tools/wissen-bauen.mjs)
+{
+  const dir = path.join(root, 'data/wissen'), W = {}, wo = {}, da = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.js')) : [];
+  const alle = TI.wissenAlle(), soll = new Set(Object.values(TI.produkte || {}).flatMap(p => (p.afos || []).map(r => r[0])).concat(Object.keys(TI.afos)));
+  for (const f of da) {
+    TI.wissen = d => { for (const id in d) { if (W[id]) err.push(`Wissen: ${id} steht in zwei Datenstücken`); W[id] = d[id]; wo[id] = f.slice(0, -3); } };
+    try { vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx, { filename: 'data/wissen/' + f }); } catch (e) { err.push(`data/wissen/${f}: ${e.message}`); }
+  }
+  const imIndex = new Set(alle), erklaert = alle.filter(id => TI.wissenHat(id)), typen = {}, stuecke = new Set(erklaert.map(id => TI.wissenInfo(id).stueck));
+  for (const id of erklaert) {
+    const r = W[id], w = TI.wissenInfo(id);
+    if (!r) { err.push(`Wissen: ${id} fehlt im Datenstück ${w.stueck}`); continue; }
+    if (wo[id] !== w.stueck) err.push(`Wissen: ${id} steht in ${wo[id]}, laut Index in ${w.stueck}`);
+    const e = pruefeDatensatz(r); if (e) err.push(`Wissen: ${id}: ${e}`);
+    if (r.h !== w.thema) err.push(`Wissen: ${id}: Thema im Index weicht ab`);
+    if (r.s && r.s.typ !== w.typ) err.push(`Wissen: ${id}: Simulationstyp im Index weicht ab`);
+    if (r.s) typen[r.s.typ] = (typen[r.s.typ] || 0) + 1;
+  }
+  for (const id in W) if (!imIndex.has(id) || !TI.wissenHat(id)) err.push(`Wissen: ${id} steht in einem Datenstück, aber nicht im Index`);
+  for (const f of da) if (!stuecke.has(f.slice(0, -3))) err.push(`data/wissen/${f} kommt im Index nicht vor`);
+  const neu = [...soll].filter(id => !imIndex.has(id));   // etwa nach einem neuen Steckbrief: Seite läuft weiter, Erklärung fehlt noch
+  if (neu.length) warn.push(`${neu.length} AFOs noch nicht im Index des AFO-Labors: ${neu.slice(0, 5).join(', ')}${neu.length > 5 ? ' …' : ''}`);
+  if (erklaert.length < alle.length) warn.push(`${alle.length - erklaert.length} von ${alle.length} AFOs noch ohne Erklärung im AFO-Labor`);
+  console.log(`AFO-Labor: ${erklaert.length} von ${alle.length} AFOs erklärt, ${da.length} Datenstücke, Simulationen: ${Object.entries(typen).map(([t, n]) => `${t} ${n}`).join(', ') || 'keine'}`);
+  for (const id in W) wissenText.push(JSON.stringify(W[id]));
+}
+// Zugangsschlüssel und eigene Sperrliste: tools/.sperrliste (nicht im Repo), ein regulärer Ausdruck je Zeile, # leitet Kommentare ein
+const sperr = [/sk_[a-z0-9]{20,}/i, /xi-api-key\s*[:=]\s*['"][a-z0-9]/i], sperrDatei = path.join(root, 'tools/.sperrliste');
+if (fs.existsSync(sperrDatei)) fs.readFileSync(sperrDatei, 'utf8').split(/\r?\n/).map(z => z.trim()).filter(z => z && z[0] !== '#').forEach((z, i) => { try { sperr.push(new RegExp(z, 'i')); } catch (_) { err.push(`tools/.sperrliste: Eintrag ${i + 1} ist kein gültiger regulärer Ausdruck`); } });
+const texte = [['Seite und Daten', all], ['AFO-Labor', wissenText.join('\n')], ...['README.md', 'ANLEITUNG-UPDATES.md', ...fs.readdirSync(path.join(root, 'js')).filter(f => f.endsWith('.js')).map(f => 'js/' + f)].filter(f => fs.existsSync(path.join(root, f))).map(f => [f, fs.readFileSync(path.join(root, f), 'utf8')])];
+sperr.forEach((re, i) => texte.forEach(([n, t]) => { if (re.test(t)) err.push(`Schlüssel oder gesperrter Begriff gefunden in ${n} (Muster ${i + 1})`); }));
 console.log(`${TI.stages.length} Stufen, ${ord.length} Module, ${Object.keys(TI.sources).length} Quellen, ${cites} Zitate, ${uv} ungeprüfte Aussagen, ${TI.glossary.length} Glossarbegriffe, ${ord.reduce((a, m) => a + (m.quiz || []).length, 0)} Quizfragen, ${ord.reduce((a, m) => a + m.minutes, 0)} Minuten`);
 ord.forEach(m => console.log(`  ${m.stage}.${m.order} ${m.id.padEnd(16)} ${String(m.minutes).padStart(3)} min  ${m.title}`));
 warn.forEach(w => console.log('WARN', w)); err.forEach(e => console.log('FEHLER', e));

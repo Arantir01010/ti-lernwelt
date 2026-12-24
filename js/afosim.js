@@ -6,6 +6,8 @@
      AFOSIM.mountAll(root)          → bindet jedes <div class="afosimhost" data-sim="id" data-afo="AFO"> unter root ein
      AFOSIM.mount(host, id, {afo})  → { id, destroy(), select(afo), run() }
      AFOSIM.page(main, arg, opt)    → Seite #pruefstand (Übersicht) oder #pruefstand:id bzw. #pruefstand:id/AFO
+     AFOSIM.stage(el, def, cb)      → nur die 3D-Bühne, für js/afolab.js (siehe Funktion Stage)
+     AFOSIM.legs(def, legs)         → Teilstrecken [{path, kind, t, st}] mit Punkten, Länge und Dauer
    Bühne: 3D mit three.js r128 aus js/vendor/three.min.js. Das Skript lädt erst, wenn eine Bühne sichtbar wird,
    und gerendert wird nur bei Änderung. Ohne WebGL (oder auf Wunsch) zeigt die Bühne ein Schema als Liste.
    Farben kommen zur Laufzeit aus den CSS-Variablen und werden beim Wechsel hell/dunkel neu gelesen.
@@ -13,7 +15,7 @@
 
    Aufbau eines Prüfstands (Kurzfassung, Beispiele in data/afosim.js):
      { id, title, product, node, afos:[…], short:{AFO:'Kurzname'}, lead, kurz (HTML), send, labels:{ok,drop,note},
-       actors:{ key:{ t, s, x, z, k:'client|device|core|wall|gate|service|store|card|net', dat:'an der …', d } },
+       actors:{ key:{ t, s, x, z, k:'client|device|core|wall|gate|service|store|card|net|person|app|pc|safe', dat:'an der …', d } },
        zones:[{ x, z, w, d, t, c }], links:[[a,b]],
        base:{…}, knobs:[{ id, g, t, opts|type:'switch', afo, off(s) }], presets:[{ afo, t, set }],
        rules:[{ afo, t, at, post, log, test(s,res) → { r:'ok|drop|note|na', m, code, lb } }],
@@ -247,7 +249,9 @@
     const SH = {
       core: [[2.3, 1.6, 1.9]], client: [[1.7, 0.8, 1.1], [1.05, 0.55, 0.8, -0.95, -1.2], [1.05, 0.55, 0.8, 0.95, 1.2]],
       device: [[1.4, 0.8, 1.2]], service: [[1.8, 1.05, 1.5]], gate: [[1.5, 1.3, 1.5]],
-      store: [[1.4, 0.42, 1.4], [1.4, 0.42, 1.4, 0, 0, 0.52]], card: [[1.35, 0.12, 0.9, 0, 0, 0.35]]
+      store: [[1.4, 0.42, 1.4], [1.4, 0.42, 1.4, 0, 0, 0.52]], card: [[1.35, 0.12, 0.9, 0, 0, 0.35]],
+      person: [[0.95, 1.05, 0.6], [0.55, 0.55, 0.55, 0, 0, 1.15]], app: [[0.95, 1.7, 0.18], [0.7, 0.1, 0.5, 0, 0, 0]],
+      pc: [[1.7, 1.05, 0.14, 0, -0.25, 0.4], [0.4, 0.4, 0.3, 0, -0.25, 0], [1.5, 0.12, 0.6, 0, 0.45, 0]], safe: [[1.7, 1.2, 1.5], [1.1, 0.34, 0.9, 0, 0, 1.2]]
     };
     const nodes = {};
     keys.forEach(k => {
@@ -269,7 +273,7 @@
       nodes[k] = { k, a, kind, grp, fill, edge, top, fl: 0, fk: '', t0: 0 };
     });
     /* Grundfläche je Form, für die Einpassung der Kamera und für Beschriftungen unterhalb */
-    const FOOT = { core: [2.3, 1.9], client: [3.2, 3.6], device: [1.4, 1.2], service: [1.8, 1.5], gate: [1.5, 1.5], store: [1.4, 1.4], card: [1.35, 0.9], net: [2.4, 2.4] };
+    const FOOT = { core: [2.3, 1.9], client: [3.2, 3.6], device: [1.4, 1.2], service: [1.8, 1.5], gate: [1.5, 1.5], store: [1.4, 1.4], card: [1.35, 0.9], net: [2.4, 2.4], person: [0.95, 0.6], app: [0.95, 0.5], pc: [1.7, 1.3], safe: [1.7, 1.5] };
     const foot = a => (a.k === 'wall' ? [0.3, a.d || 4] : FOOT[a.k || 'device'] || FOOT.device);
     const labels = keys.filter(k => A[k].t).map(k => {
       const d = D.createElement('div'), a = A[k], f = foot(a);
@@ -506,7 +510,13 @@
           if (pick) { placed.push(pick); z.d.style.transform = `translate(${pick.x.toFixed(1)}px,${pick.y.toFixed(1)}px)`; }
         });
       }
-      if (pk) { const p = scr(V3.set(pk.m.position.x, pk.m.position.y + 0.45, pk.m.position.z).clone()); hidden(pk.d, p.off); pk.d.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-100%)`; }
+      if (pk) {
+        const p = scr(V3.set(pk.m.position.x, pk.m.position.y + 0.45, pk.m.position.z).clone()), hw = pk.d.offsetWidth / 2 + 4;
+        hidden(pk.d, p.off);
+        /* Text am Paket bleibt ganz auf der Bühne */
+        const px = W0 > 2 * hw ? clamp(p.x, hw, W0 - hw) : W0 / 2, py = Math.max(p.y, pk.d.offsetHeight + 4);
+        pk.d.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,-100%)`;
+      }
     }
     function cam$(op) {
       if (op === 'l') dTh += 0.22; else if (op === 'r') dTh -= 0.22; else if (op === 'u') dPh -= 0.1; else if (op === 'd') dPh += 0.1;
@@ -549,6 +559,85 @@
     };
   }
 
+  /* ---------- Bühne auf der Seite ----------
+     Stage(stage, def, cb): 3D-Bühne in einem .as-stage mit .as-cv, .as-lbl und .as-load. Lädt three.js, sobald die Bühne sichtbar wird,
+     zeichnet nur bei Bedarf und folgt Größe und Farbschema. Aus def zählen nur actors, zones und links.
+       cb.ready(three)  Szene steht (route, packet, legEnd, final, select … siehe Scene3D)
+       cb.fail()        kein WebGL oder three.js nicht geladen
+       cb.frame(t)      vor jedem Bild; true, solange etwas läuft
+       cb.gone()        Element nicht mehr im Dokument
+     Rückgabe: { request(), show(an), cam(op), resize(), failed(), destroy() } */
+  function Stage(stage, def, cb) {
+    const canvas = stage.querySelector('.as-cv'), lblBox = stage.querySelector('.as-lbl'), loadEl = stage.querySelector('.as-load');
+    let three = null, loading = false, failed = !hasGL(), on = false, visible = false, raf = 0, hRaf = 0, dead = false;
+    const B = {
+      stage, canvas, lblBox, def, request,
+      /* Höhe der 3D-Bühne laut CSS für die aktuelle Breite, gemessen an einem unsichtbaren Platzhalter */
+      fullH() { const pr = D.createElement('div'); pr.className = 'as-stage is-3d'; pr.style.cssText = `position:absolute;left:-9999px;top:0;width:${stage.clientWidth}px;visibility:hidden`; stage.parentNode.appendChild(pr); const h = pr.offsetHeight; pr.remove(); return h; },
+      setH(h) { cancelAnimationFrame(hRaf); hRaf = requestAnimationFrame(() => { hRaf = 0; if (on) stage.style.height = h ? h + 'px' : ''; }); }
+    };
+    const busyMsg = v => { if (loadEl) loadEl.hidden = !v; };
+    function fail() { loading = false; failed = true; three = null; busyMsg(false); if (!dead && cb.fail) cb.fail(); }
+    function ensure() {
+      if (three || loading || failed || !on || !visible || dead) return;
+      loading = true; busyMsg(true);
+      loadThree().then(T => {
+        loading = false; busyMsg(false);
+        if (dead) return;
+        try { three = Scene3D(B, T); if (cb.ready) cb.ready(three); request(); } catch (e) { console.error(e); fail(); }
+      }).catch(fail);
+    }
+    function request() { if (!raf && !dead) raf = requestAnimationFrame(tick); }
+    function tick(t) {
+      raf = 0; if (dead) return;
+      if (!stage.isConnected) { if (cb.gone) cb.gone(); return; }
+      let busy = !!(cb.frame && cb.frame(t));
+      if (three) busy = three.step(t) || busy;
+      if (on && three && visible) three.render();
+      if (busy) request();
+    }
+    const onKey = e => {
+      if (!on || !three || e.target !== stage) return;
+      const m = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', '+': 'in', '=': 'in', '-': 'out', '0': '0', Home: '0' }[e.key];
+      if (!m) return; e.preventDefault(); three.cam(m);
+    };
+    stage.addEventListener('keydown', onKey);
+    const io = 'IntersectionObserver' in W ? new IntersectionObserver(es => { es.forEach(x => { visible = x.isIntersecting; }); if (visible) { ensure(); request(); } }, { rootMargin: '250px 0px' }) : null;
+    if (io) io.observe(stage); else visible = true;
+    const ro = 'ResizeObserver' in W ? new ResizeObserver(() => { stage.classList.toggle('is-narrow', stage.clientWidth < 560); if (three) three.resize(); if (cb.resize) cb.resize(); request(); }) : null;
+    if (ro) ro.observe(stage);
+    const onTheme = () => { if (three) three.paint(); request(); };
+    themeSubs.add(onTheme);
+    return {
+      request, failed: () => failed,
+      show(v) {
+        on = !!v && !failed;
+        stage.classList.toggle('is-3d', on); stage.classList.toggle('is-2d', !on);
+        if (!on) stage.style.height = '';
+        if (three) three.unlock();
+        canvas.hidden = lblBox.hidden = !on; stage.tabIndex = on ? 0 : -1;
+        ensure();
+      },
+      cam(op) { if (three) three.cam(op); },
+      resize() { if (three) three.resize(); },
+      destroy() {
+        if (dead) return; dead = true;
+        if (raf) cancelAnimationFrame(raf); raf = 0; cancelAnimationFrame(hRaf);
+        if (io) io.disconnect(); if (ro) ro.disconnect(); themeSubs.delete(onTheme);
+        stage.removeEventListener('keydown', onKey);
+        if (three) { try { three.destroy(); } catch (e) { /* schon weg */ } three = null; }
+      }
+    };
+  }
+  /* Knöpfe zum Drehen und Zoomen, auch für js/afolab.js */
+  const camHTML = () => `<div class="as-cam" role="group" aria-label="Ansicht steuern">
+        <button type="button" class="as-ib" data-cam="l" aria-label="Nach links drehen">${ic('chevron-left')}</button>
+        <button type="button" class="as-ib" data-cam="r" aria-label="Nach rechts drehen">${ic('chevron')}</button>
+        <button type="button" class="as-ib" data-cam="in" aria-label="Näher heran"><span aria-hidden="true">+</span></button>
+        <button type="button" class="as-ib" data-cam="out" aria-label="Weiter weg"><span aria-hidden="true">−</span></button>
+        <button type="button" class="as-ib" data-cam="0" aria-label="Ansicht zurücksetzen">${ic('reset')}</button>
+      </div>`;
+
   /* ---------- Ein Prüfstand auf der Seite ---------- */
   const LIVE = new Set();
   let uid = 0;
@@ -556,17 +645,12 @@
     const me = this, n = ++uid, embed = !!opt.embed, P = 'as' + n;
     const s = normalize(def, Object.assign({}, def.base || {}));
     let afo = def.afos.includes(opt.afo) ? opt.afo : def.afos[0];
-    let view = hasGL() ? '3d' : '2d', three = null, loading = false, glFail = !hasGL(), visible = false, raf = 0, anim = null, last = null, runs = 0, dead = false, toastT = 0, rel = new Set();
+    let view = hasGL() ? '3d' : '2d', three = null, glFail = !hasGL(), anim = null, last = null, runs = 0, dead = false, toastT = 0, rel = new Set();
     this.host = host; this.def = def;
     host.classList.add('as-host');
     host.innerHTML = shell();
     const $ = q => host.querySelector(q);
-    const stage = $('.as-stage'), canvas = $('.as-cv'), lblBox = $('.as-lbl'), laneEl = $('.as-2d');
-    Object.assign(this, { stage, canvas, lblBox, def });
-    /* Höhe der 3D-Bühne laut CSS für die aktuelle Breite, gemessen an einem unsichtbaren Platzhalter */
-    let hRaf = 0;
-    this.fullH = () => { const pr = D.createElement('div'); pr.className = 'as-stage is-3d'; pr.style.cssText = `position:absolute;left:-9999px;top:0;width:${stage.clientWidth}px;visibility:hidden`; stage.parentNode.appendChild(pr); const h = pr.offsetHeight; pr.remove(); return h; };
-    this.setH = h => { cancelAnimationFrame(hRaf); hRaf = requestAnimationFrame(() => { hRaf = 0; if (view === '3d') stage.style.height = h ? h + 'px' : ''; }); };
+    const stage = $('.as-stage'), laneEl = $('.as-2d');
     const lane = Lane(laneEl, def);
 
     function shell() {
@@ -588,13 +672,7 @@ ${embed ? `<div class="as-eh"><div class="as-eh-b"><p class="as-ey">Prüfstand �
     </div>
     <div class="as-sbar">
       <div class="seg as-view" role="group" aria-label="Darstellung"><button type="button" data-view="3d" aria-pressed="false">3D</button><button type="button" data-view="2d" aria-pressed="false">Schema</button></div>
-      <div class="as-cam" role="group" aria-label="Ansicht steuern">
-        <button type="button" class="as-ib" data-cam="l" aria-label="Nach links drehen">${ic('chevron-left')}</button>
-        <button type="button" class="as-ib" data-cam="r" aria-label="Nach rechts drehen">${ic('chevron')}</button>
-        <button type="button" class="as-ib" data-cam="in" aria-label="Näher heran"><span aria-hidden="true">+</span></button>
-        <button type="button" class="as-ib" data-cam="out" aria-label="Weiter weg"><span aria-hidden="true">−</span></button>
-        <button type="button" class="as-ib" data-cam="0" aria-label="Ansicht zurücksetzen">${ic('reset')}</button>
-      </div>
+${camHTML()}
     </div>
     <p class="as-hint"></p>
   </div>
@@ -780,43 +858,23 @@ ${rel.length ? `<div class="as-ex-c"><h4>Verwandte Anforderungen</h4><ul class="
       view = v;
       host.querySelectorAll('.as-view button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
       const b3 = host.querySelector('.as-view [data-view="3d"]'); if (b3) { b3.disabled = glFail; if (glFail) b3.title = '3D ist in diesem Browser nicht verfügbar'; }
-      stage.classList.toggle('is-3d', v === '3d'); stage.classList.toggle('is-2d', v === '2d');
-      if (v !== '3d') stage.style.height = '';
-      if (three) three.unlock();
-      canvas.hidden = v !== '3d'; lblBox.hidden = v !== '3d'; laneEl.hidden = v !== '2d';
+      SG.show(v === '3d'); laneEl.hidden = v !== '2d';
       $('.as-cam').hidden = v !== '3d';
-      stage.tabIndex = v === '3d' ? 0 : -1;
       $('.as-hint').textContent = v === '3d' ? 'Ziehen dreht die Szene. Plus und Minus zoomen, Strg und Mausrad auch.' : glFail ? 'Die 3D-Ansicht ist hier nicht verfügbar. Das Schema zeigt dieselben Stationen.' : 'Das Schema zeigt die Stationen des Wegs als Liste.';
-      if (v === '3d') ensure3D();
       if (last && !anim) { const R = renderer(); if (R) { R.clearRun(); R.route(last.legs, true); R.final(last.legs); } }
-      if (user && v === '3d' && three) three.resize();
+      if (user && v === '3d') SG.resize();
       request();
     }
-    function ensure3D() {
-      if (three || loading || view !== '3d' || !visible || dead) return;
-      loading = true; $('.as-load').hidden = false;
-      loadThree().then(T => {
-        loading = false; $('.as-load').hidden = true;
-        if (dead) return;
-        try {
-          three = Scene3D(me, T);
-          three.select(rel);
-          if (last && !anim) { three.route(last.legs, true); three.final(last.legs); } else three.route(anim ? anim.legs : idleLegs(), !!anim);
-          request();
-        } catch (e) { three = null; glFail = true; setView('2d'); }
-      }).catch(() => { loading = false; glFail = true; $('.as-load').hidden = true; if (!dead) setView('2d'); });
-    }
-    function request() { if (!raf && !dead) raf = requestAnimationFrame(tick); }
-    this.request = request;
-    function tick(t) {
-      raf = 0; if (dead) return;
-      if (!host.isConnected) { destroy(); return; }
-      let busy = false;
-      if (anim) busy = stepAnim(t) || busy;
-      if (three) busy = three.step(t) || busy;
-      if (view === '3d' && three && visible) three.render();
-      if (busy) request();
-    }
+    const SG = Stage(stage, def, {
+      ready(t3) {
+        three = t3; three.select(rel);
+        if (last && !anim) { three.route(last.legs, true); three.final(last.legs); } else three.route(anim ? anim.legs : idleLegs(), !!anim);
+      },
+      fail() { three = null; glFail = true; setView('2d'); },
+      frame: t => (anim ? stepAnim(t) : false),
+      gone: () => destroy()
+    });
+    const request = SG.request;
 
     /* Ablauf eines Laufs */
     /* Auf schmalen oder niedrigen Bildschirmen die Bühne ins Bild holen, damit der Lauf zu sehen ist */
@@ -883,31 +941,17 @@ ${rel.length ? `<div class="as-ex-c"><h4>Verwandte Anforderungen</h4><ul class="
       }
       if (t.classList.contains('as-send')) { run(true); return; }
       if (t.dataset.view) { setView(t.dataset.view, true); return; }
-      if (t.dataset.cam && three) { three.cam(t.dataset.cam); return; }
+      if (t.dataset.cam) { SG.cam(t.dataset.cam); return; }
       if (t.classList.contains('as-clear')) { $('.as-log').innerHTML = '<li class="as-log-e">Protokoll geleert.</li>'; }
-    };
-    const onKey = e => {
-      if (view !== '3d' || !three || e.target !== stage) return;
-      const m = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', '+': 'in', '=': 'in', '-': 'out', '0': '0', Home: '0' }[e.key];
-      if (!m) return; e.preventDefault(); three.cam(m);
     };
     host.addEventListener('click', onClick);
     host.addEventListener('change', onKnob);
-    stage.addEventListener('keydown', onKey);
-    const io = 'IntersectionObserver' in W ? new IntersectionObserver(es => { es.forEach(x => { visible = x.isIntersecting; }); if (visible) { ensure3D(); request(); } }, { rootMargin: '250px 0px' }) : null;
-    if (io) io.observe(stage); else visible = true;
-    const ro = 'ResizeObserver' in W ? new ResizeObserver(() => { stage.classList.toggle('is-narrow', stage.clientWidth < 560); if (three) three.resize(); request(); }) : null;
-    if (ro) ro.observe(stage);
-    const onTheme = () => { if (three) three.paint(); request(); };
-    themeSubs.add(onTheme);
 
     function destroy() {
       if (dead) return; dead = true;
-      if (raf) cancelAnimationFrame(raf); raf = 0;
       clearTimeout(toastT);
-      if (io) io.disconnect(); if (ro) ro.disconnect(); themeSubs.delete(onTheme);
-      host.removeEventListener('click', onClick); host.removeEventListener('change', onKnob); stage.removeEventListener('keydown', onKey);
-      if (three) { try { three.destroy(); } catch (e) { /* schon weg */ } three = null; }
+      host.removeEventListener('click', onClick); host.removeEventListener('change', onKnob);
+      SG.destroy(); three = null;
       LIVE.delete(me);
       if (host.__afosim === api) host.__afosim = null;
     }
@@ -919,7 +963,6 @@ ${rel.length ? `<div class="as-ex-c"><h4>Verwandte Anforderungen</h4><ul class="
     select(afo, false);
     showIdle();
     setView(view, false);
-    if (!visible && !io) ensure3D();
   }
 
   /* ---------- Seiten ---------- */
@@ -1007,5 +1050,6 @@ ${L.length ? `<section class="as-ovg" aria-label="Alle Prüfstände"><div class=
     });
     return out;
   }
-  W.AFOSIM = { list, has, mount, mountAll, page, validate, _evaluate: (id, s) => { const d = defs()[id]; return d ? evaluate(d, normalize(d, Object.assign({}, d.base, s || {}))) : null; } };
+  const legs = (def, l) => mkLegs({ actors: def.actors, flow: () => l }, {}, {});
+  W.AFOSIM = { stage: Stage, legs, camHTML, hasGL, reduced: RM, list, has, mount, mountAll, page, validate, _evaluate: (id, s) => { const d = defs()[id]; return d ? evaluate(d, normalize(d, Object.assign({}, d.base, s || {}))) : null; } };
 })();

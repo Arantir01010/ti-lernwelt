@@ -48,7 +48,7 @@
 .as-nl.is-rel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent),var(--shadow)}
 .as-nl.k-wall{background:var(--bg2)}
 .as-zl{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
-.as-pl{padding:2px 7px;border-radius:6px;font-size:12px;font-weight:700;line-height:1.3;background:var(--green);color:var(--on-green)}
+.as-pl{width:max-content;max-width:min(230px,82%);white-space:normal;text-align:center;padding:2px 7px;border-radius:6px;font-size:12px;font-weight:700;line-height:1.3;background:var(--green);color:var(--on-green)}
 .as-pl.is-drop{background:var(--red);color:var(--on-red)}
 .as-pl.is-note{background:var(--orange-fill);color:var(--on-accent)}
 .as-pl.is-info,.as-pl.is-wait{background:var(--accent);color:var(--on-accent)}

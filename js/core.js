@@ -6,6 +6,17 @@ window.TI = (function () {
   const meta = { stand: 'Dezember 2026', expertStage: 6 };
   const arr = v => (Array.isArray(v) ? v : []);
   const AFOSIMS = {};
+  const WI = { roh: null, map: null, data: {}, lauf: {} };
+  // Index erst beim ersten Zugriff aufschlüsseln (Aufbau: tools/wissen-bauen.mjs)
+  function wiMap() {
+    if (WI.map) return WI.map;
+    const m = {}, R = WI.roh;
+    if (R) R.d.forEach(([doc, ver, abs], di) => abs.forEach(([k, ids, v], ai) => ids.split(' ').forEach((s, oi) => {
+      const i = s.lastIndexOf(':'), c = s.slice(i + 1), st = c.slice(0, 2);
+      m[s.slice(0, i)] = { doc, ver: v || ver, abs: k, di, ai, oi, verb: R.verb[+c[4]] || '', thema: R.themen[parseInt(c[2], 36)] || '', typ: R.typen[parseInt(c[3], 36)] || '', stueck: st === '--' ? '' : R.stuecke[parseInt(st, 36)] };
+    })));
+    return (WI.map = m);
+  }
   return {
     stages, modules, sources, glossary, roadmap, sims, byId, meta, ebenen, afos, flows, produkte,
     setMeta(o) { Object.assign(meta, o || {}); },
@@ -38,6 +49,34 @@ window.TI = (function () {
     innen(d) { if (!d || !d.node) return; const o = this.innenSim[d.node] || (this.innenSim[d.node] = { node: d.node, szenen: [] }); Object.keys(d).forEach(k => { if (k !== 'szenen' && k !== 'node') o[k] = d[k]; }); (d.szenen || []).forEach(z => o.szenen.push(z)); },
     /* AFO-Listen der Steckbriefe (data/produkte.js, erzeugt von tools/quellen-update.mjs); Quellenstand in TI.stand, Register in TI.register */
     produkteAll(o) { Object.keys(o || {}).forEach(k => (produkte[k] = o[k])); },
+    /* AFO-Labor: Erklärung und Simulation je AFO, erzeugt von tools/wissen-bauen.mjs.
+       data/wissen-index.js ruft TI.wissenIndex(…) auf und liegt sofort vor, data/wissen/<Stück>.js ruft TI.wissen(…) auf und lädt erst bei Bedarf.
+         TI.wissenHat(id)    → true, wenn es zu der AFO eine Erklärung mit Simulation gibt
+         TI.wissenInfo(id)   → { doc, ver, abs, di, ai, oi, verb, thema, typ, stueck } oder null (Dokument, Version, Abschnitt, Rang, Verbindlichkeit …)
+         TI.wissenDa(id)     → Datensatz, wenn sein Stück schon geladen ist, sonst null
+         TI.wissenLaden(id)  → Promise auf den Datensatz { k kurz, w was, y warum, o wo, b beleg, h thema, s sim, f andere Fassung } */
+    THEMEN: { netz: 'Netz und Verbindungen', krypto: 'Kryptografie', schluessel: 'Schlüssel und Zertifikate', identitaet: 'Identität und Anmeldung', zugriff: 'Zugriff und Berechtigung', protokoll: 'Protokollierung', datenschutz: 'Datenschutz', schnittstelle: 'Schnittstellen', datenformat: 'Datenformate', bedienung: 'Bedienung und Anzeige', fehler: 'Fehlerbehandlung', betrieb: 'Betrieb', leistung: 'Leistung und Verfügbarkeit', test: 'Test', karten: 'Karten und PIN', update: 'Updates', organisation: 'Organisation und Nachweise', ablauf: 'Fachliche Abläufe' },
+    SIMTYPEN: { ablauf: 'Ablauf in 3D', wert: 'Grenzwert', wahl: 'Zulässig oder nicht', zustand: 'Zustände', zugriff: 'Wer darf was', reihe: 'Reihenfolge', fall: 'Praxisfall' },
+    wissenIndex(o) { WI.roh = o; WI.map = null; },
+    wissen(o) { Object.assign(WI.data, o); },
+    wissenDocs() { return WI.roh ? WI.roh.d : []; },
+    wissenAlle() { return Object.keys(wiMap()); },
+    wissenInfo: id => { const m = wiMap(); return Object.prototype.hasOwnProperty.call(m, id) ? m[id] : null; },
+    wissenHat: id => { const m = wiMap(); return !!(Object.prototype.hasOwnProperty.call(m, id) && m[id].stueck); },
+    wissenDa: id => (Object.prototype.hasOwnProperty.call(WI.data, id) ? WI.data[id] : null),
+    wissenLaden(id) {
+      if (this.wissenDa(id)) return Promise.resolve(WI.data[id]);
+      const x = this.wissenInfo(id);
+      if (!x || !x.stueck) return Promise.reject(new Error('Zu ' + id + ' gibt es noch keine Erklärung'));
+      // Script-Element statt fetch, damit die Seite auch per Doppelklick (file://) funktioniert
+      const p = WI.lauf[x.stueck] || (WI.lauf[x.stueck] = new Promise((ok, nein) => {
+        const s = document.createElement('script');
+        s.src = 'data/wissen/' + x.stueck + '.js?v=' + WI.roh.stand; s.async = true;
+        s.onload = () => ok(); s.onerror = () => { delete WI.lauf[x.stueck]; s.remove(); nein(new Error('data/wissen/' + x.stueck + '.js konnte nicht geladen werden')); };
+        document.head.appendChild(s);
+      }));
+      return p.then(() => { if (!WI.data[id]) throw new Error(id + ' fehlt in data/wissen/' + x.stueck + '.js'); return WI.data[id]; });
+    },
     ordered() {
       return stages.flatMap(s => modules.filter(m => m.stage === s.n).sort((a, b) => a.order - b.order));
     },

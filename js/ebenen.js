@@ -32,7 +32,6 @@ window.EBENEN = (function () {
   const modOf = k => { const n = N(k); return n && TI.byId[n[6]] ? TI.byId[n[6]] : null; };
   const zoneOf = k => { const n = N(k); return n ? TI3D.ZONES[n[4]] : null; };
   const zoneCss = z => '#' + z.c.toString(16).padStart(6, '0');
-  const nameOf = (e, id) => { if (id.startsWith('ext:')) { const x = extOf(e, id.slice(4)); return x ? x.n : id; } const p = partOf(e, id); return p ? p.n : id; };
 
   // Verbindungen eines Bausteins als ungerichtete Kanten [a, b] (Teile oder 'ext:<id>')
   function edgesOf(e) {
@@ -177,8 +176,8 @@ window.EBENEN = (function () {
   const simName = sid => { const d = TI.afosims && TI.afosims[sid]; return (d && (d.title || d.t || d.name)) || ''; };
 
   /* ---------- AFO-Karte (Ebene 3, Verzeichnis, Ablauf-Simulator) ----------
-     ctx: { k, p } aktueller Fundort (wird bei „Kommt auch vor in“ ausgelassen), h: Überschriftenebene, also: false ohne Fundorte,
-          sim: false ohne Knopf zum Prüfstand (die Einzelseite bettet den Prüfstand selbst ein) */
+     ctx: { k, p } aktueller Fundort (wird bei „Kommt auch vor in“ ausgelassen), h: Überschriftenebene, also: false ohne Fundorte, sim: false ohne Knopf zum Prüfstand.
+     Gibt es einen Datensatz im AFO-Labor, füllt AFOLAB.fuelle die Erklärung nach, sobald sie geladen ist. */
   function afoCard(id, ctx) {
     ctx = ctx || {};
     const a = TI.afos[id], h = Math.min(6, Math.max(1, ctx.h || 3)), h2 = Math.min(6, h + 1);
@@ -191,13 +190,15 @@ window.EBENEN = (function () {
       : `<div><dt>Dokument</dt><dd><b>${esc(a.doc)}</b></dd></div>${s ? `<div><dt>Nummer und Titel belegt in</dt><dd>${esc(s.t)}${ver()}</dd></div>` : ''}`;
     // Erklärung in eigenen Worten, sonst ein ehrlicher Hinweis und der Zusammenhang aus Landkarte und Simulator
     let what;
-    if (a.what) what = `<section class="afo-sec afo-what"><h${h2}>Kurz erklärt</h${h2}><p class="afo-own">Eigene Worte, nicht der Originaltext.</p><p>${esc(a.what)}</p></section>`;
+    const lab = window.AFOLAB && TI.wissenHat(id);
+    if (lab) { what = `<div class="afo-sec" data-wissen="${esc(id)}" data-h="${h2}"><p class="al-load">Erklärung wird geladen.</p></div><p class="afo-simb"><a class="btn small" href="#afo:${esc(id)}">${ic('play')}<span>Mit Simulation ansehen</span></a></p>`; setTimeout(() => AFOLAB.fuelle(), 0); }
+    else if (a.what) what = `<section class="afo-sec afo-what"><h${h2}>Kurz erklärt</h${h2}><p class="afo-own">Eigene Worte, nicht der Originaltext.</p><p>${esc(a.what)}</p></section>`;
     else {
       const cx = contextOf(id, ctx);
       what = `<section class="afo-sec afo-what afo-nowhat"><h${h2}>Kurz erklärt</h${h2}><p class="afo-miss-w">${ic('info')}<span>Zu dieser Anforderung gibt es noch keine Erklärung in eigenen Worten. Lies sie bitte im Original nach.</span></p></section>`
         + (cx.length ? `<section class="afo-sec afo-ctx"><h${h2}>Worum es geht (aus dem Zusammenhang)</h${h2}><p class="afo-own">Abgeleitet aus Landkarte und Ablauf-Simulator, nicht aus dem Text der Anforderung.</p><ul class="afo-cx">${cx.join('')}</ul></section>` : '');
     }
-    const proof = (Array.isArray(a.proof) ? a.proof : a.proof ? [a.proof] : []).filter(Boolean);
+    const proof = lab ? [] : (Array.isArray(a.proof) ? a.proof : a.proof ? [a.proof] : []).filter(Boolean);
     const sims = ctx.sim === false ? [] : simsFor(id);
     let also = '';
     if (ctx.also !== false) {
@@ -218,7 +219,7 @@ window.EBENEN = (function () {
       ${s && s.u ? `<p class="afo-orig"><a href="${esc(s.u)}" target="_blank" rel="noopener">Im Original nachlesen ${ic('external')}</a></p>` : ''}
       ${what}
       ${sims.length ? `<p class="afo-simb">${sims.map(sid => `<a class="btn small sec" href="#pruefstand:${esc(sid)}/${esc(id)}">${ic('wrench')}<span>Im Prüfstand ausprobieren${sims.length > 1 && simName(sid) ? ': ' + esc(simName(sid)) : ''}</span></a>`).join('')}</p>` : ''}
-      ${proof.length ? `<section class="afo-sec afo-proof"><h${h2}>Was ein Gutachter sehen will</h${h2}><p class="afo-own">Fachliche Einschätzung, keine gematik-Vorgabe.</p><ul>${proof.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
+      ${proof.length ? `<section class="afo-sec afo-proof"><h${h2}>Woran man es in der Prüfung erkennt</h${h2}><p class="afo-own">Fachliche Einschätzung, keine gematik-Vorgabe.</p><ul>${proof.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
       ${cats.length ? `<section class="afo-sec"><h${h2}>Prüfverfahren laut Steckbrief</h${h2}><p class="afo-chk">${esc(a.check)}</p></section>` : ''}
       ${also}
     </article>`;
@@ -986,24 +987,29 @@ window.EBENEN = (function () {
 
   /* ---------- AFO-Verzeichnis (#afo) und Einzelseite (#afo:<ID>) ----------
      Die Liste steht vollständig in der Adresse. Alle Teile sind wahlweise, q steht immer zuletzt, Werte mit encodeURIComponent:
-       #afo:p=<Steckbrief>&k=<Baustein, - nur im Simulator, 0 ohne Fundort>&d=<Dokument>&c=<Prüfverfahren, - ohne Angabe>&s=<e|o|n>&g=<d|n>&q=<Suchbegriff>
+       #afo:p=<Steckbrief>&k=<Baustein, - nur im Simulator, 0 nicht in der Landkarte>&d=<Dokument>&c=<Prüfverfahren, - ohne Angabe>
+           &h=<Thema>&m=<Art der Simulation, - ohne>&s=<v verstanden|u offen|e erklärt|o eingeordnet|n nur im Steckbrief>&g=<k Baustein, beim Produkt Prüfverfahren|t Thema|d Abschnitt|n Nummer>&q=<Suchbegriff>
      Suche aus dem Kopf der Seite: #afo:q=DPoP. Eine AFO-Nummer allein öffnet die Einzelseite: #afo:A_28963. */
-  const ST = { q: '', k: '', d: '', c: '', g: 'k', p: '', ps: '', y: 0, yh: '', last: '' };   // p, ps: Produkt und Stand (js/quellen.js); y, yh: Scrollstand und Adresse der Liste beim Öffnen einer AFO; last: zuletzt gezeigte Liste
+  const ST = { q: '', k: '', d: '', c: '', h: '', m: '', g: 'k', p: '', ps: '', y: 0, yh: '', last: '' };   // p, ps: Produkt und Stand (js/quellen.js); y, yh: Scrollstand und Adresse der Liste beim Öffnen einer AFO; last: zuletzt gezeigte Liste
   const LIM = 50;                                    // so viele Zeilen zeigt die Liste zuerst, „Weitere anzeigen“ holt mehr
-  const KEYS = { p: 'p', k: 'k', d: 'd', c: 'c', s: 'ps', g: 'g', q: 'q' };
-  const isList = arg => /^[pkdcsgq]=/.test(arg || '');
+  // Gliederung ohne Angabe: beim Produkt nach Prüfverfahren, beim Baustein nach Baustein (beides k), sonst nach Thema
+  const defG = o => (o.p || o.k ? 'k' : 't');
+  const KEYS = { p: 'p', k: 'k', d: 'd', c: 'c', h: 'h', m: 'm', s: 'ps', g: 'g', q: 'q' };
+  const isList = arg => /^[pkdchmsgq]=/.test(arg || '');
   function readList(arg) {
     // die Adresse selbst lesen: app.js dekodiert sie als Ganzes, ein „&“ im Suchbegriff ginge sonst verloren
     const raw = /^#afo:/.test(location.hash) ? location.hash.slice(5) : String(arg || '');
-    const o = { q: '', k: '', d: '', c: '', g: 'k', p: '', ps: '' };
+    const o = { q: '', k: '', d: '', c: '', h: '', m: '', g: '', p: '', ps: '' };
     raw.split('&').forEach(pair => {
       const i = pair.indexOf('='), key = i > 0 ? KEYS[pair.slice(0, i)] : '';
       if (!key) return;
       let v = pair.slice(i + 1); try { v = decodeURIComponent(v); } catch (_) { /* Wert bleibt, wie er ist */ }
       o[key] = v;
     });
-    if (o.g !== 'd' && o.g !== 'n') o.g = 'k';
-    if (!/^[eon]$/.test(o.ps)) o.ps = '';
+    if (!/^[ktdn]$/.test(o.g)) o.g = defG(o);
+    if (!/^[eonuv]$/.test(o.ps)) o.ps = '';
+    if (o.h && !TI.THEMEN[o.h]) o.h = '';
+    if (o.m && o.m !== '-' && !TI.SIMTYPEN[o.m]) o.m = '';
     if (o.k && o.k !== '-' && o.k !== '0' && !TI.ebenen[o.k]) o.k = '';
     return o;
   }
@@ -1013,8 +1019,10 @@ window.EBENEN = (function () {
     if (ST.k) out.push('k=' + e(ST.k));
     if (ST.d) out.push('d=' + e(ST.d));
     if (ST.c) out.push('c=' + e(ST.c));
+    if (ST.h) out.push('h=' + e(ST.h));
+    if (ST.m) out.push('m=' + e(ST.m));
     if (ST.p && ST.ps) out.push('s=' + ST.ps);
-    if (ST.g !== 'k') out.push('g=' + ST.g);
+    if (ST.g !== defG(ST)) out.push('g=' + ST.g);
     if (ST.q.trim()) out.push('q=' + e(ST.q.trim()));
     return '#afo' + (out.length ? ':' + out.join('&') : '');
   }
@@ -1027,17 +1035,43 @@ window.EBENEN = (function () {
   // Bausteine in der Reihenfolge der Landkarte, danach die übrigen aus TI.ebenen
   const nodesAll = () => { const n3 = window.TI3D && TI3D.N ? Object.keys(TI3D.N).filter(k => TI.ebenen[k]) : []; return n3.concat(Object.keys(TI.ebenen).filter(k => !n3.includes(k))); };
 
-  let ROWS = null;
+  /* Fortschritt „verstanden“ je AFO (localStorage tiw-afo-ok), auch für js/quellen.js und js/app.js */
+  const LERN = (() => {
+    const KEY = 'tiw-afo-ok'; let S = null;
+    const get = () => { if (S) return S; let l = []; try { l = JSON.parse(localStorage.getItem(KEY)) || []; } catch (_) { /* ohne Speicher */ } return (S = new Set(Array.isArray(l) ? l : [])); };
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...S])); } catch (_) { /* ohne Speicher gilt es bis zum Neuladen */ } };
+    return {
+      has: id => get().has(id), n: () => get().size, count: ids => { const s = get(); return s.size ? ids.reduce((n, id) => n + (s.has(id) ? 1 : 0), 0) : 0; },
+      toggle(id) { const s = get(), on = !s.has(id); if (on) s.add(id); else s.delete(id); save(); return on; },
+      reset() { S = new Set(); try { localStorage.removeItem(KEY); } catch (_) { /* egal */ } }
+    };
+  })();
+  // Stand einer AFO: e erklärt (Datensatz im AFO-Labor oder kurze Erklärung im Verzeichnis), o eingeordnet, n nur im Steckbrief
+  const statusOf = id => (TI.wissenHat(id) || (TI.afos[id] && TI.afos[id].what) ? 'e' : TI.afos[id] ? 'o' : 'n');
+
+  /* Alle AFOs: Verzeichnis (data/afos*.js) und Steckbriefe (data/produkte.js), dazu Thema, Abschnitt und Simulation aus data/wissen-index.js */
+  let ROWS = null, ROWBY = null;
   function rows() {
     if (ROWS) return ROWS;
-    const I = index();
-    return (ROWS = Object.keys(TI.afos).sort(natural).map(id => {
-      const a = TI.afos[id], locs = (I.map[id] || []).filter(l => E(l.k)), fl = I.flow[id] || [];
+    const I = index(), V = window.QUELLEN && QUELLEN.vorkommen ? QUELLEN.vorkommen() : {}, coll = new Intl.Collator('de', { numeric: true, sensitivity: 'base' });
+    const ids = [...new Set(Object.keys(TI.afos).concat(Object.keys(V), TI.wissenAlle()))].sort(coll.compare);
+    ROWBY = new Map();
+    ROWS = ids.map(id => {
+      const a = TI.afos[id] || null, occ = V[id] || [], w = TI.wissenInfo(id), locs = a ? (I.map[id] || []).filter(l => E(l.k)) : [], fl = a ? I.flow[id] || [] : [];
       const flows = [...new Set(fl.map(x => (TI.flows[x.f] || {}).title).filter(Boolean))];
-      const head = fold([id, id.replace(/[-_]/g, ''), a.t].join(' '));
-      const places = locs.map(l => { const p = partOf(E(l.k), l.p); return E(l.k).title + ' ' + (p ? p.n : ''); });
-      return { id, a, locs, fl, flows, fault: fl.length > 0 && fl.every(x => x.x), cats: checkCats(a.check), head, x: head + ' ' + fold([a.doc, a.what || '', ...places, ...flows].join(' ')) };
-    }));
+      const t = (a && a.t) || (occ.find(o => o.titel) || {}).titel || 'Titel siehe Original', doc = (w && w.doc) || (a && a.doc) || (occ.find(o => o.dok) || {}).dok || '';
+      const cats = [...new Set((a ? checkCats(a.check) : []).concat(...occ.map(o => o.pv)))];
+      const r = { id, a, t, doc, abs: w ? w.abs : '', di: w ? w.di : 9999, ai: w ? w.ai : 0, oi: w ? w.oi : 0, thema: w ? w.thema : '', typ: w ? w.typ : '', st: statusOf(id), locs, fl, flows, fault: fl.length > 0 && fl.every(x => x.x), cats, _x: '' };
+      ROWBY.set(id, r); return r;
+    });
+    return ROWS;
+  }
+  // Suchtext einer Zeile, erst bei der ersten Suche berechnet
+  function xOf(r) {
+    if (r._x) return r._x;
+    r.head = fold([r.id, r.id.replace(/[-_]/g, ''), r.t].join(' '));
+    const places = r.locs.map(l => { const p = partOf(E(l.k), l.p); return E(l.k).title + ' ' + (p ? p.n : ''); });
+    return (r._x = r.head + ' ' + fold([r.doc, r.abs, r.a ? r.a.doc : '', r.a && r.a.what ? r.a.what : '', (TI.THEMEN || {})[r.thema] || '', ...places, ...r.flows].join(' ')));
   }
   // Suchtext: wie norm(), dazu ae, oe, ue wie ä, ö, ü („Pruefung“ findet „Prüfung“); beide Seiten gleich behandelt
   const fold = s => norm(s).replace(/([aou])e/g, '$1');
@@ -1072,8 +1106,9 @@ window.EBENEN = (function () {
   }
   // Ausschnitt aus der Erklärung, wenn ein Suchwort nicht in Nummer oder Titel steht, aber dort
   function snippet(r, nw) {
-    const s = r.a.what;
+    const s = r.a && r.a.what;
     if (!s || !nw.length) return '';
+    xOf(r);
     const miss = nw.filter(w => !r.head.includes(w));
     if (!miss.length) return '';
     const { n, map } = normMap(s);
@@ -1086,25 +1121,28 @@ window.EBENEN = (function () {
     if (b < s.length) { const sp = s.lastIndexOf(' ', b); if (sp > o) b = sp; }
     return (a > 0 ? '… ' : '') + markN(s.slice(a, b), nw) + (b < s.length ? ' …' : '');
   }
-  function rowHTML(r, k, nw) {
-    const inK = k && k !== '-' && k !== '0';
-    let where = '';
-    if (inK) where = [...new Set(r.locs.filter(l => l.k === k).map(l => (partOf(E(l.k), l.p) || {}).n).filter(Boolean))].join(', ');
-    else if (r.locs.length) where = [...new Set(r.locs.map(l => E(l.k).title))].join(', ');
-    else if (r.flows.length) where = (r.fault ? 'Fehlerfall im Ablauf: ' : 'Ablauf: ') + r.flows.join(', ');
-    const meta = [where, r.a.doc, r.cats.join(', '), r.a.type && r.a.type !== 'AFO' ? TYPE[r.a.type] || r.a.type : ''].filter(Boolean).map(esc).join(' · ');
-    const sn = snippet(r, nw);
-    return `<li><a class="afo-row" href="#afo:${esc(r.id)}"><span class="afo-id">${markN(r.id, nw)}</span><span class="afo-tt">${markN(r.a.t, nw)}</span><span class="afo-rm">${meta}</span>${sn ? `<span class="afo-sn">${sn}</span>` : ''}${ic('chevron', 'afo-rc')}</a></li>`;
+  function rowHTML(r, g, nw) {
+    const inK = g.k && g.k !== '-' && g.k !== '0'; let where = '';
+    if (inK) where = [...new Set(r.locs.filter(l => l.k === g.k).map(l => (partOf(E(l.k), l.p) || {}).n).filter(Boolean))].join(', ');
+    else if (!ST.p && r.locs.length) where = [...new Set(r.locs.map(l => E(l.k).title))].join(', ');
+    else if (!ST.p && r.flows.length) where = (r.fault ? 'Fehlerfall im Ablauf: ' : 'Ablauf: ') + r.flows.join(', ');
+    const type = r.a && r.a.type && r.a.type !== 'AFO' ? TYPE[r.a.type] || r.a.type : '';
+    const meta = [where, ST.g === 'd' ? '' : r.doc, ST.p ? (ST.g === 'k' ? '' : r.cats.join(', ')) : '', ST.g === 't' ? '' : (TI.THEMEN || {})[r.thema], type].filter(Boolean).map(esc).join(' · ');
+    const has = TI.wissenHat(r.id), sn = nw.length && r.a ? snippet(r, nw) : '';
+    const tag = LERN.has(r.id) ? `<span class="afo-rs is-ok">${ic('tick')}verstanden</span>` : has ? `<span class="afo-rs">${ic('play')}${esc((TI.SIMTYPEN || {})[r.typ] || 'Simulation')}</span>` : r.st === 'e' ? '' : `<span class="q-st q-${r.st}">noch nicht erklärt</span>`;
+    return `<li><a class="afo-row" href="#afo:${esc(r.id)}"><span class="afo-id">${markN(r.id, nw)}</span><span class="afo-tt">${markN(r.t, nw)}</span>${has ? `<span class="al-ks" data-ks="${esc(r.id)}"></span>` : ''}<span class="afo-rm">${tag}${meta ? `<span>${meta}</span>` : ''}</span>${sn ? `<span class="afo-sn">${sn}</span>` : ''}${ic('chevron', 'afo-rc')}</a></li>`;
   }
-  // eine Gruppe der Liste; n Zeilen sichtbar, der Rest kommt über „Weitere anzeigen“
-  function groupHTML(g, n, nw) {
-    const rest = g.list.length - n, step = Math.min(rest, LIM);
-    const label = n ? (rest > step ? `Weitere ${step} von ${rest} anzeigen` : `Weitere ${rest} anzeigen`) : (rest > step ? `Die ersten ${step} von ${rest} anzeigen` : `${plural(rest, 'Anforderung', 'Anforderungen')} anzeigen`);
-    return `<section class="afo-grp${n ? '' : ' is-shut'}" data-key="${esc(g.key)}" data-t="${esc(g.t)}" data-n="${g.list.length}">
-      ${g.t ? `<div class="afo-gh"><h2 tabindex="-1">${esc(g.t)}<span class="afo-gn">${g.list.length}<span class="sr"> ${g.list.length === 1 ? 'Anforderung' : 'Anforderungen'}</span></span></h2>${g.link ? `<a class="afo-gl" href="${g.link}">${g.lt} ${ic('chevron')}</a>` : ''}</div>` : ''}
-      ${g.note ? `<p class="afo-gnote">${esc(g.note)}</p>` : ''}
-      ${n ? `<ul class="afo-list">${g.list.slice(0, n).map(r => rowHTML(r, g.k, nw)).join('')}</ul>` : ''}
-      ${rest > 0 ? `<p class="afo-gm"><button class="btn small sec" type="button" data-more="${esc(g.key)}">${label}</button></p>` : ''}
+  /* Eine Gruppe der Liste: zugeklappt nur der Kopf, die Zeilen entstehen beim Öffnen (SHOW[key] = Zahl der Zeilen, 0 zu).
+     Gruppen mit sub (Dokument → Abschnitte) zeigen offen ihre Untergruppen. */
+  const secTitle = k => k || 'Ohne Abschnitt';
+  function groupHTML(g, nw, lv) {
+    const n = Math.min(g.list.length, SHOW[g.key] || 0), open = n > 0, rest = g.list.length - n, step = Math.min(rest, LIM), H = lv || 2, ok = LERN.count(g.list.map(r => r.id));
+    const body = !open ? '' : g.sub ? `<div class="ag-sub">${g.sub.map(x => groupHTML(x, nw, H + 1)).join('')}</div>`
+      : `<ul class="afo-list">${g.list.slice(0, n).map(r => rowHTML(r, g, nw)).join('')}</ul>${rest > 0 ? `<p class="afo-gm"><button class="btn small sec" type="button" data-more="${esc(g.key)}">${rest > step ? `Weitere ${step} von ${rest} anzeigen` : `Weitere ${rest} anzeigen`}</button></p>` : ''}`;
+    const id = 'g-' + g.key.replace(/[^A-Za-z0-9]+/g, '-');
+    return `<section class="afo-grp${g.t ? ' is-acc' : ''}${open ? ' is-open' : ''}" data-key="${esc(g.key)}" data-t="${esc(g.t)}" data-n="${g.list.length}">
+      ${g.t ? `<h${H} class="ag-w"><button type="button" class="ag-h" data-grp="${esc(g.key)}" aria-expanded="${open}" aria-controls="${esc(id)}">${ic('chevron')}<span class="ag-t">${esc(g.t)}</span><span class="ag-s">${ok ? `${ok} von ${g.list.length} verstanden` : plural(g.list.length, 'AFO', 'AFOs')}</span></button></h${H}>` : ''}
+      <div id="${esc(id)}"${open || !g.t ? '' : ' hidden'}>${open && g.link ? `<p class="afo-gnote"><a class="afo-gl" href="${g.link}">${g.lt} ${ic('chevron')}</a></p>` : ''}${open && g.note ? `<p class="afo-gnote">${esc(g.note)}</p>` : ''}${body}</div>
     </section>`;
   }
 
@@ -1118,89 +1156,105 @@ window.EBENEN = (function () {
     if (window.QUELLEN && ST.p) QUELLEN.produktArg('p=' + ST.p, ST); else ST.p = '';   // nur Steckbriefe aus data/produkte.js
     if (!ST.p) ST.ps = '';
     if (listHash() !== SHOWH) SHOW = {};
-    const R = rows(), total = R.length, nodes = nodesAll();
-    const docs = [...new Set(R.map(r => r.a.doc).filter(Boolean))].sort(natural);
-    const catN = {}; R.forEach(r => r.cats.forEach(c => (catN[c] = (catN[c] || 0) + 1)));
-    const cats = Object.keys(catN).sort((a, b) => catN[b] - catN[a] || natural(a, b));
-    const noLoc = R.some(r => !r.locs.length && r.fl.length), noWhere = R.some(r => !r.locs.length && !r.fl.length), noChk = R.some(r => !r.cats.length);
-    const opt = (v, l, cur) => `<option value="${esc(v)}" data-l="${esc(l)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`;
+    const ALLE = rows(), nE = ALLE.filter(r => r.st === 'e').length, nodes = nodesAll(), nf = n => n.toLocaleString('de-DE');
+    const PK = window.QUELLEN && QUELLEN.produktFilter ? QUELLEN.produktFilter(ST.p) : '';
+    const sel = (id, l) => `<label class="afo-f"><span>${l}</span><select id="${id}"></select></label>`;
     main.innerHTML = `<div class="wrap page afo-page">
       <header class="page-h afo-h"><p class="eyebrow">AFO-Verzeichnis</p><h1>Anforderungen der gematik</h1>
-        <p class="lead">Eine AFO ist eine einzelne, nummerierte Anforderung in einem Dokument der gematik, etwa einer Spezifikation. Hier stehen die ${total} AFOs aus Landkarte und Ablauf-Simulator.</p></header>
+        <p class="lead">Eine AFO ist eine einzelne, nummerierte Anforderung in einem Dokument der gematik, etwa einer Spezifikation. Hier stehen ${nf(ALLE.length)} AFOs. ${nE === ALLE.length ? 'Jede ist erklärt und lässt sich in einer Simulation ausprobieren.' : `${nf(nE)} davon sind erklärt, die meisten mit einer Simulation zum Ausprobieren.`}</p></header>
       <div class="afo-tools" id="afoTools">
         <div class="afo-r1">
-          <div class="fld afo-q">${ic('search')}<label class="sr" for="afoQ">Suchen nach Nummer, Titel, Dokument oder Erklärung</label><input id="afoQ" type="search" placeholder="Nummer oder Stichwort" autocomplete="off" spellcheck="false" enterkeyhint="search" value="${esc(ST.q)}"><button class="afo-qx" type="button" id="afoQx" aria-label="Suche leeren"${ST.q ? '' : ' hidden'}>${ic('x')}</button></div>
+          <div class="fld afo-q">${ic('search')}<label class="sr" for="afoQ">Suchen nach Nummer, Titel, Dokument, Abschnitt oder Thema</label><input id="afoQ" type="search" placeholder="Nummer oder Stichwort" autocomplete="off" spellcheck="false" enterkeyhint="search" value="${esc(ST.q)}"><button class="afo-qx" type="button" id="afoQx" aria-label="Suche leeren"${ST.q ? '' : ' hidden'}>${ic('x')}</button></div>
           <button class="afo-fb" type="button" id="afoFb" aria-expanded="false" aria-controls="afoFp">${ic('list')}<span>Filter</span><span class="afo-fn" id="afoFn"></span></button>
         </div>
         <div class="afo-fp" id="afoFp">
-          <div class="afo-fs">${window.QUELLEN ? QUELLEN.produktFilter(ST.p) : ''}
-            <label class="afo-f"><span>Baustein</span><select id="afoK">${opt('', 'Alle Bausteine', ST.k)}${nodes.map(k => opt(k, E(k).title, ST.k)).join('')}${noLoc ? opt('-', 'Nur im Ablauf-Simulator', ST.k) : ''}${noWhere ? opt('0', 'Ohne Fundort', ST.k) : ''}</select></label>
-            <label class="afo-f"><span>Dokument</span><select id="afoD">${opt('', 'Alle Dokumente', ST.d)}${docs.map(d => opt(d, d, ST.d)).join('')}</select></label>
-            <label class="afo-f"><span>Prüfverfahren</span><select id="afoC">${opt('', 'Alle Prüfverfahren', ST.c)}${cats.map(c => opt(c, c, ST.c)).join('')}${noChk ? opt('-', 'Ohne Angabe', ST.c) : ''}</select></label>
-          </div>
-          <div class="afo-ord"><span class="afo-ol" id="afoOl">Ordnen nach</span><div class="seg" role="group" aria-labelledby="afoOl">${[['k', 'Baustein'], ['d', 'Dokument'], ['n', 'Nummer']].map(([v, t]) => `<button type="button" data-g="${v}" aria-pressed="${ST.g === v}">${t}</button>`).join('')}</div></div>
+          <div class="afo-fs">${PK}${sel('afoK', 'Baustein')}${sel('afoD', 'Dokument')}${sel('afoC', 'Prüfverfahren')}${sel('afoT', 'Thema')}${sel('afoM', 'Simulation')}</div>
+          <div class="afo-ord"><span class="afo-ol" id="afoOl">Ordnen nach</span><div class="seg" role="group" aria-labelledby="afoOl">${[['k', 'Baustein'], ['t', 'Thema'], ['d', 'Abschnitt'], ['n', 'Nummer']].map(([v, t]) => `<button type="button" data-g="${v}" aria-pressed="${ST.g === v}">${t}</button>`).join('')}</div></div>
           <p class="afo-fdone"><button class="btn small" type="button" id="afoDone">Fertig</button></p>
         </div>
         <div class="afo-r2"><p class="afo-count" id="afoN" aria-live="polite"></p><button class="btn small ghost afo-reset" type="button" id="afoReset" hidden>${ic('reset')}<span>Zurücksetzen</span></button></div>
         <nav class="afo-jump" id="afoJ" aria-label="Zu einer Gruppe springen" hidden></nav>
       </div>
-      <p class="afo-intro">${ic('info')}<span>Nummer, Titel, Dokument und Prüfverfahren sind aus den Originalen übernommen. Prüfverfahren stehen in den Steckbriefen der gematik, die für jeden Produkttyp auflisten, welche AFOs gelten und wie sie nachgewiesen werden. Die Erklärungen sind eigene Worte und als solche markiert.</span></p>
+      <p class="afo-intro">${ic('info')}<span>Nummer, Titel, Dokument, Abschnitt und Prüfverfahren sind aus den Originalen übernommen. Prüfverfahren stehen in den Steckbriefen der gematik, die für jeden Produkttyp auflisten, welche AFOs gelten und wie sie nachgewiesen werden. Die Erklärungen sind eigene Worte, die Simulationen sind Lernmodelle.</span></p>
       ${window.QUELLEN && QUELLEN.produktUebersicht ? QUELLEN.produktUebersicht() : ''}
       <div class="afo-res" id="afoRes"></div>
     </div>`;
     const $ = s => main.querySelector(s), page = $('.afo-page'), res = $('#afoRes'), tools = $('#afoTools'), jump = $('#afoJ'), q = $('#afoQ'), fb = $('#afoFb');
-    let CUR = { groups: [], nw: [] };
+    let CUR = { groups: [], by: {}, nw: [] };
 
-    function list(nw) {
-      const mQ = r => nw.every(w => r.x.includes(w));
-      const mK = r => !ST.k || (ST.k === '-' ? !r.locs.length && r.fl.length > 0 : ST.k === '0' ? !r.locs.length && !r.fl.length : r.locs.some(l => l.k === ST.k));
-      const mD = r => !ST.d || r.a.doc === ST.d;
-      const mC = r => !ST.c || (ST.c === '-' ? !r.cats.length : r.cats.includes(ST.c));
-      const base = nw.length ? R.filter(mQ) : R, hit = base.filter(r => mK(r) && mD(r) && mC(r));
-      // Zahlen in den Auswahllisten: Treffer mit der Suche und den jeweils anderen Filtern; Einträge ohne Treffer fallen weg (außer dem gewählten)
-      const cK = new Map(), cD = new Map(), cC = new Map(), inc = (m, v) => m.set(v, (m.get(v) || 0) + 1);
-      base.forEach(r => {
-        const k = mK(r), d = mD(r), c = mC(r);
-        if (d && c) { new Set(r.locs.map(l => l.k)).forEach(v => inc(cK, v)); if (!r.locs.length) inc(cK, r.fl.length ? '-' : '0'); }
-        if (k && c) inc(cD, r.a.doc);
-        if (k && d) { r.cats.forEach(v => inc(cC, v)); if (!r.cats.length) inc(cC, '-'); }
-      });
-      [['#afoK', cK, 'k'], ['#afoD', cD, 'd'], ['#afoC', cC, 'c']].forEach(([s, m, key]) => {
-        const el = $(s); if (!el) return;
-        if (!el.dataset.all) el.dataset.all = JSON.stringify([...el.options].map(op => [op.value, op.dataset.l || op.textContent]));
-        const cur = ST[key] || '';
-        el.innerHTML = JSON.parse(el.dataset.all).filter(([v]) => !v || v === cur || m.get(v)).map(([v, l]) => `<option value="${esc(v)}" data-l="${esc(l)}">${esc(v ? `${l} (${m.get(v) || 0})` : l)}</option>`).join('');
-        el.value = cur;
-      });
-      const active = !!(nw.length || ST.k || ST.d || ST.c);
-      $('#afoN').textContent = active ? `${hit.length} von ${total} Anforderungen` : `${total} Anforderungen`;
-      $('#afoReset').hidden = !active;
-      const nf = [ST.k, ST.d, ST.c].filter(Boolean).length; $('#afoFn').innerHTML = nf ? `${nf}<span class="sr"> aktiv</span>` : '';
-      let groups;
-      if (ST.g === 'd') groups = [...new Set(hit.map(r => r.a.doc))].sort(natural).map(d => ({ key: 'd:' + d, t: d, list: hit.filter(r => r.a.doc === d), k: '' }));
-      else if (ST.g === 'n') groups = [{ key: 'n', t: '', list: hit, k: '' }];
-      else {
-        groups = nodes.filter(k => !ST.k || ST.k === k).map(k => ({ key: k, t: E(k).title, list: hit.filter(r => r.locs.some(l => l.k === k)), k, link: window.TI3D && TI3D.N && TI3D.N[k] ? '#karte:' + k : '', lt: 'In der Landkarte' }));
-        if (!ST.k || ST.k === '-') groups.push({ key: '-', t: 'Nur im Ablauf-Simulator', list: hit.filter(r => !r.locs.length && r.fl.length), k: '-', link: '#simulator', lt: 'Zum Simulator' });
-        if (!ST.k || ST.k === '0') groups.push({ key: '0', t: 'Ohne Fundort', list: hit.filter(r => !r.locs.length && !r.fl.length), k: '0', note: 'Diese Anforderungen stehen im Verzeichnis, kommen aber weder in der Landkarte noch im Ablauf-Simulator vor.' });
+    /* Gliederung. Reihenfolge in Thema und Abschnitt wie im Dokument, sonst nach Nummer */
+    const docOrd = (a, b) => a.di - b.di || a.ai - b.ai || a.oi - b.oi;
+    const bucket = (list, f) => { const m = new Map(); list.forEach(r => [].concat(f(r)).forEach(k => { if (!m.has(k)) m.set(k, []); m.get(k).push(r); })); return m; };
+    function groupsOf(hit) {
+      if (ST.g === 'n') return [{ key: 'n', t: '', list: hit }];
+      if (ST.g === 't') { const m = bucket(hit, r => r.thema || '-'); return Object.keys(TI.THEMEN || {}).concat('-').filter(k => m.has(k)).map(k => ({ key: 't:' + k, t: k === '-' ? 'Noch ohne Thema' : TI.THEMEN[k], list: m.get(k).sort(docOrd) })); }
+      if (ST.g === 'd') {
+        const m = bucket(hit, r => r.doc || 'Ohne Angabe');
+        return [...m.keys()].sort((a, b) => (ST.p ? m.get(b).length - m.get(a).length : 0) || natural(a, b)).map(d => {
+          const list = m.get(d).sort(docOrd), s = bucket(list, r => r.ai + '\u0001' + r.abs);
+          return { key: 'd:' + d, t: d, list, sub: s.size > 1 ? [...s].map(([k, l]) => ({ key: 'a:' + d + ':' + k.split('\u0001')[0], t: secTitle(l[0].abs), doc: d, list: l })) : null, only: s.size === 1 ? list[0].abs : '' };
+        });
       }
-      groups = groups.filter(g => g.list.length);
-      CUR = { groups, nw };
-      if (!hit.length) { res.innerHTML = `<div class="afo-empty"><p><b>Keine Anforderung gefunden.</b> Prüfe die Schreibweise oder setze die Filter zurück.</p><button class="btn small sec" type="button" data-reset="1">${ic('reset')} Filter zurücksetzen</button></div>`; return; }
-      // höchstens LIM Zeilen: ganze Gruppen, solange sie passen; angeschnitten nur mit mindestens 10 Zeilen, danach bleiben die Gruppen zu
-      let left = LIM;
-      res.innerHTML = groups.map(g => {
-        let n;
-        if (SHOW[g.key] != null) n = Math.min(g.list.length, SHOW[g.key]);
-        else if (g.list.length <= left) n = g.list.length;
-        else { n = left >= 10 ? left : 0; left = 0; }
-        left = Math.max(0, left - n);
-        return groupHTML(g, n, nw);
-      }).join('');
+      if (ST.p) { const m = bucket(hit, r => (r.cats.length ? r.cats : ['Ohne Angabe'])); return [...m.keys()].sort((a, b) => QUELLEN.rang(a) - QUELLEN.rang(b) || natural(a, b)).map(pv => ({ key: 'q:' + pv, t: pv, list: m.get(pv) })); }
+      const gs = nodes.filter(k => !ST.k || ST.k === k).map(k => ({ key: k, t: E(k).title, list: hit.filter(r => r.locs.some(l => l.k === k)), k, link: window.TI3D && TI3D.N && TI3D.N[k] ? '#karte:' + k : '', lt: 'In der Landkarte zeigen' }));
+      if (!ST.k || ST.k === '-') gs.push({ key: '-', t: 'Nur im Ablauf-Simulator', list: hit.filter(r => !r.locs.length && r.fl.length), k: '-', link: '#simulator', lt: 'Zum Simulator' });
+      if (!ST.k || ST.k === '0') gs.push({ key: '0', t: 'Nicht in der Landkarte', list: hit.filter(r => !r.locs.length && !r.fl.length), k: '0', note: 'Diese AFOs stehen in den Steckbriefen, die Landkarte zeigt sie nicht einzeln. Nach Thema oder Abschnitt geordnet findest du dich hier leichter zurecht.' });
+      return gs.filter(g => g.list.length);
     }
-    // Sprungleiste aus den gezeigten Gruppen (auch aus der Produktansicht von js/quellen.js)
+    const oben = () => [...res.querySelectorAll('.afo-grp[data-key]')].filter(s => !s.parentNode.closest('.afo-grp'));
+    function list(nw) {
+      const R = ST.p ? QUELLEN.produktZeilen(ST.p, ROWBY) : ALLE, total = R.length;
+      const F = {
+        k: r => !ST.k || (ST.k === '-' ? !r.locs.length && r.fl.length > 0 : ST.k === '0' ? !r.locs.length && !r.fl.length : r.locs.some(l => l.k === ST.k)),
+        d: r => !ST.d || r.doc === ST.d || (r.a && r.a.doc === ST.d),
+        c: r => !ST.c || (ST.c === '-' ? !r.cats.length : r.cats.includes(ST.c)),
+        h: r => !ST.h || r.thema === ST.h, m: r => !ST.m || (ST.m === '-' ? !r.typ : r.typ === ST.m)
+      }, FK = Object.keys(F);
+      const base = nw.length ? R.filter(r => { const x = xOf(r); return nw.every(w => x.includes(w)); }) : R;
+      // Zahlen in den Auswahllisten: Treffer mit der Suche und den jeweils anderen Filtern
+      const N = { k: new Map(), d: new Map(), c: new Map(), h: new Map(), m: new Map() }, inc = (m, v) => m.set(v, (m.get(v) || 0) + 1), vor = [];
+      base.forEach(r => {
+        const no = FK.filter(k => !F[k](r)); if (!no.length) vor.push(r); if (no.length > 1) return;
+        const z = k => !no.length || no[0] === k;
+        if (z('k')) { if (r.locs.length) new Set(r.locs.map(l => l.k)).forEach(v => inc(N.k, v)); else inc(N.k, r.fl.length ? '-' : '0'); }
+        if (z('d')) inc(N.d, r.doc);
+        if (z('c')) { r.cats.forEach(v => inc(N.c, v)); if (!r.cats.length) inc(N.c, '-'); }
+        if (z('h') && r.thema) inc(N.h, r.thema);
+        if (z('m')) inc(N.m, r.typ || '-');
+      });
+      const names = {
+        k: ['Alle Bausteine', nodes.map(k => [k, E(k).title]).concat([['-', 'Nur im Ablauf-Simulator'], ['0', 'Nicht in der Landkarte']])],
+        d: ['Alle Dokumente', [...N.d.keys()].sort(natural).map(d => [d, d])],
+        c: ['Alle Prüfverfahren', [...N.c.keys()].filter(c => c !== '-').sort((a, b) => QUELLEN.rang(a) - QUELLEN.rang(b) || natural(a, b)).map(c => [c, c]).concat([['-', 'Ohne Angabe']])],
+        h: ['Alle Themen', Object.entries(TI.THEMEN || {})], m: ['Alle Simulationen', Object.entries(TI.SIMTYPEN || {}).concat([['-', 'Ohne Simulation']])]
+      };
+      [['#afoK', 'k'], ['#afoD', 'd'], ['#afoC', 'c'], ['#afoT', 'h'], ['#afoM', 'm']].forEach(([s, key]) => {
+        const cur = ST[key], l = names[key][1].filter(([v]) => N[key].get(v) || v === cur); if (cur && !l.some(x => x[0] === cur)) l.push([cur, cur]);
+        $(s).innerHTML = `<option value="">${names[key][0]}</option>` + l.map(([v, t]) => `<option value="${esc(v)}">${esc(t)} (${N[key].get(v) || 0})</option>`).join('');
+        $(s).value = cur;
+      });
+      const hit = ST.ps ? vor.filter(r => (ST.ps === 'v' ? LERN.has(r.id) : ST.ps === 'u' ? !LERN.has(r.id) : r.st === ST.ps)) : vor;
+      const active = !!(nw.length || ST.k || ST.d || ST.c || ST.h || ST.m || ST.ps), was = 'AFOs';
+      $('#afoN').textContent = active ? `${nf(hit.length)} von ${nf(total)} ${was}` : `${nf(total)} ${was}`;
+      $('#afoReset').hidden = !active && !ST.p;
+      const nF = ['p', 'k', 'd', 'c', 'h', 'm'].filter(k => ST[k]).length; $('#afoFn').innerHTML = nF ? `${nF}<span class="sr"> aktiv</span>` : '';
+      $('.afo-ord [data-g="k"]').textContent = ST.p ? 'Prüfverfahren' : 'Baustein';
+      page.classList.toggle('q-pmode', !!ST.p);
+      const groups = groupsOf(hit), by = {}; groups.forEach(g => { by[g.key] = g; (g.sub || []).forEach(x => (by[x.key] = x)); });
+      CUR = { groups, by, nw };
+      // Beim ersten Aufbau: eine Suche zeigt die ersten Treffer sofort, kurze Listen und einzelne Gruppen sind offen, der Rest bleibt zu
+      if (!Object.keys(SHOW).length) {
+        let left = nw.length || hit.length <= LIM || groups.length === 1 ? LIM : 0;
+        const fill = g => { if (left <= 0) return; if (g.sub) { SHOW[g.key] = 1; g.sub.forEach(fill); return; } SHOW[g.key] = Math.min(g.list.length, Math.max(10, left)); left -= SHOW[g.key]; };
+        if (groups.length === 1 && groups[0].sub && !nw.length && hit.length > LIM) SHOW[groups[0].key] = 1; else groups.forEach(fill);
+      }
+      const head = ST.p ? QUELLEN.produktKopf(ST, R, vor) : '';
+      res.innerHTML = head + (hit.length ? groups.map(g => groupHTML(g, nw)).join('') : `<div class="afo-empty"><p><b>Keine Anforderung gefunden.</b> Prüfe die Schreibweise oder setze die Filter zurück.</p><button class="btn small sec" type="button" data-reset="1">${ic('reset')} Filter zurücksetzen</button></div>`);
+      if (window.AFOLAB) AFOLAB.fuelle(res);
+    }
+    // Sprungleiste aus den Gruppen der obersten Ebene
     function jumpFill() {
-      const secs = [...res.querySelectorAll('.afo-grp[data-key]')].filter(s => s.dataset.t);
+      const secs = oben().filter(s => s.dataset.t);
       jump.hidden = secs.length < 2;
       jump.innerHTML = secs.length < 2 ? '' : secs.map(s => `<button type="button" data-jump="${esc(s.dataset.key)}"><span>${esc(s.dataset.t)}</span><span class="afo-jn">${esc(s.dataset.n || '')}</span></button>`).join('');
       jump.scrollLeft = 0; edge(); onScroll();
@@ -1214,7 +1268,7 @@ window.EBENEN = (function () {
       if (jump.hidden) return;
       const lim = tools.getBoundingClientRect().bottom + 12;
       let cur = null;
-      res.querySelectorAll('.afo-grp[data-key]').forEach(s => { if (s.getBoundingClientRect().top <= lim) cur = s.dataset.key; });
+      oben().forEach(s => { if (s.getBoundingClientRect().top <= lim) cur = s.dataset.key; });
       jump.querySelectorAll('[data-jump]').forEach(b => {
         const on = b.dataset.jump === cur;
         if (on === (b.getAttribute('aria-current') === 'true')) return;
@@ -1238,7 +1292,7 @@ window.EBENEN = (function () {
       clearTimeout(TQ);
       const nw = fold(ST.q.trim()).split(/\s+/).filter(Boolean);
       page.classList.toggle('is-q', nw.length > 0);
-      if (!(window.QUELLEN && QUELLEN.produktListe(main, ST))) list(nw);   // mit Produkt: AFOs des Steckbriefs (js/quellen.js)
+      list(nw);
       jumpFill();
       const h = listHash();
       if (location.hash !== h) { try { history.replaceState(history.state, '', h); } catch (_) { /* ohne History bleibt die Adresse */ } }
@@ -1247,24 +1301,35 @@ window.EBENEN = (function () {
       setTitle((P ? (P.produkt || ST.p) + ' · ' : '') + (nw.length ? `Suche „${ST.q.trim()}“ · ` : '') + 'AFO-Verzeichnis');
     }
     const findSec = key => [...res.querySelectorAll('.afo-grp[data-key]')].find(s => s.dataset.key === key) || null;
-    function more(key, focus) {
-      const g = CUR.groups.find(x => x.key === key), sec = findSec(key);
-      if (!g || !sec) return null;
-      const shown = sec.querySelectorAll('.afo-list > li').length;
-      SHOW[key] = Math.min(g.list.length, shown + LIM);
-      sec.outerHTML = groupHTML(g, SHOW[key], CUR.nw);
-      const ns = findSec(key), a = ns && ns.querySelectorAll('.afo-list > li > a')[shown];
-      if (focus !== false && a) a.focus();
+    // eine Gruppe neu zeichnen, nachdem SHOW sich geändert hat
+    function redraw(key) {
+      const g = CUR.by[key], sec = findSec(key); if (!g || !sec) return null;
+      sec.outerHTML = groupHTML(g, CUR.nw, key.startsWith('a:') ? 3 : 2);
+      const ns = findSec(key); if (window.AFOLAB && ns) AFOLAB.fuelle(ns);
       return ns;
+    }
+    function toggle(key, on) {
+      const g = CUR.by[key]; if (!g) return null;
+      const open = SHOW[key] > 0; if (on == null) on = !open;
+      SHOW[key] = on ? Math.min(g.list.length, LIM) : 0;
+      // kurze Dokumente zeigen gleich alle Abschnitte offen
+      if (on && g.sub && g.list.length <= 30) g.sub.forEach(x => (SHOW[x.key] = x.list.length));
+      return redraw(key);
+    }
+    function more(key) {
+      const g = CUR.by[key]; if (!g) return;
+      const shown = SHOW[key] || 0; SHOW[key] = Math.min(g.list.length, shown + LIM);
+      const ns = redraw(key), a = ns && ns.querySelectorAll('.afo-list > li > a')[shown];
+      if (a) a.focus({ preventScroll: true });
     }
     const qx = $('#afoQx');
     const syncUi = () => {
       q.value = ST.q; qx.hidden = !ST.q;
-      [['#afoK', 'k'], ['#afoD', 'd'], ['#afoC', 'c'], ['#afoP', 'p']].forEach(([s, k]) => { const el = $(s); if (el) el.value = ST[k]; });
+      const el = $('#afoP'); if (el) el.value = ST.p;
       main.querySelectorAll('.afo-ord .seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === ST.g ? 'true' : 'false'));
     };
     const fresh = () => { SHOW = {}; render(); };
-    const reset = () => { ST.q = ST.k = ST.d = ST.c = ST.p = ST.ps = ''; syncUi(); fresh(); q.focus({ preventScroll: true }); };
+    const reset = () => { ST.q = ST.k = ST.d = ST.c = ST.h = ST.m = ST.p = ST.ps = ''; ST.g = defG(ST); syncUi(); fresh(); q.focus({ preventScroll: true }); };
     const setPanel = on => { tools.classList.toggle('is-open', on); fb.setAttribute('aria-expanded', on ? 'true' : 'false'); };
 
     // Suche: 150 ms entprellt, Enter und der Löschen-Knopf sofort
@@ -1280,8 +1345,8 @@ window.EBENEN = (function () {
       if (y > 2) window.scrollTo(0, window.scrollY + y);
     });
     q.addEventListener('blur', () => tools.classList.remove('is-typing'));
-    [['#afoK', 'k'], ['#afoD', 'd'], ['#afoC', 'c']].forEach(([s, key]) => { const el = $(s); if (el) el.addEventListener('change', () => { ST[key] = el.value; fresh(); }); });
-    const pSel = $('#afoP'); if (pSel) pSel.addEventListener('change', () => { ST.p = pSel.value; ST.ps = ''; fresh(); });
+    [['#afoK', 'k'], ['#afoD', 'd'], ['#afoC', 'c'], ['#afoT', 'h'], ['#afoM', 'm']].forEach(([s, key]) => { const el = $(s); el.addEventListener('change', () => { ST[key] = el.value; fresh(); }); });
+    const pSel = $('#afoP'); if (pSel) pSel.addEventListener('change', () => { ST.p = pSel.value; ST.ps = ST.k = ST.d = ST.c = ''; ST.g = defG(ST); syncUi(); fresh(); });
     main.querySelectorAll('.afo-ord .seg button').forEach(b => b.addEventListener('click', () => { ST.g = b.dataset.g; syncUi(); fresh(); }));
     $('#afoReset').addEventListener('click', reset);
     // Filter aufklappen: die Leiste rückt nach oben, damit das Klappfeld ganz zu sehen ist
@@ -1291,20 +1356,21 @@ window.EBENEN = (function () {
     tools.addEventListener('keydown', e => { if (e.key === 'Escape' && tools.classList.contains('is-open')) { setPanel(false); fb.focus(); } });
     jump.addEventListener('click', e => {
       const b = e.target.closest('[data-jump]'); if (!b) return;
-      let sec = findSec(b.dataset.jump);
-      if (sec && sec.classList.contains('is-shut')) sec = more(b.dataset.jump, false) || sec;
-      if (!sec) return;
+      const sec = SHOW[b.dataset.jump] > 0 ? findSec(b.dataset.jump) : toggle(b.dataset.jump, true); if (!sec) return;
       const off = topH() + (getComputedStyle(tools).position === 'sticky' ? tools.offsetHeight : 0) + 8;
       window.scrollTo({ top: Math.max(0, sec.getBoundingClientRect().top + window.scrollY - off), behavior: reduced() ? 'auto' : 'smooth' });
-      const h = sec.querySelector('h2, h3'); if (h) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+      const h = sec.querySelector('.ag-h'); if (h) h.focus({ preventScroll: true });
     });
     res.addEventListener('click', e => {
       if (e.target.closest('[data-reset]')) { reset(); return; }
+      const gb = e.target.closest('[data-grp]');
+      if (gb) { const ns = toggle(gb.dataset.grp); const nb = ns && ns.querySelector('.ag-h'); if (nb) nb.focus({ preventScroll: true }); return; }
       const ps = e.target.closest('[data-ps]');   // Stand in der Produktansicht (js/quellen.js)
-      if (ps) { ST.ps = ps.dataset.ps; render(); const nb = res.querySelector(`[data-ps="${ST.ps}"]`); if (nb) nb.focus(); return; }
+      if (ps) { ST.ps = ps.dataset.ps; fresh(); const nb = res.querySelector(`[data-ps="${ST.ps}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
       const mb = e.target.closest('[data-more]');
       if (mb) { more(mb.dataset.more); return; }
-      if (e.target.closest('a.afo-row')) { ST.y = window.scrollY; ST.yh = listHash(); }
+      const row = e.target.closest('a.afo-row');
+      if (row) { ST.y = window.scrollY; ST.yh = listHash(); remember(CUR, row.closest('.afo-grp').dataset.key); }
     });
     render();
     enhance(main);
@@ -1312,19 +1378,37 @@ window.EBENEN = (function () {
     if (fromDetail && ST.y && ST.yh === listHash()) { const y = ST.y; requestAnimationFrame(() => window.scrollTo(0, y)); }
   }
 
+  /* ---------- Blättern auf der Einzelseite ----------
+     Merkt sich die Liste, aus der man kommt: { h Adresse, p Steckbrief, g [[Titel, [Nummern]], …], i Gruppe }.
+     Ohne passende Liste blättert man durch den Abschnitt des Dokuments. */
+  let NAV = null;
+  function remember(cur, key) {
+    const flat = cur.groups.flatMap(g => (g.sub ? g.sub.map(x => ({ key: x.key, t: `${x.doc}, ${x.t}`, list: x.list })) : [{ key: g.key, t: g.only != null && g.only !== '' ? `${g.t}, ${g.only}` : g.t, list: g.list }]));
+    NAV = { h: listHash(), p: ST.p, g: flat.map(g => [g.t, g.list.map(r => r.id)]), i: Math.max(0, flat.findIndex(g => g.key === key)) };
+    try { sessionStorage.setItem('tiw-afo-nav', JSON.stringify(NAV)); } catch (_) { /* gilt dann bis zum Neuladen */ }
+  }
+  function navFor(id) {
+    if (!NAV) { try { NAV = JSON.parse(sessionStorage.getItem('tiw-afo-nav')); } catch (_) { /* ohne Speicher */ } }
+    let N = NAV && Array.isArray(NAV.g) ? NAV : null, gi = -1;
+    if (N) gi = N.g[N.i] && N.g[N.i][1].includes(id) ? N.i : N.g.findIndex(g => g[1].includes(id));
+    if (gi < 0) {
+      const w = TI.wissenInfo(id); if (!w) return null;
+      const D = TI.wissenDocs()[w.di]; N = { h: '', p: '', g: D[2].map(a => [`${D[0]}, ${secTitle(a[0])}`, a[1].split(' ').map(x => x.slice(0, x.lastIndexOf(':')))]) }; gi = w.ai;
+    } else if (N === NAV) NAV.i = gi;
+    const l = N.g[gi][1], k = l.indexOf(id), pg = N.g[gi - 1], ng = N.g[gi + 1];
+    return { h: N.h, p: N.p, t: N.g[gi][0], ids: l, k, n: l.length, prev: k > 0 ? [l[k - 1]] : pg ? [pg[1][pg[1].length - 1], pg[0]] : null, next: k < l.length - 1 ? [l[k + 1]] : ng ? [ng[1][0], ng[0]] : null };
+  }
+
   function afoDetail(main, id, enhance) {
-    const a = TI.afos[id], back = ST.last || '#afo';
-    if (!a && window.QUELLEN && QUELLEN.nurSteckbrief(main, id, enhance)) {   // nur in einem Steckbrief (data/produkte.js)
-      const t = main.querySelector('.afo-t'); setTitle(`${id}${t && t.textContent !== id ? ' ' + t.textContent : ''} · AFO`); return;
-    }
-    if (!a) {
+    const R = rows(), r = ROWBY.get(id), back = ST.last || '#afo';
+    if (!r) {
       const base = id.replace(/-\d{2}$/, ''), digits = (id.match(/\d{3,}/) || [''])[0];
-      const near = Object.keys(TI.afos).filter(x => x !== id && (x.replace(/-\d{2}$/, '') === base || (digits && x.includes(digits)))).sort(natural).slice(0, 8);
+      const near = R.filter(x => x.id.replace(/-\d{2}$/, '') === base || (digits && x.id.includes(digits))).slice(0, 8);
       main.innerHTML = `<div class="wrap page afo-detail afo-404">
         <nav class="afo-crumb" aria-label="Pfad"><a href="${esc(back)}">AFO-Verzeichnis</a><span aria-hidden="true">›</span><span aria-current="page" class="mono">${esc(id)}</span></nav>
         <h1>Diese Anforderung kennen wir nicht</h1>
         <p class="lead">„${esc(id)}“ steht nicht im AFO-Verzeichnis dieser Lernwelt. Vielleicht ist die Nummer anders geschrieben, oder sie hat eine andere Endung wie -01.</p>
-        ${near.length ? `<h2 class="afo-h2">Ähnliche Nummern</h2><ul class="afo-list">${near.map(x => `<li><a class="afo-row" href="#afo:${esc(x)}"><span class="afo-id">${esc(x)}</span><span class="afo-tt">${esc(TI.afos[x].t)}</span><span class="afo-rm">${esc(TI.afos[x].doc)}</span>${ic('chevron', 'afo-rc')}</a></li>`).join('')}</ul>` : ''}
+        ${near.length ? `<h2 class="afo-h2">Ähnliche Nummern</h2><ul class="afo-list">${near.map(x => `<li><a class="afo-row" href="#afo:${esc(x.id)}"><span class="afo-id">${esc(x.id)}</span><span class="afo-tt">${esc(x.t)}</span><span class="afo-rm">${esc(x.doc)}</span>${ic('chevron', 'afo-rc')}</a></li>`).join('')}</ul>` : ''}
         <form class="afo-find" role="search"><label class="fld">${ic('search')}<span class="sr">Im Verzeichnis suchen</span><input type="search" name="q" value="${esc(id)}" autocomplete="off" spellcheck="false" enterkeyhint="search"></label><button class="btn" type="submit">Im Verzeichnis suchen</button></form>
       </div>`;
       main.querySelector('.afo-find').addEventListener('submit', e => { e.preventDefault(); const v = e.target.q.value.trim(); ST.y = 0; location.hash = v ? '#afo:q=' + encodeURIComponent(v) : '#afo'; });
@@ -1332,28 +1416,64 @@ window.EBENEN = (function () {
       setTitle(`${id} nicht gefunden · AFO`);
       return;
     }
-    const I = index(), locs = I.map[id] || [], steps = I.flow[id] || [], sims = simsFor(id);
+    const a = r.a, w = TI.wissenInfo(id), has = TI.wissenHat(id), Q = window.QUELLEN;
+    const I = index(), locs = I.map[id] || [], steps = I.flow[id] || [], sims = simsFor(id), nav = navFor(id), P = nav && nav.p && TI.produkte[nav.p] ? TI.produkte[nav.p] : null;
     const place = (link, icon, title, small) => `<li><a href="${link}">${ic(icon)}<span><b>${title}</b>${small ? `<small>${small}</small>` : ''}</span>${ic('chevron')}</a></li>`;
-    main.innerHTML = `<div class="wrap page afo-detail">
-      <nav class="afo-crumb" aria-label="Pfad"><a href="${esc(back)}">AFO-Verzeichnis</a><span aria-hidden="true">›</span><span aria-current="page" class="mono">${esc(id)}</span></nav>
-      ${window.QUELLEN ? QUELLEN.afoHinweis(id) : ''}
-      ${afoCard(id, { h: 1, also: false, sim: false })}
+    const tOf = x => (ROWBY.get(x) || { t: '' }).t;
+    const step = (x, dir) => (x ? `<a class="ad-ib" href="#afo:${esc(x[0])}" aria-label="${dir === 'prev' ? 'Vorherige' : 'Nächste'} AFO: ${esc(x[0])}">${ic(dir === 'prev' ? 'chevron-left' : 'chevron')}</a>` : `<span class="ad-ib is-off" aria-hidden="true">${ic(dir === 'prev' ? 'chevron-left' : 'chevron')}</span>`);
+    const pg = (x, dir) => (x ? `<a class="is-${dir}" href="#afo:${esc(x[0])}"><small>${dir === 'prev' ? ic('arrow-left') : ''}${x[1] ? esc((dir === 'prev' ? 'Davor: ' : 'Weiter mit: ') + clip(x[1], 60)) : dir === 'prev' ? 'Vorherige AFO' : 'Nächste AFO'}${dir === 'next' ? ic('arrow-right') : ''}</small><b>${esc(x[0])} ${esc(tOf(x[0]))}</b></a>` : '');
+    const src = a && TI.sources[a.src], link = (Q && Q.originalLink && Q.originalLink(id, r.doc, w)) || (src && src.u) || '';
+    const type = a && a.type ? TYPE[a.type] || a.type : /^AF_/.test(id) ? 'Anwendungsfall' : /^ML-/.test(id) ? 'Merkmal' : 'Anforderung';
+    // Ohne Datensatz: die ältere Kurzerklärung oder ein ehrlicher Hinweis mit dem Zusammenhang
+    let alt = '';
+    if (!has) {
+      const cx = a && !a.what ? contextOf(id, {}) : [], proof = a ? (Array.isArray(a.proof) ? a.proof : a.proof ? [a.proof] : []).filter(Boolean) : [];
+      alt = (a && a.what ? `<section class="afo-sec afo-what"><h2>Kurz erklärt</h2><p class="afo-own">Eigene Worte, nicht der Originaltext.</p><p>${esc(a.what)}</p></section>`
+        : `<section class="afo-sec afo-what afo-nowhat"><h2>Noch nicht erklärt</h2><p class="afo-miss-w">${ic('info')}<span>Zu dieser Anforderung gibt es noch keine Erklärung in eigenen Worten. Lies sie bitte im Original nach.</span></p></section>`)
+        + (cx.length ? `<section class="afo-sec afo-ctx"><h2>Worum es geht (aus dem Zusammenhang)</h2><p class="afo-own">Abgeleitet aus Landkarte und Ablauf-Simulator, nicht aus dem Text der Anforderung.</p><ul class="afo-cx">${cx.join('')}</ul></section>` : '')
+        + (proof.length ? `<section class="afo-sec afo-proof"><h2>Woran man es in der Prüfung erkennt</h2><p class="afo-own">Fachliche Einschätzung, keine gematik-Vorgabe.</p><ul>${proof.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : '');
+    }
+    const lab = teil => (has ? `<div class="afolabhost" data-afo="${esc(id)}" data-teil="${teil}"></div>` : '');
+    const pv = Q && Q.pruefListe ? Q.pruefListe(id) : '';
+    main.innerHTML = `<div class="wrap page afo-detail is-lab">
+      <div class="ad-top"><nav class="afo-crumb" aria-label="Pfad"><a href="${esc(P ? '#afo' : back)}">AFO-Verzeichnis</a><span aria-hidden="true">›</span>${P ? `<a href="${esc(nav.h)}">${esc(P.produkt || nav.p)}</a><span aria-hidden="true">›</span>` : ''}<span aria-current="page" class="mono">${esc(id)}</span></nav>
+        ${nav ? `<nav class="ad-nav" aria-label="Blättern in: ${esc(nav.t || 'Liste')}">${step(nav.prev, 'prev')}<span class="ad-pos">${nav.k + 1} von ${nav.n}</span>${step(nav.next, 'next')}</nav>` : ''}</div>
+      ${Q ? Q.afoHinweis(id) : ''}
+      <header>
+        <p class="afo-top"><span class="afo-id">${esc(id)}</span>${w && w.verb ? `<span class="ad-verb">${esc(w.verb)}</span>` : ''}<span class="afo-type${type !== 'Anforderung' ? ' x' : ''}">${esc(type)}</span><span class="ad-ok"${LERN.has(id) ? '' : ' hidden'}>${ic('tick')}verstanden</span></p>
+        <h1 class="afo-t" tabindex="-1">${esc(r.t)}</h1>
+        ${abkLine(r.t)}
+        <div class="ad-meta"><span><b>${esc(r.doc)}</b>${w && w.ver ? `, Version ${esc(w.ver)}` : ''}</span>${w && w.abs ? `<span>Abschnitt ${esc(w.abs)}</span>` : ''}${w && w.thema ? `<span>Thema: ${esc(TI.THEMEN[w.thema] || w.thema)}</span>` : ''}${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">Im Original nachlesen ${ic('external')}</a>` : ''}</div>
+      </header>
+      ${lab('text')}${alt}
       ${sims.length ? `<section class="afo-simsec" aria-labelledby="afoSimH"><h2 class="afo-h2" id="afoSimH">Im Prüfstand ausprobieren</h2>
         <p class="afo-simi">Am Prüfstand stellst du selbst Bedingungen ein und siehst, wie ein Produkt nach dieser Anforderung reagiert.</p>
         ${sims.map(sid => `<div class="afosimhost" data-sim="${esc(sid)}" data-afo="${esc(id)}"></div><p class="afo-simf"><a href="#pruefstand:${esc(sid)}/${esc(id)}">${simName(sid) ? `Prüfstand „${esc(simName(sid))}“` : 'Prüfstand'} als eigene Seite öffnen ${ic('chevron')}</a></p>`).join('')}
       </section>` : ''}
-      <section class="afo-where"><h2 class="afo-h2">Fundorte</h2>
-        <h3>In der Landkarte</h3>
-        ${locs.length ? `<ul class="afo-places">${locs.map(l => { const e = E(l.k), p = partOf(e, l.p); return e ? place(href(pathOf(l.k, l.p, id)), 'cube', `${esc(e.title)} › ${esc(p ? p.n : l.p)}`, `Gruppe „${esc(l.g)}“`) : ''; }).join('')}</ul>` : '<p class="afo-none">Kommt in keinem Baustein der Landkarte vor.</p>'}
-        <h3>Im Ablauf-Simulator</h3>
-        ${steps.length ? `<ul class="afo-places">${steps.map(x => { const st = flowPlace(x); return st ? place(flowHref(x), 'play', `${esc(st.title)}, ${esc(st.where)}`, esc(st.text) + (st.txt ? ' · im Text des Schritts erwähnt' : '')) : ''; }).join('')}</ul>` : '<p class="afo-none">Kommt in keinem Ablauf des Simulators vor.</p>'}
-        ${window.QUELLEN ? QUELLEN.afoInSteckbriefen(id) : ''}
+      ${lab('sim')}${lab('beleg')}
+      <section class="ad-done" aria-label="Fortschritt"><button type="button" class="btn" id="adOk"></button><p id="adOkT" role="status"></p></section>
+      ${nav && (nav.prev || nav.next) ? `<nav class="ad-pg" aria-label="Vorherige und nächste AFO">${pg(nav.prev, 'prev')}${pg(nav.next, 'next')}</nav>` : ''}
+      ${pv || (a && a.check) ? `<section class="afo-where"><h2 class="afo-h2">Prüfverfahren je Produkt</h2>${pv || `<p class="afo-chk">${esc(a.check)}</p>`}</section>` : ''}
+      <section class="afo-where"><h2 class="afo-h2">Fundorte in der Lernwelt</h2>
+        ${locs.length ? `<h3>In der Landkarte</h3><ul class="afo-places">${locs.map(l => { const e = E(l.k), p = partOf(e, l.p); return e ? place(href(pathOf(l.k, l.p, id)), 'cube', `${esc(e.title)} › ${esc(p ? p.n : l.p)}`, `Gruppe „${esc(l.g)}“`) : ''; }).join('')}</ul>` : ''}
+        ${steps.length ? `<h3>Im Ablauf-Simulator</h3><ul class="afo-places">${steps.map(x => { const st = flowPlace(x); return st ? place(flowHref(x), 'play', `${esc(st.title)}, ${esc(st.where)}`, esc(st.text) + (st.txt ? ' · im Text des Schritts erwähnt' : '')) : ''; }).join('')}</ul>` : ''}
+        ${!locs.length && !steps.length ? '<p class="afo-none">Diese AFO kommt weder in der Landkarte noch im Ablauf-Simulator einzeln vor.</p>' : ''}
       </section>
-      <p class="afo-backl"><a class="btn small ghost" href="${esc(back)}">${ic('chevron-left')} Zum AFO-Verzeichnis</a></p>
+      <p class="afo-backl"><a class="btn small ghost" href="${esc(back)}">${ic('chevron-left')} ${P ? 'Zur Liste' : 'Zum AFO-Verzeichnis'}</a></p>
     </div>`;
-    enhance(main);   // bindet auch die Prüfstände ein (AFOSIM.mountAll in js/app.js)
-    setTitle(`${id} ${a.t} · AFO`);
+    const ob = main.querySelector('#adOk'), ot = main.querySelector('#adOkT');
+    const pids = P ? [...new Set(P.afos.map(x => x[0]))] : null;
+    const okPaint = () => {
+      const on = LERN.has(id);
+      ob.className = 'btn' + (on ? ' done' : ''); ob.setAttribute('aria-pressed', String(on)); ob.innerHTML = on ? `${ic('tick')}<span>Verstanden</span>` : '<span>Als verstanden markieren</span>';
+      main.querySelector('.ad-ok').hidden = !on;
+      ot.textContent = (nav ? `${LERN.count(nav.ids)} von ${nav.n} hier verstanden${nav.t ? ` (${clip(nav.t, 70)})` : ''}` : '') + (pids ? `, ${LERN.count(pids)} von ${pids.length} im Produkt ${P.produkt || nav.p}` : '') + '.';
+    };
+    ob.addEventListener('click', () => { LERN.toggle(id); okPaint(); });
+    okPaint();
+    enhance(main);   // bindet Prüfstände und AFO-Labor ein (js/app.js)
+    setTitle(`${id} ${r.t} · AFO`);
   }
 
-  return { attach, afoCard, afoPage, checkCats, index, mark: markN, fold };
+  return { attach, afoCard, afoPage, checkCats, index, mark: markN, fold, lern: LERN, statusOf, rows };
 })();

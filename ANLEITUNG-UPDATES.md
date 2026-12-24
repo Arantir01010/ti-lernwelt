@@ -27,7 +27,7 @@ Fällt eine einzelne Seite aus, läuft der Rest weiter. Das Dokument bekommt den
 
 ## Wo du das Ergebnis siehst
 
-* **In der Lernwelt.** Die Seite „Quellen“ zeigt oben das Datum der letzten Prüfung und bei jeder geprüften Quelle ein Etikett, zum Beispiel „aktuell, geprüft am …“ oder „neuere Version … verfügbar“. Im AFO-Verzeichnis wählst du unter „Produkt“ einen Steckbrief und siehst alle seine AFOs, nach Prüfverfahren geordnet. Jede AFO trägt einen Stand: „erklärt“ (mit Erklärung in eigenen Worten), „eingeordnet“ (in Landkarte oder Ablauf-Simulator, noch ohne Erklärung) oder „nur im Steckbrief“.
+* **In der Lernwelt.** Die Seite „Quellen“ zeigt oben das Datum der letzten Prüfung und bei jeder geprüften Quelle ein Etikett, zum Beispiel „aktuell, geprüft am …“ oder „neuere Version … verfügbar“. Im AFO-Verzeichnis wählst du unter „Produkt“ einen Steckbrief und siehst alle seine AFOs, geordnet nach Prüfverfahren, Thema oder Abschnitt. AFOs ohne Erklärung tragen den Hinweis „noch nicht erklärt“.
 * **Im Issue „Neue gematik-Versionen“.** Dort steht kurz, was neu ist und was zu tun ist.
 * **Im Lauf selbst.** Unter „Actions“ den Lauf öffnen. Unten liegt der Anhang `quellen-update-<Nummer>` mit `bericht.md` (der vollständige Bericht), `ergebnis.json` und den gelesenen Seiten im Ordner `roh/`. GitHub hebt den Anhang 7 Tage auf.
 
@@ -36,8 +36,11 @@ Fällt eine einzelne Seite aus, läuft der Rest weiter. Das Dokument bekommt den
 Das Skript erkennt Änderungen. Was sie inhaltlich bedeuten, erkennt es nicht. Nach einer Meldung ist deshalb Folgendes zu tun:
 
 1. **Neue Fassung eines Dokuments.** Lies das Original. Auf gemspec gibt es dazu oft eine Änderungsfassung mit „Aend“ im Namen. Prüfe die Module, die diese Quelle verwenden. Passe in `data/sources*.js` Version, Datum und Adresse der Quelle an und führe danach `node tools/quellen-update.mjs --register` aus.
-2. **Neue AFO im Steckbrief.** Sie erscheint im AFO-Verzeichnis mit dem Stand „nur im Steckbrief“. Soll sie erklärt werden, nimm sie in `data/afos.js` auf: Nummer, Titel und Dokument wörtlich aus dem Original, die Erklärung (`what`) in eigenen Worten.
-3. **Anderer Titel oder andere Endung.** Lies die AFO im Original. Hat sich der Inhalt geändert, passe Titel, Endung und Erklärung in `data/afos.js` an.
+2. **Neue AFO im Steckbrief.** Sie erscheint im AFO-Verzeichnis mit dem Hinweis „noch nicht erklärt“. So erklärst du sie:
+   1. Lies sie im Original.
+   2. Schreib eine Zeile JSON mit Erklärung und Simulation in eine Datei `neu.jsonl` in einem eigenen Ordner außerhalb des Repositories. Aufbau und Beispiel stehen in `README.md`, Abschnitt „AFO-Labor“. Bei einer neuen AFO gehören auch `dok`, `version`, `abschnitt` und `verb` dazu. Übernimm keinen Originaltext.
+   3. Führe `node tools/wissen-bauen.mjs <Ordner>` aus. Das ergänzt `data/wissen/` und `data/wissen-index.js`.
+3. **Anderer Titel oder andere Endung.** Lies die AFO im Original. Hat sich der Inhalt geändert, schreib für die neue Nummer eine neue Zeile wie bei Punkt 2. Steht die AFO auch in `data/afos.js` (Landkarte und Simulator), passe dort Titel und Endung an.
 4. **AFO nicht mehr gefunden.** Prüfe, ob sie noch in der Landkarte (`data/ebenen.js`) oder im Ablauf-Simulator (`data/flows.js`) steht.
 5. **Gesetz oder Seite geändert.** Lies die Seite. Ist die Änderung eingearbeitet oder betrifft sie die Lernwelt nicht, trage in `data/register.js` beim Eintrag unter `weitere` das Datum ein, zum Beispiel `"bestaetigt": "2027-01-11"`. Dann verschwindet der Hinweis auf der Quellenseite.
 6. **Simulationen, Landkarte und Modultexte.** Diese passt das Skript nie an. Prüfe sie, wenn sich ein Ablauf, eine Schnittstelle oder ein Verfahren geändert hat.

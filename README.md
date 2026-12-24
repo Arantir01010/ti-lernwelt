@@ -23,9 +23,13 @@ js/app.js               Routing, Ansichten, Suche, Inhaltsverzeichnis, Fortschri
 js/ebenen.js            Ebenen der Landkarte (Baustein, Teil, AFO), AFO-Karte und AFO-Verzeichnis
 js/flows.js             Ablauf-Simulator (Schritte in der App und zwischen Anwendungen, Fehlerfälle)
 js/afosim.js            AFO-Prüfstände: einzelne Anforderungen mit Stellschrauben ausprobieren
+js/afolab.js            AFO-Labor: Erklärung und Simulation zu jeder einzelnen AFO (Daten in data/wissen/)
 js/quellen.js           Quellenstand und Produkt-Steckbriefe (aus data/stand.js, data/produkte.js)
 data/ebenen.js          Innenansichten der Bausteine; data/afos*.js AFO-Katalog; data/flows.js Abläufe;
                         data/afosim.js Prüfstände; data/register.js, stand.js, produkte.js Quellen-Update
+data/wissen-index.js    AFO-Labor: Dokument, Abschnitt, Verbindlichkeit, Thema und Simulationsart je AFO (sofort geladen)
+data/wissen/*.js        AFO-Labor: Erklärungen und Simulationen in Stücken bis 250 KB (erst bei Bedarf geladen)
+tools/wissen-bauen.mjs  baut data/wissen* aus JSON-Zeilen; tools/wissen-schema.mjs prüft jeden Datensatz
 tools/quellen-update.mjs  wöchentliche Prüfung neuer gematik-Versionen (.github/workflows/quellen-update.yml,
                         Anleitung in ANLEITUNG-UPDATES.md)
 data/sources.js         Quellenverzeichnis (Gruppe, Titel, Herausgeber, URL, Version/Stand, Primär-/Sekundärquelle)
@@ -39,7 +43,7 @@ audio/                  vorproduzierte Sprecher-Dateien + manifest.js
 tools/                  check.mjs (Konsistenzprüfung), Export der Sprechertexte, Audio-Erzeugung mit ElevenLabs
 ```
 
-Adressen: `#start`, `#pfad`, `#m/<modul-id>`, `#karte`, `#roadmap`, `#glossar`, `#quellen` (`#quellen:<id>` hebt eine Quelle hervor), `#sprecher`. Suche mit `/` oder `Strg/Cmd + K`.
+Adressen: `#afo` (AFO-Verzeichnis), `#afo:<Nummer>` (eine AFO), `#afo:p=<Steckbrief>&g=t` (AFOs eines Produkts, nach Thema), `#start`, `#pfad`, `#m/<modul-id>`, `#karte`, `#roadmap`, `#glossar`, `#quellen` (`#quellen:<id>` hebt eine Quelle hervor), `#sprecher`. Suche mit `/` oder `Strg/Cmd + K`.
 
 ## Neues Modul hinzufügen
 
@@ -81,9 +85,41 @@ ${SIM('zul-flow')}
 
 Neue Stufe: `TI.stage({ n: 8, title: '…', sub: '…' })`. Neue Quelle: Eintrag in `data/sources.js`. Neuer 3D-Baustein oder Ablauf: `N` bzw. `SCEN` in `js/ti3d.js`. Neue Simulation: `TI.sim('id', host => { … })` in `js/sims.js`.
 
+## AFO-Labor
+
+Jede AFO bekommt auf ihrer Einzelseite (`#afo:<Nummer>`) einen Merksatz, eine Erklärung, eine kleine Simulation und Prüfpunkte. Die Texte sind eigene Worte. Der Originaltext der gematik steht nicht im Repository, die Seite verlinkt ihn auf gemspec.gematik.de.
+
+Eine AFO ist eine Zeile JSON in einer Datei `*.jsonl`:
+
+```json
+{"id":"A_12345-01","kurz":"Merksatz, höchstens 90 Zeichen","was":"Was die AFO verlangt.","warum":"Wozu das gut ist.","wo":"An welcher Stelle sie greift.","beleg":["Woran man die Erfüllung erkennt"],"thema":"zugriff","sim":{"typ":"wert","g":"Antwortzeit","e":"ms","min":0,"max":3000,"start":600,"schritt":50,"regel":"<=","grenze":1000,"ok":"Text, wenn eingehalten","nok":"Text, wenn verletzt"}}
+```
+
+| Simulation (`sim.typ`) | wofür | Felder |
+| --- | --- | --- |
+| `ablauf` | Nachrichten zwischen Beteiligten, als 3D-Szene | `akteure` [[Name, Art]], `schritte` [[von, nach, Text]], `pruef` (Akteur, bei dem die AFO greift), `faelle` [{t, ok, r, bei?, halt?, dann?, s?}] |
+| `wert` | eine Grenze | `g`, `e`, `min`, `max`, `start`, `schritt`, `regel` (<=, <, >=, >, =, zwischen), `grenze`, `ok`, `nok` |
+| `wahl` | zulässig oder nicht | `frage`, `opt` [[Text, richtig, Begründung]] |
+| `fall` | Entscheidung in der Praxis | `lage`, `opt` wie bei `wahl` |
+| `zustand` | Zustände und Ereignisse | `start`, `kanten` [[von, Ereignis, nach, Erklärung]], `gut`, `schlecht` |
+| `zugriff` | wer darf was | `wer`, `was`, `ja` ["Zeile-Spalte"], `text` |
+| `reihe` | feste Reihenfolge | `frage`, `schritte` (richtig sortiert), `r` |
+
+Die genauen Grenzen und die Liste der Themen stehen in `tools/wissen-schema.mjs`. Eine Zeile ergänzen oder ersetzen:
+
+```sh
+node tools/wissen-bauen.mjs <Ordner mit jsonl>             # ergänzt den vorhandenen Stand
+node tools/wissen-bauen.mjs <Ordner mit jsonl> <rec.json>  # baut alles neu, rec.json ist die Liste aller AFOs
+node tools/check.mjs
+```
+
+Steht die AFO noch nicht im Index, gehören in ihre Zeile zusätzlich `dok`, `abschnitt`, `version` und `verb` (MUSS, DARF NICHT, SOLL, SOLL NICHT oder KANN). Die Dateien unter `data/wissen*` werden erzeugt, bitte nicht von Hand ändern.
+
+Im Index steht je Abschnitt eine Zeichenkette `NUMMER:SSTAV …`: SS das Datenstück (36er-System, `--` ohne Erklärung), T das Thema, A die Art der Simulation, V die Verbindlichkeit. `js/core.js` liest ihn aus und lädt mit `TI.wissenLaden(id)` das passende Stück als Skript nach, deshalb läuft die Seite auch per Doppelklick.
+
 ## Prüfen
 
-`node tools/check.mjs` prüft ohne Browser: Gibt es jede zitierte Quelle und steht sie in `sources` des Moduls, steht jedes Vorwissen-Modul im Lernpfad davor, führt jeder Modul-Link (`ML`) zu einem vorhandenen Modul, gibt es jede Simulation und jeden 3D-Ablauf, sind alle Quizlösungen gültig, verweisen Glossar, Roadmap und Landkarte auf vorhandene Module, und enthält keine Datei verbotene Begriffe oder API-Schlüssel. Bei Fehlern endet das Skript mit Code 1.
+`node tools/check.mjs` prüft ohne Browser: Gibt es jede zitierte Quelle und steht sie in `sources` des Moduls, steht jedes Vorwissen-Modul im Lernpfad davor, führt jeder Modul-Link (`ML`) zu einem vorhandenen Modul, gibt es jede Simulation und jeden 3D-Ablauf, sind alle Quizlösungen gültig, verweisen Glossar, Roadmap und Landkarte auf vorhandene Module, und enthält keine Datei einen API-Schlüssel. Dazu kommt das AFO-Labor: Ist jeder Datensatz gültig, sind alle Datenstücke da, und passt der Index dazu? Eigene Sperrbegriffe kannst du in `tools/.sperrliste` ablegen, ein regulärer Ausdruck je Zeile. Die Datei bleibt auf deinem Rechner (`.gitignore`). Bei Fehlern endet das Skript mit Code 1.
 
 ## Sprecher (ElevenLabs)
 

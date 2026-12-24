@@ -86,6 +86,10 @@
       rows.forEach(r => { if (r === head || r.parentNode.tagName === 'THEAD') return; [...r.cells].forEach((c, i) => { if (!c.dataset.l && labels[i]) c.dataset.l = labels[i]; }); });
       t.classList.add('stack');
     });
+    // AFO-Labor: Erklärungen und Simulationen der Einzelseiten, dazu Kurzfassungen in Karten (js/afolab.js)
+    if (window.AFOLAB) {
+      try { AFOLAB.mountAll(root || main).forEach(inst => mounted.push({ h: root || main, opt: null, inst })); AFOLAB.fuelle(root || main); } catch (e) { console.error(e); }
+    }
     // AFO-Prüfstände, die in Seiten eingebettet sind (js/afosim.js)
     if (window.AFOSIM && AFOSIM.mountAll) {
       try { (AFOSIM.mountAll(root || main) || []).forEach(inst => { if (inst && inst.destroy && !mounted.some(r => r.inst === inst)) mounted.push({ h: root || main, opt: null, inst }); }); } catch (e) { console.error(e); }
@@ -100,13 +104,13 @@
   };
   V.start = () => {
     const nu = nextUp(), p = pct(), started = DONE.size > 0, learn = ORD.filter(m => !m.finalQuiz);
-    const R = TI.roadmap.meta || {}, prs = prList();
+    const R = TI.roadmap.meta || {}, prs = prList(), nAfo = TI.wissenAlle().length || Object.keys(TI.afos).length, nLab = TI.wissenAlle().filter(TI.wissenHat).length, nf = n => n.toLocaleString('de-DE');
     const map2d = TI3D.svg2d(), toKarte = /href="#karte:/.test(map2d);
     const tools = [
       ['#karte', 'cube', 'Landkarte', `${TI3D.ZONES.length} Zonen, ${Object.keys(TI3D.N).length} Bausteine und ${Object.keys(TI3D.SCEN).length} animierte Abläufe. Jeder Baustein hat eine Innenansicht bis zu den AFOs.`],
       ['#simulator', 'play', 'Ablauf-Simulator', `${Object.keys(TI.flows).length} Abläufe Schritt für Schritt: was in der App passiert und was zwischen den Diensten, mit den passenden AFOs.`],
       window.AFOSIM && ['#pruefstand', 'wrench', 'AFO-Prüfstand', `${prs.length ? plural(prs.length, 'Prüfstand', 'Prüfstände') + '. ' : ''}Stelle ein, was bei einem Produkt ankommt, und sieh, welche AFO entscheidet.`],
-      ['#afo', 'list', 'AFO-Verzeichnis', `${Object.keys(TI.afos).length} Anforderungen der gematik mit Titel, Dokument und Fundort in Landkarte und Simulator.`],
+      ['#afo', 'list', 'AFO-Verzeichnis', `${nf(nAfo)} Anforderungen der gematik, nach Produkt, Thema oder Dokument geordnet. ${nLab ? (nLab === nAfo ? 'Jede' : nf(nLab)) + ' mit Erklärung und Simulation.' : ''}`],
       ['#roadmap', 'calendar', 'Roadmap', R.stand ? `Planung der gematik laut OneRoadmap, Stand ${R.stand}.` : 'Planung der gematik als Zeitleiste.'],
       ['#glossar', 'book', 'Glossar', `${TI.glossary.length} Begriffe und Abkürzungen von A bis Z.`],
       ['#quellen', 'doc', 'Quellen', `${SRC_IDS.length} Quellen mit Version und Stand.`],
@@ -147,7 +151,8 @@
         <div>${I('speaker')}<h3>Zum Anhören</h3><p>Jedes Modul hat einen Sprechertext, den die Sprachausgabe deines Browsers vorliest.</p></div>
         <div>${I('layers')}<h3>Von der Karte bis zur AFO</h3><p>Die Landkarte zeigt jeden Baustein der TI. Seine Innenansicht führt über die einzelnen Teile bis zu den AFOs, die für sie gelten.</p><p><a class="link-more" href="#karte">Zur Landkarte ${I('chevron')}</a></p></div>
         <div>${I('play')}<h3>Abläufe zum Durchklicken</h3><p>Der Ablauf-Simulator zeigt Schritt für Schritt, was in der App passiert und welche Nachrichten zwischen den Diensten laufen. Fehlerfälle zeigen, was bei einer Störung oder einem Angriff geschieht.</p><p><a class="link-more" href="#simulator">Zum Ablauf-Simulator ${I('chevron')}</a></p></div>
-        ${window.AFOSIM ? `<div>${I('wrench')}<h3>AFO-Prüfstand</h3><p>Am Prüfstand stellst du selbst ein, was bei einem Produkt ankommt, und siehst, an welcher Stelle welche AFO entscheidet.</p><p><a class="link-more" href="#pruefstand">Zum Prüfstand ${I('chevron')}</a></p></div>` : ''}
+        ${nLab ? `<div>${I('list')}<h3>Jede AFO einzeln verstehen</h3><p>${nLab === nAfo ? 'Zu jeder AFO' : `Zu ${nf(nLab)} AFOs`} gibt es eine Erklärung mit Beispiel und eine Simulation. Wähle ein Produkt, blättere durch seine AFOs und markiere, was du verstanden hast.</p><p><a class="link-more" href="#afo">Zum AFO-Verzeichnis ${I('chevron')}</a></p></div>` : ''}
+        ${window.AFOSIM && !nLab ? `<div>${I('wrench')}<h3>AFO-Prüfstand</h3><p>Am Prüfstand stellst du selbst ein, was bei einem Produkt ankommt, und siehst, an welcher Stelle welche AFO entscheidet.</p><p><a class="link-more" href="#pruefstand">Zum Prüfstand ${I('chevron')}</a></p></div>` : ''}
         <div>${I('magnifier')}<h3>Prüfblick</h3><p>Kästen mit dem Blick aus Prüfung und Begleitung: worauf es bei Zulassung und Gutachten in der Praxis ankommt.</p></div>
         <div>${I('book')}<h3>Belegte Aussagen</h3><p>Hochgestellte Zahlen führen zur Quelle mit Version und Stand. Primärquellen haben Vorrang.</p></div>
         <div>${I('help')}<h3>Ehrlich markiert</h3><p><span class="uv-demo">Gestrichelte</span> Aussagen sind nicht gegen eine Primärquelle geprüft. Wähle eine solche Aussage aus, um den Grund zu sehen.</p></div>
@@ -184,7 +189,7 @@
     const rb = $('#reset');
     rb.onclick = () => {
       if (!rb.dataset.sure) { rb.dataset.sure = '1'; rb.innerHTML = `${I('warn')} Wirklich alles zurücksetzen? Zum Bestätigen noch einmal wählen.`; return; }
-      DONE.clear(); SCORE = {}; saveDone(); store.set('score', {}); route();
+      DONE.clear(); SCORE = {}; saveDone(); store.set('score', {}); if (window.EBENEN && EBENEN.lern) EBENEN.lern.reset(); route();
     };
     if (arg != null) { const el = $('#stage-' + arg); if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'start' })); }
   };
@@ -500,7 +505,7 @@
         ...(f.faults || []).map(fa => ({ g: 'Abläufe', k: 'Fehlerfall', h: `#simulator:${f.id}/${fa.id}`, t: `Fehlerfall: ${fa.n}`, s: `Im Ablauf „${f.title}“. ${strip(fa.d || '')}`, x: `Fehlerfall ${fa.n} ${strip(fa.d || '')} ${(fa.steps || []).map(st => `${st.m} ${afos(st.afo)}`).join(' ')} ${f.title}` }))
       ]),
       ...prList().map(p => ({ g: 'AFO-Prüfstand', k: 'Prüfstand', h: '#pruefstand:' + p.id, t: p.title, s: [p.product, Array.isArray(p.afos) && p.afos.length ? plural(p.afos.length, 'AFO', 'AFOs') : ''].filter(Boolean).join(' · '), x: `${p.title} ${p.product || ''} ${afos(p.afos)}` })),
-      ...Object.entries(TI.afos).map(([id, a]) => ({ g: 'AFOs', k: 'AFO', h: '#afo:' + id, id, t: `${id} ${a.t}`, s: `${a.doc}${a.what ? ' · ' + a.what : ''}`, x: `${id} ${id.replace(/[-_]/g, ' ')} ${id.replace(/[-_]/g, '')} ${a.t} ${a.doc} ${a.what || ''}` })),
+      ...(window.EBENEN && EBENEN.rows ? EBENEN.rows() : []).map(r => ({ g: 'AFOs', k: 'AFO', h: '#afo:' + r.id, id: r.id, t: `${r.id} ${r.t}`, s: `${r.doc}${r.a && r.a.what ? ' · ' + r.a.what : r.abs ? ' · Abschnitt ' + r.abs : ''}`, x: `${r.id} ${r.id.replace(/[-_]/g, ' ')} ${r.id.replace(/[-_]/g, '')} ${r.t} ${r.doc} ${r.abs} ${(r.a && r.a.what) || ''}` })),
       ...TI.glossary.map(g => ({ g: 'Glossar', k: 'Begriff', h: g.mod && TI.byId[g.mod] ? '#m/' + g.mod : '#glossar', t: g.t, s: g.d, x: `${g.t} ${g.d}` })),
       ...TI.roadmap.items.map(r => ({ g: 'Roadmap', k: 'Roadmap', h: '#roadmap', t: r.n, s: `${r.h} · ${r.d}`, x: `${r.n} ${r.d}` }))
     ];
