@@ -260,7 +260,6 @@ TI.ebene({
   }
  ],
  "open": [
-  "BSI TR-03161: In gemSpec_ePA_FdV 3.0.0, gemSpec_eRp_FdV 2.6.0 (gelesene Teile) und gemZul_Prod_ePA_FdV 1.6.0 nicht genannt. Belegt ist nur, dass der Produktgutachter die Prüfvorschrift des BSI für ePA-FdV und E-Rezept-FdV [BSI PVePAeRp] einhalten muss und dass für den E-Rezept-Anteil eine BSI-Bestätigung nach § 360 Abs. 10 SGB V beizubringen ist. Nicht geprüft ist, ob diese Prüfvorschrift auf TR-03161 aufbaut. Deshalb ist TR-03161 nicht genannt.",
   "Wer die E-Rezept-App anbietet, regelt gemSpec_eRp_FdV nicht. Die Versionshistorie erwähnt die Umsetzung der E-Rezept-Funktion in Kassen-Apps."
  ]
 });

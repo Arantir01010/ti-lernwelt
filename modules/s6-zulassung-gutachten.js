@@ -279,7 +279,7 @@ TI.module({
   key: [
     'TR-03161 hat drei Teile: mobile Anwendungen, Web-Anwendungen und Hintergrundsysteme. Eine App mit Backend braucht Teil 1 und Teil 3.',
     'Das Zertifikat gilt grundsätzlich fünf Jahre, aber nur für die geprüfte Version.',
-    'Für die ePA-App gilt nicht die TR-03161, sondern eine eigene Prüfvorschrift des BSI für den Produktgutachter oder eine IT-Sicherheitsprüfung.',
+    'Für die ePA-App gibt es kein TR-03161-Zertifikat, sondern ein Produktgutachten nach einer eigenen Prüfvorschrift des BSI oder eine IT-Sicherheitsprüfung. Die Prüfvorschrift baut aber auf TR-03161 Teil 1 auf.',
     'Cloud-Dienste mit Gesundheitsdaten brauchen nach § 393 SGB V unter anderem ein aktuelles C5-Testat, seit 01.07.2025 grundsätzlich vom Typ 2. Ein C5-Testat allein genügt nicht.'
   ],
   html: `
@@ -291,7 +291,7 @@ TI.module({
 <div class="card"><h4>Teil 3: Hintergrundsysteme</h4><p>Zusätzlich nötig, sobald die App mit einem Backend spricht, weil sich ihre Sicherheit sonst nicht beurteilen lässt ${S('bsi-tr03161-faq')}.</p></div>
 </div>
 <p>Welche Fassung jedes Teils gerade gilt, steht auf der Seite des BSI zur TR-03161 ${S('bsi-tr03161')}.</p>
-${DEEP('Prüfaspekte für mobile Apps', `<p>Teil 1 gliedert die Anforderungen in Prüfaspekte mit eigenen Kürzeln. ${U('Die folgende Übersicht entspricht Version 2.0 und den FAQ des BSI. In der aktuellen Version 3.0 (09.10.2024) können Zuschnitt und Kürzel abweichen.', 'Der Volltext der aktuellen Fassung konnte nicht ausgewertet werden.')}</p>
+${DEEP('Prüfaspekte für mobile Apps', `<p>Teil 1 gliedert die Anforderungen in Prüfaspekte mit eigenen Kürzeln. In Version 3.0 sind es elf ${S('bsi-tr03161-1')}. Die früheren Kürzel O.Biom, O.Sess und O.Tokn gibt es dort nicht mehr.</p>
 <div class="tw"><table>
 <tr><th>Prüfaspekt</th><th>Kürzel</th></tr>
 <tr><td>Anwendungszweck</td><td>O.Purp</td></tr>
@@ -299,7 +299,7 @@ ${DEEP('Prüfaspekte für mobile Apps', `<p>Teil 1 gliedert die Anforderungen in
 <tr><td>Quellcode</td><td>O.Source</td></tr>
 <tr><td>Drittanbieter-Software</td><td>O.TrdP</td></tr>
 <tr><td>Kryptographische Umsetzung</td><td>O.Cryp, O.Rand</td></tr>
-<tr><td>Authentifizierung</td><td>O.Auth, O.Pass, O.Biom, O.Sess, O.Tokn</td></tr>
+<tr><td>Authentisierung und Authentifizierung</td><td>O.Auth, O.Pass</td></tr>
 <tr><td>Datensicherheit</td><td>O.Data</td></tr>
 <tr><td>Kostenpflichtige Ressourcen</td><td>O.Paid</td></tr>
 <tr><td>Netzwerkkommunikation</td><td>O.Ntwk</td></tr>
@@ -319,7 +319,8 @@ ${DEEP('Prüfaspekte für mobile Apps', `<p>Teil 1 gliedert die Anforderungen in
 <h2>DiGA</h2>
 <p>Nach § 139e Abs. 10 SGB V legt das BSI die Anforderungen an die Datensicherheit von DiGA fest, im Einvernehmen mit dem BfArM und im Benehmen mit dem Bundesdatenschutzbeauftragten. Zertifikate gibt es seit 01.06.2024, spätestens ab 01.01.2025 muss jede DiGA eines vorlegen. Das Gesetz nennt die TR-03161 nicht ausdrücklich. Sie ist die Prüfgrundlage des BSI. Nach Abs. 11 kommt seit 01.08.2024 ein Datenschutz-Zertifikat hinzu ${S('sgbv-139e', 'bmg-diga')}.</p>
 <h2>Und die ePA-App?</h2>
-<p>Für die ePA-App gilt nicht die TR-03161. Die Verfahrensbeschreibung sieht zwei Wege vor ${S('zul-fdv')}:</p>
+<p>Die ePA-App braucht kein Zertifikat nach TR-03161. Die Richtlinie wirkt aber mit: Die Prüfvorschrift des BSI für den Produktgutachter baut auf Teil 1 auf. Weitere Komponenten des Hintergrundsystems, über die der Datenverkehr der App läuft, müssen Teil 3 erfüllen oder ein gleichwertiges, vom BSI zugelassenes Verfahren ${S('bsi-pv-fdv')}. Maßgeblich ist immer die Prüfvorschrift in ihrer aktuellen Fassung.</p>
+<p>Die Verfahrensbeschreibung sieht zwei Wege vor ${S('zul-fdv')}:</p>
 <ul>
 <li>ein <b>Produktgutachten</b> nach gemRL_PruefSichEig_DS und der „Prüfvorschrift für den Produktgutachter des ePA-FdV und des E-Rezept-FdV“ des BSI (Version 3.0 vom 30.04.2024) ${S('bsi-pv-fdv')}, gültig drei Jahre, oder</li>
 <li>eine <b>IT-Sicherheitsprüfung</b> durch eine vom BSI anerkannte Prüfstelle. Das BSI stellt Zertifikat, Bescheid und Bericht mit Bezug auf den VFS aus, gültig fünf Jahre.</li>
@@ -347,14 +348,14 @@ ${GUT(`<ul><li>Früh klären, welche Teile der TR anwendbar sind: Hat die App ei
   narration: `Die Technische Richtlinie TR null drei eins sechs eins des BSI beschreibt Sicherheitsanforderungen an Anwendungen im Gesundheitswesen. Sie hat drei Teile: mobile Apps, Web-Anwendungen und Hintergrundsysteme. Eine App, die mit einem Backend spricht, braucht neben Teil eins auch Teil drei. Die Anforderungen an Apps sind in Prüfaspekte gegliedert, etwa Architektur, Kryptografie, Authentifizierung, Datensicherheit und Netzwerkkommunikation.
 Zertifiziert wird in drei Phasen: Vorbereitung, Prüfung durch eine anerkannte Prüfstelle und Entscheidung des BSI. Ein einzelner nicht erfüllter Prüfaspekt schließt das Zertifikat nicht automatisch aus, entscheidend ist das Restrisiko. Das Zertifikat gilt grundsätzlich fünf Jahre, aber nur für die geprüfte Version.
 Digitale Gesundheitsanwendungen müssen seit Anfang 2025 ein solches Zertifikat vorlegen.
-Wichtig ist die Abgrenzung zur ePA-App. Für sie gilt nicht die TR-03161, sondern eine eigene Prüfvorschrift des BSI für den Produktgutachter. Alternativ prüft eine anerkannte Prüfstelle, und das BSI stellt ein Zertifikat aus.
+Wichtig ist die Abgrenzung zur ePA-App. Sie braucht kein Zertifikat nach dieser Richtlinie. Für den Produktgutachter gibt es eine eigene Prüfvorschrift des BSI, die auf Teil eins der Richtlinie aufbaut. Alternativ prüft eine anerkannte Prüfstelle, und das BSI stellt ein Zertifikat aus.
 Für Cloud-Dienste mit Gesundheitsdaten gilt Paragraf 393 des SGB V. Er verlangt unter anderem ein aktuelles C5-Testat oder einen gleichwertigen Nachweis. Seit Juli 2025 muss es grundsätzlich ein Typ-2-Testat sein, das die Wirksamkeit der Kontrollen über einen Zeitraum belegt. Ein Testat allein reicht aber nicht: Auch Standort und Schutzmaßnahmen müssen stimmen.`,
   quiz: [
     { q: 'Eine DiGA-App spricht mit einem Backend. Welche Teile der TR-03161 sind nötig?', a: ['Nur Teil 1', 'Teil 1 und Teil 3', 'Nur Teil 2'], c: 1, e: 'Teil 3 für Hintergrundsysteme, Teil 2 zusätzlich bei Weboberflächen.' },
     { q: 'Führt ein nicht erfüllter Prüfaspekt automatisch zum Scheitern?', a: ['Ja', 'Nein, entscheidend ist das Restrisiko der ganzen Anwendung', 'Nur bei Kryptografie'], c: 1, e: 'Grundlage ist ein dokumentiertes Risikomanagement.' },
-    { q: 'Gilt die TR-03161 für den Sicherheitsnachweis der ePA-App?', a: ['Ja, Teil 1', 'Nein, dort gilt eine eigene Prüfvorschrift des BSI oder eine IT-Sicherheitsprüfung', 'Nur Teil 3'], c: 1, e: 'Produktgutachten drei Jahre, BSI-Zertifikat fünf Jahre.' },
+    { q: 'Womit weist der Hersteller die Sicherheit der ePA-App nach?', a: ['Mit einem Zertifikat nach TR-03161', 'Mit einem Produktgutachten nach der Prüfvorschrift des BSI oder einer IT-Sicherheitsprüfung', 'Mit einem C5-Testat'], c: 1, e: 'Die Prüfvorschrift baut auf TR-03161 Teil 1 auf. Gültigkeit: Produktgutachten drei Jahre, BSI-Zertifikat fünf Jahre.' },
     { q: 'Was belegt ein C5-Testat vom Typ 2?', a: ['Die Angemessenheit der Kontrollen zu einem Stichtag', 'Die Wirksamkeit der Kontrollen über einen Zeitraum', 'Die Zulassung durch die gematik'], c: 1, e: 'Typ 1 betrachtet einen Stichtag. Seit 01.07.2025 verlangt § 393 grundsätzlich Typ 2.' },
     { q: 'Ein Cloud-Anbieter legt ein aktuelles C5-Testat vom Typ 2 vor. Ist § 393 SGB V damit erfüllt?', a: ['Ja, vollständig', 'Nein, auch Standort, Niederlassung in Deutschland und technische und organisatorische Maßnahmen müssen stimmen', 'Nur mit Zertifikat der gematik'], c: 1, e: 'Das Testat ist eine von mehreren Bedingungen.' }
   ],
-  sources: ['bsi-tr03161', 'bsi-tr03161-faq', 'sgbv-139e', 'bmg-diga', 'zul-fdv', 'kpt-zul', 'zul-anb', 'bsi-pv-fdv', 'sgbv-393', 'bsi-c5', 'bsi-c5-intro']
+  sources: ['bsi-tr03161', 'bsi-tr03161-1', 'bsi-tr03161-faq', 'sgbv-139e', 'bmg-diga', 'zul-fdv', 'kpt-zul', 'zul-anb', 'bsi-pv-fdv', 'sgbv-393', 'bsi-c5', 'bsi-c5-intro']
 });
