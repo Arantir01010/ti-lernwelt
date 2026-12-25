@@ -70,3 +70,13 @@ TI.sourcesAll({
   "eb-spec-ilf-popp-client-github-der-gematik": {"g":"gematik: Spezifikationen und Steckbriefe zur Landkarte","t":"spec-ilf-popp-client (GitHub der gematik) – Implementierungsleitfaden PoPP-Client","p":"gematik","u":"https://raw.githubusercontent.com/gematik/spec-ilf-popp-client/main/docs/00_einleitung.md","v":"ohne Versionsangabe, ohne Angabe, veröffentlicht auf GitHub","k":"primär"},
   "eb-prodt-vsdm-2-fd-1-3-1-0": {"g":"gematik: Spezifikationen und Steckbriefe zur Landkarte","t":"gemProdT_VSDM_2_FD – Produkttypsteckbrief Prüfvorschrift VSDM 2 Fachdienst","p":"gematik","u":"https://gemspec.gematik.de/docs/gemProdT/gemProdT_VSDM_2_FD/latest/","v":"PTV 1.3.1-0, Dokumentversion 1.0.0, 03.07.2026","k":"primär"}
 });
+
+/* Ergänzt am 25.12.2026: Belege für früher als ungeprüft markierte Aussagen */
+TI.sourcesAll({
+  'spec-idp-sek-340': { g: 'gematik: Spezifikationen und Konzepte', t: 'gemSpec_IDP_Sek – Sektoraler Identity Provider (A_22865-02 zur Identifikation)', p: 'gematik', u: 'https://gemspec.gematik.de/docs/gemSpec/gemSpec_IDP_Sek/latest/', v: 'V3.4.0', k: 'primär' },
+  'anbt-vsdm2-fd': { g: 'gematik: Spezifikationen und Steckbriefe zur Landkarte', t: 'gemAnbT_VSDM_2_FD – Anbietertypsteckbrief VSDM-2-Fachdienst (mit Anteil ZETA)', p: 'gematik', u: 'https://gemspec.gematik.de/docs/gemAnbT/gemAnbT_VSDM_2_FD/latest/', v: 'ATV 1.3.1-0, 03.07.2026', k: 'primär' },
+  'spec-egk-objsys-471': { g: 'gematik: Spezifikationen und Konzepte', t: 'gemSpec_eGK_ObjSys_G2_1 – Zugriffsregeln der Schlüsselobjekte (z. B. Card-G2-A_2437-01)', p: 'gematik', u: 'https://gemspec.gematik.de/docs/gemSpec/gemSpec_eGK_ObjSys_G2_1/latest/', v: 'V4.7.1', k: 'primär' },
+  'bsi-200-1': { g: 'Bundesamt für Sicherheit in der Informationstechnik (BSI)', t: 'BSI-Standard 200-1 – Managementsysteme für Informationssicherheit (ISMS), Kap. 2.1.1 und 3.2.2', p: 'BSI, Kopie bei der Dualen Hochschule Gera-Eisenach', u: 'https://dhge.de/DHGE/dam/jcr:465107ee-5eb5-4e17-b86d-44b13d3004fb/BSI_Standard_200-1.pdf', v: 'Version 1.0', k: 'primär' },
+  'bsi-200-2': { g: 'Bundesamt für Sicherheit in der Informationstechnik (BSI)', t: 'BSI-Standard 200-2 – IT-Grundschutz-Methodik, Kap. 3.2.3', p: 'BSI, Kopie bei der Dualen Hochschule Gera-Eisenach', u: 'https://dhge.de/DHGE/dam/jcr:d14c502f-f112-475b-aace-64f5f6041088/BSI_Standard_200-2.pdf', v: 'Version 1.0', k: 'primär' },
+  'bt-21-7319': { g: 'Gesetze und Verordnungen', t: 'Antwort der Bundesregierung zur EUDI-Wallet, Drucksache 21/7319', p: 'Deutscher Bundestag', u: 'https://dserver.bundestag.de/btd/21/073/2107319.pdf', v: '21.07.2026', k: 'primär' }
+});

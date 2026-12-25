@@ -43,7 +43,7 @@ ${FLOW('zeta')}
 </ul>
 <p>ePA und E-Rezept erreicht man heute noch ohne ZETA. Ein Guard vor jedem Dienst ist das Zielbild.</p>
 ${ZUL([
-  ['ZETA-Guard eines Dienstes', U('Nachweis mit der Zulassung des jeweiligen Fachdienstes, etwa VSDM 2.0', 'Aus den Verfahrensbeschreibungen abgeleitet. Ein eigenes Zulassungsverfahren für den Guard wurde nicht gefunden. Vor Projektbeginn mit der gematik klären.') + ' ' + S('zul-vsdm2'), 'Anbieter des Dienstes', 'Die gematik stellt den Guard bei, der Anbieter integriert und betreibt ihn ' + S('vsdm-zeta-popp', 'spec-popp')]
+  ['ZETA-Guard eines Dienstes', 'Kein eigenes Zulassungsverfahren gefunden. Der Nachweis läuft mit der Zulassung des Fachdienstes, der den Guard einsetzt. Beim VSDM-2-Fachdienst enthält der Anbietersteckbrief dafür eine eigene Tabelle „Sicherheitsgutachten – Anteil ZETA“ ' + S('anbt-vsdm2-fd') + ' ' + S('zul-vsdm2'), 'Anbieter des Dienstes', 'Die gematik stellt den Guard bei, der Anbieter integriert und betreibt ihn ' + S('vsdm-zeta-popp', 'spec-popp')]
 ])}
 ${GUT(`<p>Zero Trust verschiebt die Prüfpunkte: weniger Netzgrenzen, mehr <b>Richtlinienverteilung</b> (Wird die signierte Richtlinie geprüft und zeitnah eingespielt?), <b>Attestierung</b> (Was genau wird belegt, wie robust ist das gegen manipulierte Geräte?), <b>Lebensdauer von Tokens</b> und <b>Protokollierung</b> jeder Entscheidung. Für Anbieter eines Fachdienstes ist der Guard ein neuer, sicherheitskritischer Baustein im eigenen Betrieb.</p>`)}
 `,
@@ -59,7 +59,7 @@ Für Gutachten heißt das: weniger Netzgrenzen, mehr Richtlinien, Geräteprüfun
     { q: 'Welche Dienste liegen in der ersten Ausbaustufe von ZETA zuerst hinter einem Guard?', a: ['ePA und E-Rezept', 'VSDM 2.0 und der PoPP-Dienst', 'KIM und TI-Messenger'], c: 1, e: 'ePA und E-Rezept folgen später.' },
     { q: 'Was ist der Kern von Zero Trust?', a: ['Wer im Netz ist, darf alles', 'Jede einzelne Anfrage wird anhand von Identität, Gerät und Richtlinie geprüft', 'Alle Daten werden doppelt verschlüsselt'], c: 1, e: 'Nicht der Ort im Netz entscheidet, sondern die Prüfung jeder einzelnen Anfrage.' }
   ],
-  sources: ['spec-zeta', 'spec-popp', 'rm-q4-26', 'rm-q4-26-pdf', 'rm-q4-26-ue', 'zul-vsdm2', 'vsdm-zeta-popp', 'fl-zeta-api']
+  sources: ['anbt-vsdm2-fd', 'spec-zeta', 'spec-popp', 'rm-q4-26', 'rm-q4-26-pdf', 'rm-q4-26-ue', 'zul-vsdm2', 'vsdm-zeta-popp', 'fl-zeta-api']
 });
 
 TI.module({
@@ -211,7 +211,7 @@ TI.module({
 <tr><td>gID 3.0.1 bis 3.0.3</td><td>EUDI-Wallet als Identmittel, als Versicherungsnachweis, native Anbindung</td><td>Entwicklung, Discovery, Open</td></tr>
 </table></div>
 <h2>Die europäische Wallet</h2>
-<p>Mit der überarbeiteten eIDAS-Verordnung muss jeder Mitgliedstaat innerhalb von 24 Monaten nach Inkrafttreten der Durchführungsrechtsakte eine europäische Brieftasche für die digitale Identität (EUDI-Wallet) bereitstellen, so Art. 5a Abs. 1 ${S('eidas2', 'bt-21-7408')}. ${U('Daraus ergibt sich etwa das Jahresende 2026.', 'Eigene Ableitung: Die ersten Durchführungsrechtsakte traten Ende 2024 in Kraft. Ein festes Datum nennt die Verordnung nicht.')} Die Roadmap plant sie als Identmittel für die GesundheitsID (gID 3.0.1, 2027 H1) ${S('rm-q4-26')}.</p>
+<p>Mit der überarbeiteten eIDAS-Verordnung muss jeder Mitgliedstaat innerhalb von 24 Monaten nach Inkrafttreten der Durchführungsrechtsakte eine europäische Brieftasche für die digitale Identität (EUDI-Wallet) bereitstellen, so Art. 5a Abs. 1 ${S('eidas2', 'bt-21-7408')}. Die ersten Durchführungsrechtsakte gelten seit dem 24.12.2024, die Frist endete also am 24.12.2026. Deutschland plant den Start für den 2. Januar 2027 ${S('bt-21-7319')}. Die Roadmap plant sie als Identmittel für die GesundheitsID (gID 3.0.1, 2027 H1) ${S('rm-q4-26')}.</p>
 <h2>Cloud</h2>
 <p>Wer Gesundheitsdaten in der Cloud verarbeitet, muss die Vorgaben des § 393 SGB V erfüllen, unter anderem ein aktuelles C5-Testat. Das behandelt Stufe 6 im Modul zu TR-03161 und C5 ${S('sgbv-393')}.</p>
 ${GUT(`<p>Für Kassen besonders relevant: Mit der EUDI-Wallet kann sich der Identifizierungsprozess der GesundheitsID ändern. Wer heute IdP-Prozesse begutachtet, sollte Änderungen der Ident-Verfahren als mögliche <b>wesentliche Änderung</b> im Blick behalten, die ein neues Gutachten auslöst.</p>`)}
@@ -223,5 +223,5 @@ Für Versicherte wird die europäische Wallet wichtig. Die EU-Staaten müssen ei
     { q: 'Was meint „kartenlose Identität“ bei eID-LE 1.0?', a: ['Leistungserbringende sollen sich auch ohne Karte digital ausweisen können', 'Versicherte brauchen keine eGK mehr', 'Kartenterminals werden abgeschafft'], c: 0, e: 'Laut Roadmap in der Spezifikation, eingeplant für 2028 H1.' },
     { q: 'Eine Kasse stellt die Identifizierung für die GesundheitsID auf die EUDI-Wallet um. Was bedeutet das für ein bestätigtes Sicherheitsgutachten des IdP?', a: ['Nichts', 'Es kann eine wesentliche Änderung sein, die ein neues Gutachten verlangt', 'Das Gutachten verlängert sich automatisch'], c: 1, e: 'Wesentliche Änderungen brauchen ein neues Gutachten.' }
   ],
-  sources: ['rm-q4-26', 'rm-q4-26-pdf', 'eidas2', 'bt-21-7408', 'sgbv-393', 'rm-q4-26-ue']
+  sources: ['bt-21-7319', 'rm-q4-26', 'rm-q4-26-pdf', 'eidas2', 'bt-21-7408', 'sgbv-393', 'rm-q4-26-ue']
 });

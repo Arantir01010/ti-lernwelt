@@ -43,7 +43,7 @@ TI.module({
 <p>TLS schützt Verbindungen im Netz. Beim Verbindungsaufbau weist sich der Server mit einem Zertifikat aus, beide Seiten handeln einen gemeinsamen Sitzungsschlüssel aus, danach läuft alles symmetrisch verschlüsselt. Bei <b>mutual TLS</b> (mTLS) weist sich auch der Client mit einem Zertifikat aus. Das kommt in der TI häufig vor, wenn Dienste miteinander sprechen.</p>
 ${SIM('krypto-sort')}
 <h2>Wo liegen die privaten Schlüssel?</h2>
-<p>Ein privater Schlüssel ist nur so sicher wie sein Aufbewahrungsort. In der TI liegen sie auf <b>Chipkarten</b> (eGK, HBA, SMC-B), in <b>Hardware-Sicherheitsmodulen</b> (HSM) im Rechenzentrum oder in einem sicheren Speicher des Smartphones. ${U('Bei Chipkarten verlassen private Schlüssel den Chip grundsätzlich nicht; Signieren und Entschlüsseln passieren auf der Karte.', 'Übliches Sicherheitsprinzip von Smartcards; nicht als Satz in einer geprüften gematik-Quelle belegt.')}</p>
+<p>Ein privater Schlüssel ist nur so sicher wie sein Aufbewahrungsort. In der TI liegen sie auf <b>Chipkarten</b> (eGK, HBA, SMC-B), in <b>Hardware-Sicherheitsmodulen</b> (HSM) im Rechenzentrum oder in einem sicheren Speicher des Smartphones. Auf der Chipkarte lässt sich ein privater Schlüssel nur benutzen, etwa nach Eingabe der PIN. Auslesen ist nicht vorgesehen: Die Zugriffsregeln der gematik erlauben für diese Schlüssel nur bestimmte Befehle, alle anderen stehen auf „NEVER“ ${S('spec-egk-objsys-471')}.</p>
 <h2>Welche Verfahren erlaubt die TI?</h2>
 <p>Die TI legt in der Spezifikation <b>gemSpec_Krypt</b> fest, welche Algorithmen, Schlüssellängen und Kurven verwendet werden dürfen. Sie wird gemeinsam mit dem BSI fortgeschrieben ${S('spec-krypt')}. Allgemeine Empfehlungen gibt das BSI in der Technischen Richtlinie TR-02102. Ihr Teil 1 empfiehlt in der Fassung 2026-01 für RSA Schlüssel mit mindestens 3000 Bit ${S('bsi-tr02102', 'keylength')}. RSA-2048 genügt dem nicht mehr. Statt auf längere RSA-Schlüssel setzt die TI auf ECC, das mit deutlich kürzeren Schlüsseln eine vergleichbare Sicherheit erreicht.</p>
 ${GUT(`<p>Bei Krypto-Anforderungen prüft man drei Fragen: Werden nur die in gemSpec_Krypt erlaubten Verfahren genutzt? Wo liegen die privaten Schlüssel (HSM, Karte, Software)? Und wer kann sie wann nutzen? Schlüsselerzeugung, HSM-Rollen und das Vier-Augen-Prinzip sind typische Nachweise im Sicherheitsgutachten.</p>`)}
@@ -60,7 +60,7 @@ Welche Verfahren in der TI erlaubt sind, steht in der Krypto-Spezifikation der g
     { q: 'Warum reicht ein Hash allein nicht gegen Manipulation durch Angreifer?', a: ['Weil Hashes zu lang sind', 'Weil der Angreifer den Hash nach der Änderung einfach neu berechnen kann', 'Weil Hashes verschlüsselt sind'], c: 1, e: 'Erst mit Schlüssel (MAC) oder Signatur wird daraus ein Schutz gegen Angreifer.' },
     { q: 'Was ist bei mutual TLS anders als bei normalem TLS?', a: ['Es wird nicht verschlüsselt', 'Auch der Client weist sich mit einem Zertifikat aus', 'Es funktioniert nur mit RSA'], c: 1, e: 'Beide Seiten authentisieren sich mit Zertifikaten.' }
   ],
-  sources: ['spec-krypt', 'bsi-tr02102', 'keylength', 'eidas']
+  sources: ['spec-egk-objsys-471', 'spec-krypt', 'bsi-tr02102', 'keylength', 'eidas']
 });
 
 TI.module({
@@ -141,7 +141,7 @@ TI.module({
   html: `
 <p class="memo">Kryptografie und Zertifikate sind Werkzeuge. Ob sie richtig eingesetzt werden, entscheidet die Organisation: Wer ist verantwortlich, wie werden Risiken bewertet, und wie wird geprüft, ob Maßnahmen wirken? Genau darauf schaut ein Sicherheitsgutachten.</p>
 <h2>Ein Managementsystem für Sicherheit</h2>
-<p>Ein Managementsystem für Informationssicherheit (ISMS) umfasst die Regeln, Rollen und Abläufe, mit denen eine Organisation ihre Informationssicherheit steuert. Bekannte Rahmenwerke sind die internationale Norm ISO/IEC 27001 und der IT-Grundschutz des BSI. ${U('Beide verstehen Sicherheit als Kreislauf aus Planen, Umsetzen, Prüfen und Verbessern.', 'Lehrbuchwissen (Plan-Do-Check-Act). ISO/IEC 27001 und die BSI-Standards 200-1 und 200-2 wurden für diese Lernwelt nicht im Original geprüft.')}</p>
+<p>Ein Managementsystem für Informationssicherheit (ISMS) umfasst die Regeln, Rollen und Abläufe, mit denen eine Organisation ihre Informationssicherheit steuert. Bekannte Rahmenwerke sind die internationale Norm ISO/IEC 27001 und der IT-Grundschutz des BSI. Beide verstehen Sicherheit als laufenden Prozess. Der BSI-Standard 200-1 beschreibt ihn als Kreislauf aus Planen, Umsetzen, Prüfen und Verbessern (PDCA). ISO/IEC 27001 nennt dieses Modell laut BSI nicht mehr ausdrücklich, die Abläufe lassen sich aber weiter danach ordnen ${S('bsi-200-1')}.</p>
 <ol class="steps">
 <li><b>Planen:</b> Geltungsbereich festlegen, Werte und ihren Schutzbedarf bestimmen, Risiken bewerten, Maßnahmen auswählen.</li>
 <li><b>Umsetzen:</b> Maßnahmen einführen, Verantwortliche benennen, Mitarbeitende schulen.</li>
@@ -150,7 +150,7 @@ TI.module({
 </ol>
 <h2>Schutzbedarf, Risiko, Restrisiko</h2>
 <div class="cards">
-<div class="card"><h4>Schutzbedarf</h4><p>Wie schlimm wäre es, wenn Vertraulichkeit, Integrität oder Verfügbarkeit verletzt würden? ${U('Der IT-Grundschutz unterscheidet dafür die Kategorien normal, hoch und sehr hoch.', 'Aus dem BSI-Standard 200-2 bekannt. Das Original konnte für diese Lernwelt nicht abgerufen werden.')}</p></div>
+<div class="card"><h4>Schutzbedarf</h4><p>Wie schlimm wäre es, wenn Vertraulichkeit, Integrität oder Verfügbarkeit verletzt würden? Der IT-Grundschutz unterscheidet dafür die Kategorien normal, hoch und sehr hoch ${S('bsi-200-2')}.</p></div>
 <div class="card"><h4>Risiko</h4><p>Verbindet die Höhe eines möglichen Schadens mit der Wahrscheinlichkeit, dass er eintritt. Eine Maßnahme senkt die Wahrscheinlichkeit, den Schaden oder beides.</p></div>
 <div class="card"><h4>Restrisiko</h4><p>Was nach allen Maßnahmen bleibt. Es verschwindet nie ganz. Die Leitung muss es kennen und bewusst tragen.</p></div>
 </div>
@@ -195,5 +195,5 @@ Zum Schluss zwei Fragen, die dich durch jedes Gutachten begleiten: Ist es richti
     { q: 'Was ist ein Restrisiko?', a: ['Ein Risiko, das noch nicht bewertet wurde', 'Das Risiko, das nach allen Maßnahmen bleibt und bewusst getragen werden muss', 'Jedes Risiko unter einem Prozent'], c: 1, e: 'Keine Maßnahme senkt ein Risiko auf null.' },
     { q: 'Wogegen wird ein Konnektor nach Common Criteria geprüft?', a: ['Gegen ein Schutzprofil', 'Gegen den C5-Katalog', 'Gegen die ISO/IEC 27001'], c: 0, e: 'Das BSI hat Schutzprofile unter anderem für Konnektor, Kartenterminals und Kartenbetriebssystem herausgegeben.' }
   ],
-  sources: ['rl-pruefsicheig', 'bsi-c5-intro', 'bsi-pp-ehealth', 'spec-kon', 'sgbv-393']
+  sources: ['bsi-200-1', 'bsi-200-2', 'rl-pruefsicheig', 'bsi-c5-intro', 'bsi-pp-ehealth', 'spec-kon', 'sgbv-393']
 });

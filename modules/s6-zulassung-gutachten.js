@@ -291,7 +291,7 @@ TI.module({
 <div class="card"><h4>Teil 3: Hintergrundsysteme</h4><p>Zusätzlich nötig, sobald die App mit einem Backend spricht, weil sich ihre Sicherheit sonst nicht beurteilen lässt ${S('bsi-tr03161-faq')}.</p></div>
 </div>
 <p>Welche Fassung jedes Teils gerade gilt, steht auf der Seite des BSI zur TR-03161 ${S('bsi-tr03161')}.</p>
-${DEEP('Prüfaspekte für mobile Apps', `<p>Teil 1 gliedert die Anforderungen in Prüfaspekte mit eigenen Kürzeln. ${U('Die folgende Übersicht stammt aus älteren Fassungen und den FAQ des BSI. In der aktuellen Fassung können Zuschnitt und Kürzel abweichen.', 'Der Volltext der aktuellen Fassung konnte nicht ausgewertet werden.')}</p>
+${DEEP('Prüfaspekte für mobile Apps', `<p>Teil 1 gliedert die Anforderungen in Prüfaspekte mit eigenen Kürzeln. ${U('Die folgende Übersicht entspricht Version 2.0 und den FAQ des BSI. In der aktuellen Version 3.0 (09.10.2024) können Zuschnitt und Kürzel abweichen.', 'Der Volltext der aktuellen Fassung konnte nicht ausgewertet werden.')}</p>
 <div class="tw"><table>
 <tr><th>Prüfaspekt</th><th>Kürzel</th></tr>
 <tr><td>Anwendungszweck</td><td>O.Purp</td></tr>

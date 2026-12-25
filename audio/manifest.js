@@ -2,6 +2,7 @@
 window.TIW_AUDIO = {
  "voice": "Felix Brandt",
  "files": {
+  "bc-vergleich": "audio/bc-vergleich.mp3",
   "komp-aks": "audio/komp-aks.mp3",
   "komp-bc": "audio/komp-bc.mp3",
   "komp-egk": "audio/komp-egk.mp3",

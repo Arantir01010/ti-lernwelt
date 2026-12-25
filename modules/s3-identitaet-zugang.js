@@ -106,7 +106,7 @@ ${BOX(`<ul>
 <li>Wer ein Token annimmt, prüft Signatur, Aussteller, Gültigkeitsdauer und ob es für ihn bestimmt ist.</li>
 <li>Ein einfaches Token kann jeder benutzen, der es hat. <b>DPoP</b> bindet ein Token an einen Schlüssel des Clients, ein gestohlenes Token allein reicht dann nicht. ZETA nutzt das für sein Zugriffstoken, mehr dazu im Modul ${ML('zerotrust', 'Zero Trust und ZETA')} ${S('spec-zeta')}.</li>
 </ul>`, 'Tokens in fünf Sätzen')}
-<p>Wie sich Versicherte bei der Einrichtung erstmals ausweisen, regelt jede Kasse im Rahmen der Vorgaben. ${U('Üblich sind der Online-Ausweis (eID) und die eGK mit PIN.', 'Identifizierungsverfahren wurden nicht gegen die aktuelle Spezifikation geprüft. Zulässige Verfahren in gemSpec_IDP_Sek und den Vorgaben zur Identifikation nachlesen.')}</p>
+<p>Wie sich Versicherte bei der Einrichtung erstmals ausweisen, regelt jede Kasse im Rahmen der Vorgaben. Mindestens anbieten muss der Identitätsdienst drei Wege: den Online-Ausweis, die eGK mit PIN und die Identitätsdaten (PID) aus der EUDI-Wallet (A_22865-02) ${S('spec-idp-sek-340')}.</p>
 <h2>Was kommt</h2>
 <p>Laut Roadmap bringt gID 3.0.1 die <b>EUDI-Wallet als Identmittel</b> (Entwicklung, 2027 H1). gID 3.0.2 soll die Wallet als Versicherungsnachweis nutzen (Discovery), gID 3.0.3 ist noch offen ${S('rm-q4-26', 'rm-q4-26-pdf')}. Mit PoPP 2.0 soll die GesundheitsID zusätzlich zur eGK als Nachweis in der Fernversorgung dienen ${S('rm-q4-26')}.</p>
 ${ZUL([
@@ -127,7 +127,7 @@ Im Gutachten liegt der Fokus auf der Ersteinrichtung, der Gerätebindung und der
     { q: 'Was ändert sich am 01.01.2027?', a: ['Die eGK wird abgeschafft', 'Die digitale Identität dient auch als Versicherungsnachweis', 'Die GesundheitsID wird Pflicht für alle'], c: 1, e: 'Sie dient dann in gleicher Weise wie die eGK.' },
     { q: 'Ein Angreifer fängt beim Login den Autorisierungscode ab. Warum kann er ihn nicht einlösen?', a: ['Weil der Code verschlüsselt ist', 'Weil beim Einlösen das Geheimnis vorgelegt werden muss, dessen Hash vorher mitgeschickt wurde (PKCE)', 'Weil der Code nur eine Sekunde gilt'], c: 1, e: 'PKCE bindet den Code an den, der die Anmeldung gestartet hat.' }
   ],
-  sources: ['sgbv-291', 'sgbv-336', 'gid-blick', 'spec-idp', 'zul-idp', 'rm-q4-26', 'rm-q4-26-pdf', 'spec-zeta', 'eb-spec-idp-fd-2-2-0']
+  sources: ['spec-idp-sek-340', 'sgbv-291', 'sgbv-336', 'gid-blick', 'spec-idp', 'zul-idp', 'rm-q4-26', 'rm-q4-26-pdf', 'spec-zeta', 'eb-spec-idp-fd-2-2-0']
 });
 
 TI.module({
