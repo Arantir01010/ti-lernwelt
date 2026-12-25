@@ -127,12 +127,14 @@ Im Index steht je Abschnitt eine Zeichenkette `NUMMER:SSTAV …`: SS das Datenst
 Ohne Aufnahmen liest die Sprachausgabe des Browsers vor. Für professionelle Stimmen:
 
 1. Sprechertexte prüfen: `node tools/export-narration.mjs` (schreibt `narration/`).
-2. Audio erzeugen (verbraucht ElevenLabs-Guthaben, rund 34.000 Zeichen für alle Module):
+2. Audio erzeugen (verbraucht ElevenLabs-Guthaben, rund 42.000 Zeichen für alle Module):
    ```
    ELEVENLABS_API_KEY=… ELEVENLABS_VOICE_ID=… VOICE_NAME="Name der Stimme" node tools/generate-audio.mjs
    ```
    Einzelne Module: Modul-IDs anhängen. `--force` überschreibt vorhandene Dateien.
 3. Die Seite spielt `audio/<modul-id>.mp3` automatisch ab, sobald sie in `audio/manifest.js` steht.
+
+Die Bausteine der Landkarte haben eigene, kurze Texte (`TI.sprechtexte` in `data/zusammenfassungen.js`). Ihre Aufnahmen liegen als `audio/komp-<baustein>.mp3` bei. Wer einen dieser Texte ändert, muss die passende Aufnahme neu erzeugen.
 
 Der API-Schlüssel gehört niemals in den Quellcode oder ins Repository (`.gitignore` schließt `.env` aus). Im Browser wird kein Schlüssel verwendet.
 

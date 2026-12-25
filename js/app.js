@@ -114,7 +114,7 @@
       ['#roadmap', 'calendar', 'Roadmap', R.stand ? `Planung der gematik laut OneRoadmap, Stand ${R.stand}.` : 'Planung der gematik als Zeitleiste.'],
       ['#glossar', 'book', 'Glossar', `${TI.glossary.length} Begriffe und Abkürzungen von A bis Z.`],
       ['#quellen', 'doc', 'Quellen', `${SRC_IDS.length} Quellen mit Version und Stand.`],
-      ['#sprecher', 'speaker', 'Sprechertexte', 'Jedes Modul zum Anhören oder Nachlesen.']
+      ['#sprecher', 'speaker', 'Sprechertexte', 'Bausteine und Module zum Anhören oder Nachlesen.']
     ].filter(Boolean);
     // Raster mit vier Spalten, auf dem Tablet zwei: Bei 3, 7, 11 … Kacheln wird die erste breit, damit keine Kachel allein steht.
     const wideFirst = tools.length % 4 === 3;
@@ -324,13 +324,15 @@
     if (focus) { const el = $('#src-' + focus); if (el) { requestAnimationFrame(() => { el.scrollIntoView({ block: 'center' }); el.classList.add('focus'); setTimeout(() => el.classList.remove('focus'), 2600); }); } }
   };
   V.sprecher = () => {
-    const A = window.TIW_AUDIO || { files: {} };
+    const A = window.TIW_AUDIO || { files: {} }, komp = Object.keys(TI.sprech).filter(k => TI.ebenen[k]);
     main.innerHTML = `<div class="wrap page">
-      <header class="page-h"><p class="eyebrow">Sprecher</p><h1>Sprechertexte</h1><p class="lead">Jedes Modul hat einen Sprechertext. Ohne Aufnahmen liest die Sprachausgabe deines Browsers vor. Liegen vorproduzierte Dateien unter <code>audio/</code>, spielt die Seite diese automatisch ab.</p></header>
+      <header class="page-h"><p class="eyebrow">Sprecher</p><h1>Sprechertexte</h1><p class="lead">Jedes Modul und die wichtigsten Bausteine der Landkarte haben einen Sprechertext. Wo „Aufnahme“ steht, hörst du eine fertige, mit KI erzeugte Sprecherstimme. Sonst liest die Sprachausgabe deines Browsers vor.</p></header>
       <div class="actions"><button class="btn small sec" id="dlall" type="button">${I('download')} Alle Texte herunterladen</button></div>
+      ${komp.length ? `<h2>Bausteine der Landkarte</h2>${komp.map(k => `<div class="narr-h"><h3>${esc(TI.ebenen[k].title)}</h3><span>${A.files['komp-' + k] ? '<span class="chip g">Aufnahme</span> ' : ''}<button class="btn small sec" data-komp="${k}" type="button">${I('play')} Anhören</button></span></div><div class="narr">${esc(TI.sprech[k])}</div>`).join('')}<h2>Module des Lernpfads</h2>` : ''}
       ${ORD.filter(m => m.narration).map(m => `<div class="narr-h"><h3>${esc(m.title)}</h3><span>${A.files[m.id] ? '<span class="chip g">Aufnahme</span> ' : ''}<button class="btn small sec" data-say="${m.id}" type="button">${I('play')} Anhören</button></span></div><div class="narr">${esc(m.narration)}</div>`).join('')}
     </div>`;
     $$('[data-say]').forEach(b => b.onclick = () => { const m = TI.byId[b.dataset.say]; TTS.open(m.id, m.title, m.narration); });
+    $$('[data-komp]').forEach(b => b.onclick = () => { const k = b.dataset.komp; TTS.open('komp-' + k, TI.ebenen[k].title, TI.sprech[k]); });
     $('#dlall').onclick = () => download('sprechertexte.txt', ORD.filter(m => m.narration).map(m => `### ${m.id} – ${m.title}\n\n${m.narration}\n`).join('\n'));
   };
 

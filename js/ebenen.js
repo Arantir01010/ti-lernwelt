@@ -882,7 +882,7 @@ window.EBENEN = (function () {
         const open = s.classList.toggle('clamp') === false;
         b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.textContent = open ? 'Weniger anzeigen' : 'Weiterlesen';
         tidy();
-      } else if (act === 'say') { const e = E(S.k); if (window.TTS) TTS.open('komp-' + S.k, e.title, e.summary); }
+      } else if (act === 'say') { const e = E(S.k); if (window.TTS) TTS.open('komp-' + S.k, e.title, TI.sprech[S.k] || e.summary); }
       else if (act === 'scen') { const s = b.dataset.scen; nav(''); setTimeout(() => { if (S.api && S.api.scen) S.api.scen(s); }, reduced() ? 0 : 300); }
       else if (act === 'mode' && S.innen) S.innen.mode(b.dataset.m);
     });
