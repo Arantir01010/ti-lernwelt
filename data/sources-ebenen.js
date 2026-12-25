@@ -81,3 +81,15 @@ TI.sourcesAll({
   'bsi-tr03161-1': { g: 'Bundesamt für Sicherheit in der Informationstechnik (BSI)', t: 'BSI TR-03161 Teil 1 – Mobile Anwendungen, Kapitel 3.1 Prüfaspekte', p: 'BSI', u: 'https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Publikationen/TechnischeRichtlinien/TR03161/BSI-TR-03161-1.pdf?__blob=publicationFile', v: 'Version 3.0', k: 'primär' },
   'bt-21-7319': { g: 'Gesetze und Verordnungen', t: 'Antwort der Bundesregierung zur EUDI-Wallet, Drucksache 21/7319', p: 'Deutscher Bundestag', u: 'https://dserver.bundestag.de/btd/21/073/2107319.pdf', v: '21.07.2026', k: 'primär' }
 });
+/* Ergänzt am 25.12.2026: Belege für geklärte offene Punkte der Landkarte */
+TI.sourcesAll({
+  'e2-egk-opt': { g: 'gematik: Spezifikationen und Konzepte', t: 'gemSpec_eGK_Opt – Äußere Gestaltung der eGK (Card-G2-A_2883, Card-G2-A_2258)', p: 'gematik', u: 'https://gemspec.gematik.de/docs/gemSpec/gemSpec_eGK_Opt/latest/', v: 'V3.10.0, 02.10.2019', k: 'primär' },
+  'e2-can': { g: 'gematik: Spezifikationen und Konzepte', t: 'gemSpec_CAN_TI – Card Access Number', p: 'gematik', u: 'https://gemspec.gematik.de/docs/gemSpec/gemSpec_CAN_TI/latest/', v: 'V1.0.1, 30.05.2013', k: 'primär' },
+  'e2-cardlink': { g: 'gematik: Spezifikationen und Konzepte', t: 'gemSpec_eHealth-CardLink – Kapitel 2.1', p: 'gematik', u: 'https://gemspec.gematik.de/docs/gemSpec/gemSpec_eHealth-CardLink/latest/', v: 'V1.0.0, 19.03.2024', k: 'primär' },
+  'e2-betr': { g: 'gematik: Spezifikationen und Konzepte', t: 'gemKPT_Betr – Betriebskonzept, Kapitel 3.3.2.1.3 und 3.4.5', p: 'gematik', u: 'https://gemspec.gematik.de/docs/gemKPT/gemKPT_Betr/latest/', v: 'V3.71.0, 21.12.2026', k: 'primär' },
+  'eb-kpt-erp-fdv-26': { g: 'gematik: Spezifikationen und Konzepte', t: 'gemSpec_eRp_FdV – Versionshistorie (E-Rezept in Kassen-Apps)', p: 'gematik', u: 'https://gemspec.gematik.de/docs/gemSpec/gemSpec_eRp_FdV/latest/', v: 'V2.6.0, 29.04.2026', k: 'primär' },
+  'e2-sgbv-340': { g: 'Gesetze und Verordnungen', t: '§ 340 SGB V (Ausgabe von Heilberufsausweisen und SMC-B)', p: 'Bundesministerium der Justiz und für Verbraucherschutz', u: 'https://www.gesetze-im-internet.de/sgb_5/__340.html', v: 'abgerufen im Dezember 2026', k: 'primär' },
+  'e2-sgbv-357': { g: 'Gesetze und Verordnungen', t: '§ 357 SGB V (Hinweise auf Vorsorgevollmacht und Patientenverfügung)', p: 'Bundesministerium der Justiz und für Verbraucherschutz', u: 'https://www.gesetze-im-internet.de/sgb_5/__357.html', v: 'abgerufen im Dezember 2026', k: 'primär' },
+  'e2-sgbv-358': { g: 'Gesetze und Verordnungen', t: '§ 358 SGB V (Notfalldaten, Patientenkurzakte, Medikationsplan)', p: 'Bundesministerium der Justiz und für Verbraucherschutz', u: 'https://www.gesetze-im-internet.de/sgb_5/__358.html', v: 'abgerufen im Dezember 2026', k: 'primär' },
+  'e2-baek-eau': { g: 'Weitere Quellen zur Landkarte', t: 'Elektronische Arbeitsunfähigkeitsbescheinigung', p: 'Bundesärztekammer', u: 'https://www.bundesaerztekammer.de/themen/aerzte/digitalisierung/digitale-anwendungen/telematikinfrastruktur/eau', v: 'abgerufen im Dezember 2026', k: 'primär' }
+});

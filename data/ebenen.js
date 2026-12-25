@@ -83,11 +83,13 @@ TI.ebene({
    "id": "erp-app",
    "n": "E-Rezept-App",
    "sub": "Frontend für E-Rezepte",
-   "d": "Die E-Rezept-App ist das E-Rezept-Frontend der Versicherten. Sie ruft E-Rezepte beim E-Rezept-Fachdienst ab und kann ein Rezept als 2D-Code anzeigen. Für den Zugriff braucht sie ein gültiges ACCESS_TOKEN, eine Zugangsberechtigung, die sie nach der Anmeldung am IDP-Dienst erhält.",
+   "d": "Die E-Rezept-App ist das E-Rezept-Frontend der Versicherten. Sie ruft E-Rezepte beim E-Rezept-Fachdienst ab und kann ein Rezept als 2D-Code anzeigen. Für den Zugriff braucht sie ein gültiges ACCESS_TOKEN, eine Zugangsberechtigung, die sie nach der Anmeldung am IDP-Dienst erhält. Entwickeln und bereitstellen muss sie die gematik (§ 360 Abs. 10 SGB V). Auch Krankenkassen dürfen die Funktion in ihrer App anbieten, wenn das BSI das externe Sicherheitsgutachten bestätigt hat.",
    "src": [
     "eb-spec-erp-fdv-2-6-0",
     "eb-prodt-erp-fdv-1-0-0",
-    "eb-spec-idp-frontend-2-0-0"
+    "eb-spec-idp-frontend-2-0-0",
+    "sgbv-360",
+    "eb-kpt-erp-fdv-26"
    ],
    "links": [
     "login",
@@ -259,9 +261,7 @@ TI.ebene({
    ]
   }
  ],
- "open": [
-  "Wer die E-Rezept-App anbietet, regelt gemSpec_eRp_FdV nicht. Die Versionshistorie erwähnt die Umsetzung der E-Rezept-Funktion in Kassen-Apps."
- ]
+ "open": []
 });
 TI.ebene({
  "node": "egk",
@@ -296,10 +296,12 @@ TI.ebene({
    "id": "chip",
    "n": "Chip und Betriebssystem",
    "sub": "COS, Objektsystem, Kontakt und NFC",
-   "d": "Auf dem Chip läuft ein Kartenbetriebssystem (COS) nach Vorgabe der gematik. Darauf liegt das Objektsystem aus Ordnern (DF), Dateien (EF), Schlüsseln und PINs. Die Karte hat eine kontaktlose Schnittstelle, und der Kartenherausgeber kann sie später online verwalten.",
+   "d": "Auf dem Chip läuft ein Kartenbetriebssystem (COS) nach Vorgabe der gematik. Darauf liegt das Objektsystem aus Ordnern (DF), Dateien (EF), Schlüsseln und PINs. Die Karte hat eine kontaktlose Schnittstelle, und der Kartenherausgeber kann sie später online verwalten. Für das kontaktlose Lesen braucht man die CAN, eine Nummer, die auf der Vorderseite der Karte aufgedruckt ist.",
    "src": [
     "eb-spec-egk-objsys-g2-1-4-7-1",
-    "eb-prodt-egk-objsys-g2-1-4-7-0-0"
+    "eb-prodt-egk-objsys-g2-1-4-7-0-0",
+    "e2-egk-opt",
+    "e2-can"
    ],
    "links": [
     "vsd",
@@ -433,10 +435,12 @@ TI.ebene({
    "id": "apps",
    "n": "Weitere Anwendungen",
    "sub": "Notfalldaten, Erklärungen, AMTS, QES",
-   "d": "Unter DF.HCA gibt es eigene Ordner für Notfalldaten (DF.NFD), persönliche Erklärungen (DF.DPE) und Daten zur Arzneimitteltherapiesicherheit (DF.AMTS), dazu beschreibt die Spezifikation eine Signaturanwendung DF.QES. Freigeschaltet werden die Anwendungen über PIN-Objekte, die auf die PIN der versicherten Person verweisen. Für Notfalldaten und persönliche Erklärungen ist diese PIN-Abfrage ab Werk ausgeschaltet.",
+   "d": "Unter DF.HCA gibt es eigene Ordner für Notfalldaten (DF.NFD), persönliche Erklärungen (DF.DPE) und Daten zur Arzneimitteltherapiesicherheit (DF.AMTS), dazu beschreibt die Spezifikation eine Signaturanwendung DF.QES. Freigeschaltet werden die Anwendungen über PIN-Objekte, die auf die PIN der versicherten Person verweisen. Für Notfalldaten und persönliche Erklärungen ist diese PIN-Abfrage ab Werk ausgeschaltet. Der Medikationsplan zieht nach § 358 SGB V in die ePA um: Er wird dort gepflegt und auf der Karte gelöscht. Hinweise auf Vorsorgevollmacht und Patientenverfügung sollen nach § 357 SGB V nach einer Frist ebenfalls in die ePA wechseln. Für Notfalldaten sieht § 358 weiter die Karte vor, lesbar auch ohne Netz.",
    "src": [
     "eb-spec-egk-objsys-g2-1-4-7-1",
-    "eb-prodt-egk-objsys-g2-1-4-7-0-0"
+    "eb-prodt-egk-objsys-g2-1-4-7-0-0",
+    "e2-sgbv-357",
+    "e2-sgbv-358"
    ],
    "links": [],
    "mod": "weitere",
@@ -462,9 +466,7 @@ TI.ebene({
   }
  ],
  "open": [
-  "Nicht in einer Quelle geprüft: dass die CAN auf die Karte aufgedruckt ist. Deshalb steht es nicht im Text.",
-  "Nicht geprüft: ob Notfalldaten, persönliche Erklärungen und Medikationsplan künftig noch auf der eGK gespeichert werden. Der ePA-Leitfaden sagt nur, dass der eMP nur noch gelesen und durch den digital gestützten Medikationsprozess (dgMP) ersetzt wird.",
-  "gemSpec_eGK_Fach_VSDM (1.2.1) beschreibt das Online-Update der Karte aus VSDM 1. Dass die Karte mit VSDM 2.0 nicht mehr aktualisiert wird, steht in gemSpec_VSDM_2 (1.5.0). Nicht geprüft: wie lange beide Verfahren nebeneinander laufen."
+  "Wie lange die Karte noch per VSDM 1 aktualisiert wird, hat keinen festen Kalendertermin: gemSpec_VSDM_2 (Kapitel 6.10.3) plant einen Parallelbetrieb von VSDM 1 und VSDM 2. Acht Monate nach Beginn der kontrollierten Inbetriebnahme sollen die alten Fachdienste abgeschaltet werden. Wann diese beginnt, wird laut Spezifikation später festgelegt."
  ]
 });
 TI.ebene({
@@ -505,9 +507,10 @@ TI.ebene({
    "id": "abruf",
    "n": "E-Rezept-Abruf",
    "sub": "per Token oder per eGK",
-   "d": "Das E-Rezept-Token enthält die Kennung eines E-Rezepts und einen Zugriffscode (AccessCode). Damit ruft das AVS das Rezept ab und erhält ein Geheimnis (Secret) für die weiteren Schritte. Mit der eGK liest es zuerst die Versichertendaten samt Prüfungsnachweis der Onlineprüfung über den Konnektor und fragt dann die E-Rezepte der Person ab. Statt des Prüfungsnachweises kann auch ein PoPP-Token dienen. Deshalb steht A_22435 im Leitfaden 1.14.0 zweimal: ohne Endung im Abschnitt VSDM für den Abruf mit Prüfungsnachweis und als A_22435-02 im Abschnitt PoPP für den Abruf mit PoPP-Token.",
+   "d": "Das E-Rezept-Token enthält die Kennung eines E-Rezepts und einen Zugriffscode (AccessCode). Damit ruft das AVS das Rezept ab und erhält ein Geheimnis (Secret) für die weiteren Schritte. Mit der eGK liest es zuerst die Versichertendaten samt Prüfungsnachweis der Onlineprüfung über den Konnektor und fragt dann die E-Rezepte der Person ab. Statt des Prüfungsnachweises kann auch ein PoPP-Token dienen. Deshalb steht A_22435 im Leitfaden 1.14.0 zweimal: ohne Endung im Abschnitt VSDM für den Abruf mit Prüfungsnachweis und als A_22435-02 im Abschnitt PoPP für den Abruf mit PoPP-Token. Beim eHealth-CardLink hält die versicherte Person ihre eGK an das eigene Smartphone. Der CardLink-Dienst verbindet die Karte mit dem Konnektor, dort entsteht der Prüfungsnachweis ohne PIN. Kontaktlos ist dafür die CAN nötig.",
    "src": [
-    "eb-ilf-ps-erp-1-14-0"
+    "eb-ilf-ps-erp-1-14-0",
+    "e2-cardlink"
    ],
    "links": [
     "abgabe",
@@ -635,9 +638,7 @@ TI.ebene({
    ]
   }
  ],
- "open": [
-  "Nicht geprüft: der Abruf per eGK über eHealth-CardLink (Smartphone statt Kartenterminal)."
- ]
+ "open": []
 });
 TI.ebene({
  "node": "praxis",
@@ -841,9 +842,7 @@ TI.ebene({
    ]
   }
  ],
- "open": [
-  "Offen ist, ob die eAU als Dokument eine eigene Signatur der Ärztin trägt, getrennt von der Signatur der KIM-Nachricht mit der SMC-B."
- ]
+ "open": []
 });
 TI.ebene({
  "node": "hba",
@@ -971,11 +970,12 @@ TI.ebene({
    "id": "ausgabe",
    "n": "Ausgabe und Freischaltung",
    "sub": "Kartenherausgeber, PIN-Brief",
-   "d": "Kartenherausgeber geben HBA und SMC-B aus, Karte und PIN-Brief kommen getrennt. Ein Merkblatt der gematik beschreibt das für die SMC-B von Gesundheitsämtern so: Zuerst wird die Karte im Portal des Anbieters freigeschaltet. Danach ersetzt man die Transport-PIN aus dem PIN-Brief durch eine eigene PIN mit 6 bis 8 Ziffern.",
+   "d": "Kartenherausgeber geben HBA und SMC-B aus, Karte und PIN-Brief kommen getrennt. Ein Merkblatt der gematik beschreibt das für die SMC-B von Gesundheitsämtern so: Zuerst wird die Karte im Portal des Anbieters freigeschaltet. Danach ersetzt man die Transport-PIN aus dem PIN-Brief durch eine eigene PIN mit 6 bis 8 Ziffern. Wer HBA und SMC-B für die Heilberufe und ihre Einrichtungen ausgibt, bestimmen nach § 340 SGB V die Länder. Gibt es keine Regelung in Bundes- oder Landesrecht, kann die gematik Stellen bestimmen oder die Karten selbst ausgeben.",
    "src": [
     "eb-spec-pinpuk-ti-1-3-1",
     "eb-atik-smc-b-pdf",
-    "eb-prodt-hba-g2-1-4-8-0-0"
+    "eb-prodt-hba-g2-1-4-8-0-0",
+    "e2-sgbv-340"
    ],
    "links": [],
    "groups": [
@@ -996,9 +996,7 @@ TI.ebene({
    ]
   }
  ],
- "open": [
-  "Welche Stellen für welche Sektoren Kartenherausgeber sind, ist nur für den Öffentlichen Gesundheitsdienst (gematik) belegt."
- ]
+ "open": []
 });
 TI.ebene({
  "node": "kon",
@@ -1466,7 +1464,7 @@ TI.ebene({
   }
  ],
  "open": [
-  "Die optionale Anbindung von Cloud-Primärsystemen (z. B. A_28377, A_26391, A_26353) und der VSDM-Intermediär samt http-Proxy wurden nicht als eigene Teile aufgenommen."
+  "Nicht als eigene Teile gezeigt sind die optionale Anbindung von Cloud-Primärsystemen (z. B. A_28377, A_26391, A_26353) und der VSDM-Intermediär samt http-Proxy. Die AFOs dazu sind im AFO-Labor erklärt."
  ]
 });
 TI.ebene({
@@ -1582,7 +1580,7 @@ TI.ebene({
    "id": "krypto",
    "n": "Basisdienste",
    "sub": "Signatur, Verschlüsselung, Zertifikate",
-   "d": "Über die Clientsystemschnittstelle bietet der Basis-Consumer kryptographische Basisdienste an. Er verschlüsselt und entschlüsselt Dokumente hybrid, erstellt nicht qualifizierte elektronische Signaturen (nonQES) und prüft Zertifikate der TI. Mit der Operation ExternalAuthenticate meldet sich eine Kasse zum Beispiel am IDP-Dienst an, etwa für E-Rezepte zu DiGA.",
+   "d": "Über die Clientsystemschnittstelle bietet der Basis-Consumer kryptographische Basisdienste an. Er verschlüsselt und entschlüsselt Dokumente hybrid, erstellt nicht qualifizierte elektronische Signaturen (nonQES) und prüft Zertifikate der TI. Mit der Operation ExternalAuthenticate meldet sich eine Kasse zum Beispiel am IDP-Dienst an, etwa für E-Rezepte zu DiGA. Mit SignPlain (A_27048-01) signiert er kurze Datenfolgen mit dem Organisationsschlüssel. Laut Versionshistorie kam die Operation dazu, damit eine Befugnis für die ePA eingestellt werden kann.",
    "src": [
     "spec-bc",
     "eb-prodt-basis-consumer-1-0-0",
@@ -1720,8 +1718,7 @@ TI.ebene({
   }
  ],
  "open": [
-  "Die Quellen widersprechen sich teilweise: gemSpec_Basis_Consumer schließt Fachanwendungen für diese Nutzergruppe aus, gemF_eRp_DiGA (Version 1.0.0 von 2024) nutzt den Basis-Consumer als Netzzugang der Kasse zu IDP-Dienst und E-Rezept-Fachdienst. Auch Version 1.13.0 (Kapitel 2) enthält diesen Satz noch. Welche Regel im Einzelfall gilt, ist offen.",
-  "Wie Kostenträger den Basis-Consumer für die ePA nutzen, ist nur angedeutet: Laut Versionshistorie von gemSpec_Basis_Consumer kam mit Version 1.10.1 die Signatur zum Einstellen einer Befugnis dazu (Abschnitt 6.2.2.2)."
+  "Die Quellen widersprechen sich teilweise: gemSpec_Basis_Consumer schließt Fachanwendungen für diese Nutzergruppe aus, gemF_eRp_DiGA (Version 1.0.0 von 2024) nutzt den Basis-Consumer als Netzzugang der Kasse zu IDP-Dienst und E-Rezept-Fachdienst. Auch Version 1.13.0 (Kapitel 2) enthält diesen Satz noch. Welche Regel im Einzelfall gilt, ist offen."
  ]
 });
 TI.ebene({
@@ -1807,7 +1804,7 @@ TI.ebene({
    "id": "karte",
    "n": "eGK-Prüfung",
    "sub": "Kartenkommandos, CV- und X.509-Prüfung",
-   "d": "Der Dienst schickt Kartenkommandos (APDUs) über eine WebSocket-Verbindung an den PoPP-Client im Primärsystem, der sie an die eGK weiterleitet, beim eHealth-Kartenterminal über den Konnektor. Er prüft die Echtheit der Karte mit ihren CV-Zertifikaten (Kartenzertifikate) und ihr Authentisierungszertifikat CH.AUT gegen die TSL (Liste vertrauenswürdiger Aussteller) und per OCSP auf Sperrung, eine PIN-Eingabe gibt es nicht. Eine eGK-Hash-Datenbank, die die Zertifikatsdienste der Kassen befüllen, ordnet CV-Zertifikate den X.509-Zertifikaten zu, vor allem für die kontaktlose Nutzung.",
+   "d": "Der Dienst schickt Kartenkommandos (APDUs) über eine WebSocket-Verbindung an den PoPP-Client im Primärsystem, der sie an die eGK weiterleitet, beim eHealth-Kartenterminal über den Konnektor. Er prüft die Echtheit der Karte mit ihren CV-Zertifikaten (Kartenzertifikate) und ihr Authentisierungszertifikat CH.AUT gegen die TSL (Liste vertrauenswürdiger Aussteller) und per OCSP auf Sperrung, eine PIN-Eingabe gibt es nicht. Kontaktlos braucht die Karte die aufgedruckte CAN für einen gesicherten Kanal (PACE). Eine eGK-Hash-Datenbank, die die Zertifikatsdienste der Kassen befüllen, ordnet CV-Zertifikate den X.509-Zertifikaten zu, vor allem für die kontaktlose Nutzung.",
    "src": [
     "spec-popp",
     "eb-prodt-popp-service-1-1-0-0",
@@ -1937,8 +1934,7 @@ TI.ebene({
   }
  ],
  "open": [
-  "Ob der PoPP-Dienst in Stufe 1 den im Konzept von 2024 angekündigten Prüfnachweis nach VSDM 1.0 für ePA und E-Rezept liefert, steht im lesbaren Teil von gemSpec_PoPP_Service 1.1.0 nicht.",
-  "PIN: Die Spezifikation erwähnt keine PIN. Die Aussage, dass keine PIN eingegeben wird, stammt aus gemKPT_PoPP 1.0.0 (Kap. 4). Kontaktlos braucht die eGK laut Konzept die CAN (Zugangsnummer auf der Karte) für das PACE-Protokoll; Nicht geprüft: wie das in Stufe 1 am Kartenterminal gelöst ist."
+  "Das Konzept gemKPT_PoPP (Kapitel 4.1.1) kündigt an, dass der Dienst für die Übergangszeit auch einen Prüfnachweis nach VSDM 1 für ePA und E-Rezept liefert. In der Spezifikation gemSpec_PoPP_Service 1.1.0 kommt dieser Nachweis nicht vor. Ob es ihn geben wird, ist damit offen."
  ]
 });
 TI.ebene({
@@ -1986,7 +1982,7 @@ TI.ebene({
    "id": "ldap",
    "n": "LDAP-Verzeichnis",
    "sub": "Suche per LDAP über TLS",
-   "d": "Das LDAP-Verzeichnis hält die Basisdaten von Einrichtungen und Leistungserbringern mit ihren Zertifikaten sowie Fachdaten wie KIM-Adressen. Clients suchen darin über die Schnittstelle I_Directory_Query mit LDAP Version 3, und zwar nur über eine TLS-gesicherte Verbindung (LDAPS).",
+   "d": "Das LDAP-Verzeichnis hält die Basisdaten von Einrichtungen und Leistungserbringern mit ihren Zertifikaten sowie Fachdaten wie KIM-Adressen. Clients suchen darin über die Schnittstelle I_Directory_Query mit LDAP Version 3, und zwar nur über eine TLS-gesicherte Verbindung (LDAPS). Personen stehen dort mit einem eigenen Eintrag zu ihrem HBA, etwa mit Vorname, Nachname und Titel.",
    "src": [
     "eb-spec-vzd-1-20-0"
    ],
@@ -2135,7 +2131,6 @@ TI.ebene({
   }
  ],
  "open": [
-  "Dass das LDAP-Verzeichnis auch Einträge für Personen enthält, ist nur indirekt belegt: KOM-LE-A_2022-02 nennt Verschlüsselungszertifikate von Leistungserbringern (C.HP.ENC) aus dem Verzeichnis. Das FHIR-Directory hat ausdrücklich Einträge für Personen (Practitioner).",
   "Die Merkmale ML-123485, ML-123874, ML-123881 und ML-136887 stehen nicht im Produkttypsteckbrief. Ein Prüfverfahren ist deshalb nicht angegeben."
  ]
 });
@@ -2202,9 +2197,10 @@ TI.ebene({
    "id": "reg",
    "n": "Registrierung",
    "sub": "Teilnehmer aufnehmen und löschen",
-   "d": "Fachdienste und sektorale IdPs werden in einem organisatorischen Prozess registriert, in den die gematik eingebunden ist. Dabei werden der Signaturschlüssel des Teilnehmers sowie erlaubte Scopes, Claims und Redirect-URIs hinterlegt. Gelöschte Teilnehmer liefert der Federation Master nicht mehr aus.",
+   "d": "Fachdienste und sektorale IdPs werden in einem organisatorischen Prozess registriert, in den die gematik eingebunden ist. Dabei werden der Signaturschlüssel des Teilnehmers sowie erlaubte Scopes, Claims und Redirect-URIs hinterlegt. Gelöschte Teilnehmer liefert der Federation Master nicht mehr aus. Den Anbieter des Federation Master beauftragt die gematik, eine Anbieterzulassung wie bei den IdPs der Kassen ist dafür nicht vorgesehen.",
    "src": [
-    "eb-spec-idp-fedmaster-1-4-3"
+    "eb-spec-idp-fedmaster-1-4-3",
+    "e2-betr"
    ],
    "links": [
     "fetch",
@@ -2335,7 +2331,7 @@ TI.ebene({
   }
  ],
  "open": [
-  "Nicht belegt ist, wer den Federation Master betreibt. Die Spezifikation spricht nur vom „Anbieter des Federation Master“."
+  "Welche Firma den Federation Master im Auftrag der gematik betreibt, nennen die Dokumente der gematik nicht."
  ]
 });
 TI.ebene({
@@ -2580,8 +2576,9 @@ TI.ebene({
 TI.ebene({
  "node": "zeta",
  "title": "ZETA-Guard",
- "summary": "Der ZETA-Guard schützt einen Dienst der TI 2.0 nach dem Zero-Trust-Prinzip: Ein Zugriff gilt nicht als vertrauenswürdig, nur weil er aus einem bestimmten Netz kommt. Er besteht aus einem Policy Enforcement Point (PEP, setzt Entscheidungen durch), einem Policy Decision Point (PDP, trifft Entscheidungen) mit Autorisierungsserver und Policy Engine sowie Betriebsteilen wie Telemetrie und HSM-Proxy. Jeder TI-2.0-Dienst hat einen eigenen Guard, den der Anbieter des Dienstes betreibt. Gegenstück im Primärsystem oder in einer App ist der ZETA-Client.",
+ "summary": "Der ZETA-Guard schützt einen Dienst der TI 2.0 nach dem Zero-Trust-Prinzip: Ein Zugriff gilt nicht als vertrauenswürdig, nur weil er aus einem bestimmten Netz kommt. Er besteht aus einem Policy Enforcement Point (PEP, setzt Entscheidungen durch), einem Policy Decision Point (PDP, trifft Entscheidungen) mit Autorisierungsserver und Policy Engine sowie Betriebsteilen wie Telemetrie und HSM-Proxy. Jeder TI-2.0-Dienst hat einen eigenen Guard, den der Anbieter des Dienstes betreibt. Die ersten Anwendungen sind laut Roadmap VSDM 2.0 und PoPP mit eGK. Gegenstück im Primärsystem oder in einer App ist der ZETA-Client.",
  "src": [
+  "rm-q4-26-pdf",
   "spec-zeta"
  ],
  "ext": [
@@ -2621,9 +2618,10 @@ TI.ebene({
    "id": "client",
    "n": "ZETA-Client",
    "sub": "im Primärsystem oder in der App",
-   "d": "Der ZETA-Client ist ein Baustein im Primärsystem oder in einer App. Er findet den Guard über Service Discovery (Abruf von Konfigurationsdokumenten unter /.well-known), registriert das Gerät mit eigenen Schlüsseln und holt Access Token. Jede Anfrage schickt er mit Token und DPoP-Nachweis, einer Signatur, die belegt, dass er den passenden Schlüssel besitzt.",
+   "d": "Der ZETA-Client ist ein Baustein im Primärsystem oder in einer App. Er findet den Guard über Service Discovery (Abruf von Konfigurationsdokumenten unter /.well-known), registriert das Gerät mit eigenen Schlüsseln und holt Access Token. Jede Anfrage schickt er mit Token und DPoP-Nachweis, einer Signatur, die belegt, dass er den passenden Schlüssel besitzt. Auf Windows und Linux kann er den Zustand des Geräts mit dem Sicherheitschip TPM belegen. Fehlt der Chip, genügt eine rein softwarebasierte Attestierung, dann gilt ein niedrigeres Vertrauensniveau.",
    "src": [
-    "spec-zeta"
+    "spec-zeta",
+    "fl-zeta-api"
    ],
    "links": [
     "pdp",
@@ -2793,8 +2791,7 @@ TI.ebene({
   }
  ],
  "open": [
-  "Ob stationäre Primärsysteme in Stufe 1 ihren Zustand schon per TPM-Attestierung belegen müssen, ist offen. Belegt sind die Registrierung mit Attestierung für Versicherten-Clients (A_25432-01) und in Stufe 1 eine vereinfachte Prüfung mit IP-Bindung und Impossible-Travel-Prüfung.",
-  "Eine Reihenfolge, nach der ZETA zuerst vor VSDM 2.0 und PoPP und später vor ePA und E-Rezept kommt, steht in den gelesenen Teilen nicht."
+  "Der Implementierungsleitfaden (Entwurf) führt die Attestierung mit TPM noch als Vorschau, unterstützt ist die Variante ohne Sicherheitschip. Ab wann ein TPM verlangt wird, steht dort nicht."
  ]
 });
 TI.ebene({
@@ -2910,7 +2907,7 @@ TI.ebene({
    "id": "auth",
    "n": "Anmeldung und User Session",
    "sub": "Authorization Service, Access Gateway",
-   "d": "Versicherte melden sich in der ePA-App mit ihrer GesundheitsID beim sektoralen Identity Provider (IdP) an. Das Aktensystem tritt dabei als Fachdienst der Identitätsföderation auf und schickt einen Pushed Authorization Request (PAR), also eine vorab direkt übermittelte Anmeldeanfrage, an den IdP. Einrichtungen weisen sich mit ihrer Institutionskarte SMC-B über den zentralen IDP-Dienst aus, ebenso das Backend einer DiGA, danach gilt eine User Session, also eine Sitzung, die nach 20 Minuten ohne Aktivität endet.",
+   "d": "Versicherte melden sich in der ePA-App mit ihrer GesundheitsID beim sektoralen Identity Provider (IdP) an. Das Aktensystem tritt dabei als Fachdienst der Identitätsföderation auf und schickt einen Pushed Authorization Request (PAR), also eine vorab direkt übermittelte Anmeldeanfrage, an den IdP. Diese Verbindung ist per mTLS gesichert, beide Seiten weisen sich also mit einem Zertifikat aus (A_22844). Einrichtungen weisen sich mit ihrer Institutionskarte SMC-B über den zentralen IDP-Dienst aus, ebenso das Backend einer DiGA, danach gilt eine User Session, also eine Sitzung, die nach 20 Minuten ohne Aktivität endet.",
    "src": [
     "eb-spec-aktensystem-epafueralle-2-0-0",
     "eb-spec-idp-fd-2-2-0",
@@ -3090,8 +3087,7 @@ TI.ebene({
   }
  ],
  "open": [
-  "Kartenszene „Zero Trust“, Schritt 4 (Zielbild: ePA und E-Rezept folgen): Für diesen Plan wurde kein Beleg gefunden. Belegt ist nur, dass die aktuellen Steckbriefe (ePA_27 und E-Rezept_1_6_8) gemSpec_ZETA nicht in ihrer Dokumentenliste führen.",
-  "Kartenszene „App-Login mit GesundheitsID“, Schritt 3: gemSpec_IDP_FD verlangt den Pushed Authorization Request (AF_10117) und die Veröffentlichung von TLS-Client-Schlüsseln für sektorale IdPs (A_23183). Dass der PAR selbst per mTLS läuft, steht im gelesenen Teil nicht ausdrücklich. Die übrigen Schritte der Szene passen zu gemSpec_IDP_FD."
+  "Kartenszene „Zero Trust“, Schritt 4: Wann die ePA hinter einen ZETA-Guard kommt, ist offen. Die Roadmap Q4 2026 nennt VSDM 2.0 und PoPP als erste Anwendungen und die Unterstützung der Migration zur TI 2.0 für 2027/2028, für die ePA aber keinen Termin. Die Steckbriefe von ePA_27 und E-Rezept_1_6_8 führen gemSpec_ZETA nicht auf."
  ]
 });
 TI.ebene({
@@ -3411,9 +3407,10 @@ TI.ebene({
    "id": "cm",
    "n": "KIM-Clientmodul",
    "sub": "Signiert, verschlüsselt, prüft",
-   "d": "Das Clientmodul läuft in der Einrichtung zwischen Mailprogramm und KIM-Fachdienst. Für das Mailprogramm ist es ein Zwischenstück (Proxy): Es nimmt Nachrichten per SMTP an und liefert sie per POP3 aus. Beim Senden lässt es jede Nachricht über den Konnektor mit der SMC-B signieren und für die Empfänger verschlüsseln, beim Abholen entschlüsselt es sie und prüft die Signatur.",
+   "d": "Das Clientmodul läuft in der Einrichtung zwischen Mailprogramm und KIM-Fachdienst. Für das Mailprogramm ist es ein Zwischenstück (Proxy): Es nimmt Nachrichten per SMTP an und liefert sie per POP3 aus. Beim Senden lässt es jede Nachricht über den Konnektor mit der SMC-B signieren und für die Empfänger verschlüsseln, beim Abholen entschlüsselt es sie und prüft die Signatur. Ein Beispiel ist die elektronische Arbeitsunfähigkeitsbescheinigung (eAU): Die Ärztin signiert das Dokument mit ihrem HBA qualifiziert, ersatzweise mit der SMC-B, wenn der HBA ohne ihr Verschulden fehlt. Die Signatur der KIM-Nachricht kommt zusätzlich dazu.",
    "src": [
-    "spec-cm-komle"
+    "spec-cm-komle",
+    "e2-baek-eau"
    ],
    "links": [
     "mail",
@@ -3491,7 +3488,7 @@ TI.ebene({
    "id": "am",
    "n": "Account Manager",
    "sub": "Konten und Eintrag im VZD",
-   "d": "Der Account Manager verwaltet die KIM-Konten. Er prüft bei Registrierung und Abmeldung die Echtheit des Teilnehmers und seiner Angaben. Danach trägt er die KIM-Adresse mit der KIM-Version als Fachdaten in den Verzeichnisdienst ein.",
+   "d": "Der Account Manager verwaltet die KIM-Konten. Er prüft bei Registrierung und Abmeldung die Echtheit des Teilnehmers über das AUT-Zertifikat von HBA oder SMC-B, dazu Benutzername und Passwort. Danach trägt er die KIM-Adresse mit der KIM-Version als Fachdaten in den Verzeichnisdienst ein.",
    "src": [
     "eb-spec-fd-komle-1-25-0"
    ],
@@ -3522,7 +3519,7 @@ TI.ebene({
    "id": "kas",
    "n": "KAS für große Anhänge",
    "sub": "Ablage großer Nachrichten",
-   "d": "Der KOM-LE Attachment Service (KAS) speichert verschlüsselte Inhalte großer Nachrichten. Ist eine Nachricht größer als 15 MiB, verschlüsselt das Clientmodul den Inhalt, lädt ihn auf den KAS und schickt in der Nachricht nur die Angaben zum Abruf mit. Das Clientmodul des Empfängers lädt den Inhalt herunter und entschlüsselt ihn. So sind Nachrichten von mehreren hundert Megabyte möglich.",
+   "d": "Der KOM-LE Attachment Service (KAS) speichert verschlüsselte Inhalte großer Nachrichten. Ist eine Nachricht größer als 15 MiB, verschlüsselt das Clientmodul den Inhalt, lädt ihn auf den KAS und schickt in der Nachricht nur die Angaben zum Abruf mit. Das Clientmodul des Empfängers lädt den Inhalt herunter und entschlüsselt ihn. Die Obergrenze liegt im Standard bei 700 MB je Nachricht und darf nicht kleiner eingestellt werden.",
    "src": [
     "eb-spec-fd-komle-1-25-0",
     "spec-cm-komle"
@@ -3551,11 +3548,7 @@ TI.ebene({
    ]
   }
  ],
- "open": [
-  "Zur Größe: Der Mail Server lehnt Nachrichten über 21 MiB ab (A_24022-02), größere Inhalte laufen über den KAS. Laut Konfigurationstabelle in gemSpec_FD_KOMLE muss KIM 1.5 mindestens 500 MB netto unterstützen. Eine genaue Obergrenze ist im Text deshalb bewusst nicht genannt.",
-  "Ob die Prüfung der Berechtigung beim Account Manager mit SMC-B oder Telematik-ID erfolgt, steht im gelesenen Systemüberblick nicht.",
-  "Nicht in einer Quelle der gematik nachgelesen: das Beispiel eAU im Text und in der Kartenszene, weil das Abrufkontingent erschöpft war. Die Spezifikationen nennen den Inhalt einer Nachricht nicht."
- ]
+ "open": []
 });
 TI.ebene({
  "node": "tim",
@@ -3802,13 +3795,13 @@ TI.ebene({
   }
  ],
  "open": [
-  "Offen ist, wie weit der TI-Messenger über das Internet statt über das TI-Netz läuft. A_26436 empfiehlt (SOLL), die Registrierung für Organisationen im Internet anzubieten."
+  "Offen ist, wie weit der TI-Messenger über das Internet statt über das TI-Netz läuft: Die geltenden Spezifikationen (Basis, Pro, ePA) legen das Netz nicht ausdrücklich fest. A_26436 empfiehlt (SOLL) nur, die Registrierung für Organisationen im Internet anzubieten. Die ältere gemSpec_TI-Messenger-FD 1.1.1 verlangte Einträge in öffentlichen DNS-Servern."
  ]
 });
 TI.ebene({
  "node": "vsdm",
  "title": "VSDM 2.0",
- "summary": "Mit VSDM 2.0 (Versichertenstammdatenmanagement) ruft das Primärsystem die Versichertenstammdaten (VSD) online beim Fachdienst VSDM ab, statt sie von der eGK zu lesen. Der Anbieter des Fachdienstes verbindet dafür einen ZETA-Guard und einen Resource Server mit der VSDService-API zu einem Dienst. Der Guard prüft Access Token und PoPP-Token, der Resource Server liefert die Daten als FHIR-Bundle und eine Prüfziffer für die Abrechnung. Die eGK wird nicht mehr aktualisiert.",
+ "summary": "Mit VSDM 2.0 (Versichertenstammdatenmanagement) ruft das Primärsystem die Versichertenstammdaten (VSD) online beim Fachdienst VSDM ab, statt sie von der eGK zu lesen. Die Kassen stellen ihre Daten über diesen Fachdienst bereit, betrieben wird er von einem zugelassenen Anbieter. Der Anbieter verbindet dafür einen ZETA-Guard und einen Resource Server mit der VSDService-API zu einem Dienst. Der Guard prüft Access Token und PoPP-Token, der Resource Server liefert die Daten als FHIR-Bundle und eine Prüfziffer für die Abrechnung. Die eGK wird nicht mehr aktualisiert.",
  "src": [
   "eb-spec-vsdm-2-1-5-0"
  ],
@@ -3975,8 +3968,7 @@ TI.ebene({
   }
  ],
  "open": [
-  "Für A_26743 nennt kein Steckbrief ein Prüfverfahren.",
-  "gemSpec_VSDM_2 legt nicht fest, ob die Kasse den Fachdienst selbst betreibt oder einen Dienstleister beauftragt."
+  "Für A_26743 nennt kein Steckbrief ein Prüfverfahren."
  ]
 });
 TI.ebene({
@@ -4131,10 +4123,12 @@ TI.ebene({
    "id": "dienste",
    "n": "Dienste für Versicherte",
    "sub": "TI-Messenger, GesundheitsID",
-   "d": "Den TI-Messenger für Versicherte stellt immer die jeweilige Krankenkasse bereit. Beim sektoralen Identity Provider (IdP), über den Versicherte ihre GesundheitsID nutzen, ist die Kasse die Stelle, die die Angaben ihrer Versicherten bestätigt. Den VSDM-2-Fachdienst und den Empfang von KIM-Nachrichten beschreiben die Bausteine VSDM 2.0, KIM-Fachdienst und Basis-Consumer.",
+   "d": "Den TI-Messenger für Versicherte stellt immer die jeweilige Krankenkasse bereit. Beim sektoralen Identity Provider (IdP), über den Versicherte ihre GesundheitsID nutzen, ist die Kasse die Stelle, die die Angaben ihrer Versicherten bestätigt. Den VSDM-2-Fachdienst und den Empfang von KIM-Nachrichten beschreiben die Bausteine VSDM 2.0, KIM-Fachdienst und Basis-Consumer. Der VSDM-2-Fachdienst hat einen eigenen zugelassenen Anbieter, und ein mandantenfähiger Dienst kann mehrere Kassen bedienen (A_27676). Auch die Benutzeroberfläche der ePA auf Handy und Rechner muss die Kasse sicherstellen (§ 342 SGB V).",
    "src": [
     "spec-tim-epa",
-    "eb-spec-idp-sek-3-3-0"
+    "eb-spec-idp-sek-3-3-0",
+    "eb-spec-vsdm-2-1-5-0",
+    "sgbv-342"
    ],
    "links": [
     "ext:tim",
@@ -4152,10 +4146,7 @@ TI.ebene({
    ]
   }
  ],
- "open": [
-  "gemSpec_VSDM_2 legt nicht fest, ob die Kasse ihren VSDM-2-Fachdienst selbst betreibt oder einen Dienstleister beauftragt.",
-  "Nicht direkt belegt: dass die Kasse die ePA-App anbietet. gemSpec_TI-M_ePA nennt die ePA-App nur als Frontend des Versicherten, in das der TI-Messenger eingebunden wird."
- ]
+ "open": []
 });
 TI.ebene({
  "node": "idpd",
@@ -4481,11 +4472,12 @@ TI.ebene({
    "id": "epa",
    "n": "Schnittstelle zur ePA",
    "sub": "ePA-Clientsystem im Backend",
-   "d": "Nach § 6a DiGAV muss eine DiGA ihre Daten mit Einwilligung der Versicherten in die ePA übermitteln können. Ihr Backend arbeitet dafür als ePA-Clientsystem nach dem Steckbrief gemSST_CS_ePA_DiGA 1.2.0-0. Es findet das Aktensystem mit der Akte und baut einen verschlüsselten Kanal bis in dessen vertrauenswürdige Ausführungsumgebung (VAU) auf. Über den IDP-Dienst meldet es sich mit einer SMC-B an und stellt dann das Dokument ein. Das Aktensystem prüft Titel und Format und legt Dokumente einer DiGA automatisch im passenden Ordner ab. Fast alle AFOs weist der Hersteller mit einer Konformitätsbestätigung nach, A_16187 und A_25392-01 mit einer Herstellererklärung. A_25392-01 betrifft laut Titel die Nutzung der Vorlage der gematik für die Testfallmatrix.",
+   "d": "Nach § 6a DiGAV muss eine DiGA ihre Daten mit Einwilligung der Versicherten in die ePA übermitteln können. Ihr Backend arbeitet dafür als ePA-Clientsystem nach dem Steckbrief gemSST_CS_ePA_DiGA 1.2.0-0. Es findet das Aktensystem mit der Akte und baut einen verschlüsselten Kanal bis in dessen vertrauenswürdige Ausführungsumgebung (VAU) auf. Über den IDP-Dienst meldet es sich mit einer SMC-B an und stellt dann das Dokument ein. Das Aktensystem prüft Titel und Format und legt Dokumente einer DiGA automatisch im passenden Ordner ab. Fast alle AFOs weist der Hersteller mit einer Konformitätsbestätigung nach, A_16187 und A_25392-01 mit einer Herstellererklärung. A_25392-01 betrifft laut Titel die Nutzung der Vorlage der gematik für die Testfallmatrix. Für den Zugang zur TI betreibt der Hersteller einen eigenen Konnektor mit Kartenterminal und SMC-B, oder er nutzt einen Dienstleister, der den Konnektor für ihn hostet (TI-as-a-Service).",
    "src": [
     "diga-digav-6a",
     "diga-sst-epa",
-    "fl-epa-diga-folien"
+    "fl-epa-diga-folien",
+    "diga-wiki"
    ],
    "links": [
     "ext:aks",
@@ -4646,7 +4638,7 @@ TI.ebene({
    "id": "hddt",
    "n": "Gerätedaten (HDDT)",
    "sub": "Hilfsmittel und Implantate, ab 01.07.2027",
-   "d": "Ab 01.07.2027 müssen Hilfsmittel und Implantate, die Daten über öffentliche Netze an ihren Hersteller oder an Dritte senden, diese Daten mit Einwilligung der Versicherten auch an gelistete DiGA übermitteln können (§ 374a SGB V). Die technischen Festlegungen trifft das Kompetenzzentrum für Interoperabilität im Gesundheitswesen, das BfArM führt ein Verzeichnis der Schnittstellen. Der Implementierungsleitfaden Health Device Data Transfer (HDDT) 1.0.1 vom 30.04.2026 deckt Diabetes-Selbstmanagement, Lungenfunktion und Blutdruck ab. AFOs der gematik gibt es für diesen Teil nicht.",
+   "d": "Ab 01.07.2027 müssen Hilfsmittel und Implantate, die Daten über öffentliche Netze an ihren Hersteller oder an Dritte senden, diese Daten mit Einwilligung der Versicherten auch an gelistete DiGA übermitteln können (§ 374a SGB V). Die technischen Festlegungen trifft das Kompetenzzentrum für Interoperabilität im Gesundheitswesen, das BfArM führt ein Verzeichnis der Schnittstellen. Der Implementierungsleitfaden Health Device Data Transfer (HDDT) 1.0.1 vom 30.04.2026 deckt Diabetes-Selbstmanagement, Lungenfunktion und Blutdruck ab. AFO-Nummern der gematik gibt es für diesen Teil nicht. Der Leitfaden enthält aber verbindliche Vorgaben (MUST), etwa zu Schnittstelle, Sicherheit und Betrieb.",
    "src": [
     "diga-sgbv-374a",
     "hddt-ig",
@@ -4660,8 +4652,6 @@ TI.ebene({
   }
  ],
  "open": [
-  "Für den Teil Gerätedaten gibt es keine AFOs der gematik. Nicht geprüft: ob die Festlegungen zu HDDT eigene prüfbare Anforderungen enthalten.",
-  "Der Zugang des Herstellers über einen eigenen Konnektor mit SMC-B steht in gemF_ePA_DiGA_Anbindung 1.1.0, einer Vorabveröffentlichung von 2022. Die aktuelle gemSST_CS_ePA_DiGA verlangt die Anmeldung mit einer SMC-B über den IDP-Dienst. Ob ein Hersteller stattdessen ein TI-Gateway nutzen kann, sagen beide nicht.",
   "Die Bezugsversion für die Anmeldung ist uneinheitlich: gemAnw_DiGA 2.1.0 verweist auf gemSpec_IDP_FD 2.1.0, die AFOs hier stammen aus Version 2.2.0. Vier Nummern haben dort eine neue Endung, sechs fehlen ganz. Die Liste steht im Modul „DiGA in der TI“."
  ]
 });
