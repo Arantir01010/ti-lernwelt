@@ -13,6 +13,17 @@ const sims = new Set([...simSrc.matchAll(/TI\.sim\('([a-z0-9-]+)'/g)].map(m => m
 const t3 = fs.readFileSync(path.join(root, 'js/ti3d.js'), 'utf8');
 const scen = new Set([...t3.slice(t3.indexOf('const SCEN')).matchAll(/^\s{4}([a-z0-9]+): \{ n:/gm)].map(m => m[1]));
 const nodeMods = [...t3.slice(t3.indexOf('const N = {'), t3.indexOf('const EDGES')).matchAll(/'(?:phone|card|house|box|rack|core|gate|server)', '([a-z0-9-]+)'/g)].map(m => m[1]);
+{ // Landkarte: Verbindungen zeigen auf vorhandene Bausteine, keine steht doppelt da, jeder Szenenschritt läuft auf einer Verbindung
+  vm.runInContext(t3, ctx, { filename: 'js/ti3d.js' });
+  const { N, EDGES, SCEN } = ctx.TI3D, da = new Map();
+  for (const [a, b, , art] of EDGES) {
+    if (!N[a] || !N[b]) err.push(`Landkarte: Verbindung ${a}-${b} ohne Baustein`);
+    const k = [a, b].sort().join('-'); if (da.has(k)) err.push(`Landkarte: Verbindung ${k} doppelt`); da.set(k, art);
+  }
+  for (const [k, s] of Object.entries(SCEN)) s.steps.forEach(([a, b], i) => {
+    const w = [a, b].sort().join('-'); if (!da.has(w) || da.get(w) === 'org') err.push(`Kartenszene ${k}, Schritt ${i + 1}: keine Verbindung ${a}-${b}`);
+  });
+}
 let uv = 0, cites = 0; const wissenText = [];
 for (const [wo, o] of [...Object.entries(TI.zusammen), ...ord.filter(m => m.afoBlick).map(m => ['Modul ' + m.id, m.afoBlick])]) {
   if (!o.text) err.push(`${wo}: Zusammenfassung ohne Text`);

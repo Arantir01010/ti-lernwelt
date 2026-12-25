@@ -333,6 +333,11 @@ window.EBENEN = (function () {
     const cur = () => pathOf(S.k, S.p, S.a);
     const say = t => { live.textContent = ''; if (t) setTimeout(() => (live.textContent = t), 30); };
     const canOpen = k => !!(E(k) && N(k));
+    // Verbindungen eines Bausteins als aufklappbare Liste (auf der Karte ist nicht für jede Erklärung Platz)
+    const linksHtml = k => {
+      const l = (TI3D.EDGES || []).filter(([a, b]) => a === k || b === k);
+      return l.length ? `<details class="eb-links"><summary>${plural(l.length, 'Verbindung', 'Verbindungen')}</summary><ul>${l.map(([a, b, t, s]) => `<li><b>${s === 'dot' || s === 'org' ? 'mit' : a === k ? 'zu' : 'von'} ${esc(N(a === k ? b : a)[2])}</b>${t ? ': ' + esc(t) : ''}</li>`).join('')}</ul></details>` : '';
+    };
     const simN = k => (window.INNEN3D && INNEN3D.has(k) && TI.innenSim[k] ? TI.innenSim[k].szenen.length : 0);
     const isAnc = (a, b) => a !== b && (a === '' || b.startsWith(a + '/'));    // Pfad a liegt über Pfad b
     const ctl = {};
@@ -487,7 +492,8 @@ window.EBENEN = (function () {
         <p class="eb-d">${esc(n[7])}</p>
         ${e ? `<p class="eb-count">Innen: ${plural(e.parts.length, 'Teil', 'Teile')} mit ${plural(afoTotal(e), 'Anforderung', 'Anforderungen')} (AFOs)${simN(k) ? `, ${plural(simN(k), 'Szene', 'Szenen')} zum Abspielen` : ''}</p>
         <div class="eb-acts">${emb ? `<a class="btn eb-open" href="${href(k)}">In der Landkarte öffnen ${ic('chevron')}</a>` : `<button class="btn eb-open" type="button">${simN(k) ? 'Simulation öffnen' : 'Innenansicht öffnen'} ${ic('chevron')}</button>`}${finePtr() ? '<span class="eb-or">oder doppelklicken</span>' : ''}</div>` : ''}
-        ${m && !here ? `<a class="eb-mod" href="#m/${esc(m.id)}">${ic('book')}<span>Modul: ${esc(m.title)}</span>${ic('chevron')}</a>` : ''}`;
+        ${m && !here ? `<a class="eb-mod" href="#m/${esc(m.id)}">${ic('book')}<span>Modul: ${esc(m.title)}</span>${ic('chevron')}</a>` : ''}
+        ${linksHtml(k)}`;
       sel.hidden = false;
       anim(sel, [{ opacity: 0, transform: 'translateY(6px) scale(.98)' }, { opacity: 1, transform: 'none' }], 160);
       say(`${n[2]} ausgewählt.${e ? (emb ? ' Der Knopf öffnet die Innenansicht in der Landkarte.' : ` ${simN(k) ? 'Simulation' : 'Innenansicht'} öffnen mit dem Knopf oder der Eingabetaste.`) : ''}`);

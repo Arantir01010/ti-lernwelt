@@ -89,9 +89,9 @@ ${MAP3D('', [])}
 <h2>Fünf Zonen</h2>
 <div class="cards">
 <div class="card"><h4>Versicherte</h4><p>eGK, GesundheitsID, ePA-App der Krankenkasse, E-Rezept-App. Die Apps erreichen ihre Fachdienste über das Internet, geschützt durch Anmeldung und einen verschlüsselten Kanal.</p></div>
-<div class="card"><h4>Leistungserbringer</h4><p>Primärsysteme in Praxis (PVS), Apotheke (AVS) und Krankenhaus (KIS), Kartenterminals, Heilberufsausweis (HBA) und Institutionskarte (SMC-B).</p></div>
+<div class="card"><h4>Einrichtungen, Kasse</h4><p>Primärsysteme in Praxis (PVS), Apotheke (AVS) und Krankenhaus (KIS), Kartenterminals, Heilberufsausweis (HBA) und Institutionskarte (SMC-B). Auch die Systeme der Krankenkasse stehen hier, denn sie nutzen die TI ebenfalls von außen über einen Zugang.</p></div>
 <div class="card"><h4>TI-Zugang</h4><p>Konnektor in der Praxis, TI-Gateway im Rechenzentrum, Basis-Consumer für Kostenträger. Mit der TI 2.0 kommt Zero Trust dazu: Ein ZETA-Guard vor einem Dienst prüft jede einzelne Anfrage, zuerst bei VSDM 2.0 und beim PoPP-Dienst.</p></div>
-<div class="card"><h4>Zentrale Plattform</h4><p>PKI mit Vertrauensliste, Verzeichnisdienst, Federation Master für Identitäten, PoPP-Dienst, Namensauflösung und Zeit.</p></div>
+<div class="card"><h4>Plattform, Identitäten</h4><p>PKI mit Vertrauensliste, Verzeichnisdienst, IDP-Dienst, Federation Master, PoPP-Dienst, Namensauflösung und Zeit. Dazu der sektorale IdP für die GesundheitsID, den jede Kasse selbst bereitstellt.</p></div>
 <div class="card"><h4>Fachdienste</h4><p>ePA-Aktensysteme, E-Rezept-Fachdienst, KIM- und TI-Messenger-Fachdienste, Fachdienste der Krankenkassen für die Versichertenstammdaten.</p></div>
 </div>
 <p>Mit <b>Anwendungen</b> meint diese Lernwelt alles, was Versorgung oder Kommunikation über die TI digital macht: Versichertenstammdaten, E-Rezept, ePA, KIM und TI-Messenger. Gematik-Dokumente unterscheiden teils enger und nennen nur bestimmte davon Fachanwendungen. Das spielt etwa beim Basis-Consumer eine Rolle: Gedacht ist er für KIM und den Verzeichnisdienst, seine Spezifikation schließt Fachanwendungen aus, und beim E-Rezept für DiGA dient er der Kasse trotzdem als Netzzugang. Achte deshalb beim Lesen eines Steckbriefs auf die genaue Wortwahl.</p>
@@ -102,6 +102,13 @@ ${BOX(`<ul>
 <li><b>Identität:</b> Sie stellt auf Verlangen eine GesundheitsID bereit ${S('sgbv-291')}.</li>
 <li><b>Kommunikation:</b> Sie empfängt etwa die elektronische Arbeitsunfähigkeitsbescheinigung über KIM ${S('sgbv-295')}, angebunden über den Basis-Consumer.</li>
 </ul>`, 'Wo steht die Krankenkasse?')}
+<h2>Was die Karte vereinfacht</h2>
+<ul>
+<li>Jeder Baustein steht einmal da, auch wenn es ihn mehrfach gibt. Aktensysteme, KIM-Fachdienste, Messenger-Server und sektorale IdPs haben mehrere Betreiber.</li>
+<li>PKI, Namensauflösung, Zeitdienst und das zentrale Netz fehlen auf der Karte, obwohl fast jede Verbindung sie braucht.</li>
+<li>Kartenterminal, KIM-Clientmodul und Intermediär sind keine eigenen Bausteine. Sie stecken in Praxis, TI-Zugang und VSDM 1.</li>
+<li>Die Kartenszenen zeigen den Konnektor. Mit einem TI-Gateway laufen sie genauso ab.</li>
+</ul>
 <h2>Probier die Kartenszenen aus</h2>
 <p>Wähle in der Karte eine Kartenszene, etwa „E-Rezept“ oder „ePA-Zugriff in der Praxis“. Die Datenpakete laufen Schritt für Schritt über die beteiligten Bausteine. Wählst du einen Baustein, zeigt die Karte eine Kurzbeschreibung und einen Link zum passenden Modul. Keine Sorge, wenn dir noch nicht alle Begriffe etwas sagen: Jeder Baustein bekommt später ein eigenes Modul.</p>
 <h2>Vom Baustein bis zur Anforderung</h2>

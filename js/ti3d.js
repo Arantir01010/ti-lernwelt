@@ -9,96 +9,173 @@ window.TI3D = (function () {
   // Zonen: x-Mitte, Breite, Farbe (gedämpft, nur zur Orientierung; kräftig ist allein der Akzent), Name
   const ZONES = [
     { x: -12, w: 5, c: 0x7892ad, n: 'Versicherte' },
-    { x: -6.5, w: 5, c: 0x7d9b82, n: 'Leistungserbringer' },
+    { x: -6.5, w: 5, c: 0x7d9b82, n: 'Einrichtungen, Kasse' },
     { x: -0.5, w: 5, c: 0xa0906f, n: 'TI-Zugang' },
-    { x: 4.5, w: 4.6, c: 0x868d95, n: 'Zentrale Plattform' },
+    { x: 4.5, w: 4.6, c: 0x868d95, n: 'Plattform, Identitäten' },
     { x: 12.5, w: 5, c: 0xa98581, n: 'Fachdienste' }
   ];
+  // Die Lage ist so gewählt, dass keine Verbindung durch einen unbeteiligten Baustein läuft.
   // id: [x, z, Titel, Untertitel, Zone, Form, Modul, Beschreibung]
   const N = {
-    vers: [-12.4, .5, 'Versicherten-App', 'ePA-App, E-Rezept-App', 0, 'phone', 'epa', 'Die ePA-App stellt die Krankenkasse bereit. Sie meldet die Versicherten über die GesundheitsID beim IdP der Kasse an, dort zum Beispiel mit eGK und PIN oder dem Online-Ausweis. Die E-Rezept-App meldet sich am IDP-Dienst mit eGK und PIN oder mit der GesundheitsID an.'],
-    egk: [-10.8, -3, 'eGK', 'Gesundheitskarte', 0, 'card', 'karten', 'Die eGK weist die Versicherung nach. Steckt sie in der Praxis, entsteht beim Online-Abgleich der Stammdaten eine Prüfziffer oder über den PoPP-Dienst ein PoPP-Token. Beides belegt den Behandlungskontext.'],
-    diga: [-13, 3.5, 'DiGA', 'Digitale Gesundheitsanwendung', 0, 'phone', 'diga', 'Eine digitale Gesundheitsanwendung (DiGA) ist eine App mit einem Backend des Herstellers. Versicherte können sich mit ihrer GesundheitsID anmelden, und mit ihrer Einwilligung stellt das Backend Daten in die ePA ein. Wird eine DiGA als E-Rezept verordnet, läuft das über die Krankenkasse: Den Freischaltcode zeigt die E-Rezept-App, eingegeben wird er in der DiGA. Der Hersteller greift nicht auf den E-Rezept-Fachdienst zu.'],
-    apo: [-6.4, 6, 'Apotheke', 'AVS', 1, 'house', 'erezept', 'Apothekenverwaltungssystem: ruft E-Rezepte ab, gibt ab und erhält eine signierte Quittung.'],
-    praxis: [-6.2, 3, 'Praxis', 'Primärsystem (PVS)', 1, 'house', 'ueberblick', 'Praxisverwaltungssystem mit Kartenterminal. Liest und schreibt ePA-Dokumente, erstellt E-Rezepte, versendet KIM-Nachrichten.'],
-    hba: [-6.4, -4, 'HBA / SMC-B', 'Ausweise', 1, 'card', 'karten', 'Heilberufsausweis (Person, QES) und Institutionskarte SMC-B.'],
-    kon: [-.6, 6, 'Konnektor', 'VPN, Karten, Fachmodule', 2, 'box', 'zugang', 'Bindet die Praxis per VPN an die TI an, spricht die Karten an und enthält die Fachmodule VSDM, AMTS und NFDM.'],
-    tig: [-.4, -3, 'TI-Gateway', 'Highspeed-Konnektor im RZ', 2, 'rack', 'zugang', 'TI-Zugang über Highspeed-Konnektor und Zugangsmodul im Rechenzentrum eines Anbieters.'],
-    bc: [.6, -7.5, 'Basis-Consumer', 'KIM und Basisdienste', 2, 'rack', 'zugang', 'Zugang im Rechenzentrum für Organisationen wie Krankenkassen: KIM-Clientmodul und Basisdienste (Signatur, Verschlüsselung, Zertifikatsprüfung) mit Schlüsseln im HSM. Fachmodule gibt es nicht. Für E-Rezepte zu DiGA erreicht die Kasse darüber auch den E-Rezept-Fachdienst.'],
-    popp: [4.6, 7, 'PoPP-Dienst', 'Nachweis Patientenkontakt', 3, 'core', 'popp', 'Stellt ein signiertes Token über den Kontakt zwischen versicherter Person und Einrichtung aus. Erreichbar über einen eigenen ZETA-Guard.'],
-    vzd: [4.4, 2, 'Verzeichnisdienst', 'VZD', 3, 'core', 'kim', 'Telefonbuch der TI: Einträge von Einrichtungen und Personen mit Zertifikaten und KIM-Adressen. Für den TI-Messenger gibt es das FHIR-Directory mit Messenger-Adressen und der Föderationsliste.'],
-    fed: [3.4, -4, 'Federation Master', 'Vertrauensanker', 3, 'core', 'gesundheitsid', 'Vertrauensanker der Identitätsföderation: bestätigt, welche Identity Provider und Fachdienste dazugehören.'],
-    idp: [3.8, -7, 'Sektoraler IdP', 'GesundheitsID der Kasse', 3, 'core', 'gesundheitsid', 'Identity Provider für die GesundheitsID, betrieben von oder für die Krankenkasse. Nicht zu verwechseln mit dem zentralen IDP-Dienst.'],
-    idpd: [4.6, -1, 'IDP-Dienst', 'Anmeldung mit SMC-B oder eGK', 3, 'core', 'erezept', 'Der zentrale Identity Provider der TI prüft, wer sich anmeldet, und stellt dafür ein Token aus. Praxis und Apotheke melden sich mit ihrer SMC-B an, die Krankenkasse mit ihrer SM-B und die E-Rezept-App mit eGK und PIN. Der E-Rezept-Fachdienst verlangt bei jedem Aufruf ein ACCESS_TOKEN des IDP-Dienstes. Nicht zu verwechseln mit dem sektoralen IdP der Kasse für die GesundheitsID.'],
-    zeta: [8.8, 0, 'ZETA-Guard', 'Zielbild: vor jedem TI-2.0-Dienst', 4, 'gate', 'zerotrust', 'Prüft jede Anfrage: ein gültiges Access Token, per DPoP an einen Schlüssel des Clients gebunden, und wo verlangt ein PoPP-Token. Nutzer, Gerät und Richtlinie prüft der Guard, bevor er das Token ausstellt. Jeder TI-2.0-Dienst hat einen eigenen Guard, vorgeschrieben schon für VSDM 2.0 und den PoPP-Dienst.'],
-    aks: [12.6, 6, 'ePA-Aktensystem', 'mit VAU', 4, 'server', 'epa', 'Speichert ePA-Daten verschlüsselt und verarbeitet sie in einer vertrauenswürdigen Ausführungsumgebung. Heute noch ohne ZETA erreichbar.'],
-    erp: [12.6, 2, 'E-Rezept-Fachdienst', 'mit VAU', 4, 'server', 'erezept', 'Zentraler Dienst für E-Rezepte. Jeder Aufruf braucht ein ACCESS_TOKEN des IDP-Dienstes.'],
-    kim: [12.6, -1, 'KIM-Fachdienst', 'sichere E-Mail', 4, 'server', 'kim', 'Transportiert Ende-zu-Ende-verschlüsselte Nachrichten, etwa die eAU an die Krankenkasse.'],
-    tim: [12.6, -4, 'TI-Messenger', 'Matrix', 4, 'server', 'timessenger', 'Föderierter Messenger für Einrichtungen und Versicherte. Für Versicherte stellt ihn die Krankenkasse bereit.'],
-    vsdm: [12.6, -7, 'VSDM 2.0', 'Fachdienst der Kasse', 4, 'server', 'vsdm2', 'Fachdienst der Krankenkasse oder ihres Dienstleisters für den Online-Abruf der Versichertenstammdaten über ZETA.'],
-    kk: [5, -10, 'Krankenkasse', 'Kostenträger', 3, 'house', 'kk-epa-app', 'Bietet ePA, App, TI-Messenger und GesundheitsID an, betreibt ihren VSDM-2-Fachdienst selbst oder über einen Dienstleister und empfängt KIM-Nachrichten.']
+    vers: [-11.6, 3, 'Versicherten-App', 'ePA-App, E-Rezept-App', 0, 'phone', 'epa', 'Die ePA-App stellt die Krankenkasse bereit. Sie meldet die Versicherten über die GesundheitsID beim IdP der Kasse an, dort zum Beispiel mit eGK und PIN oder dem Online-Ausweis. Die E-Rezept-App meldet sich am IDP-Dienst mit eGK und PIN oder mit der GesundheitsID an.'],
+    egk: [-12.8, -1.6, 'eGK', 'Gesundheitskarte', 0, 'card', 'karten', 'Die eGK weist die Versicherung nach. Steckt sie in der Praxis, entsteht beim Online-Abgleich der Stammdaten eine Prüfziffer oder über den PoPP-Dienst ein PoPP-Token. Beides belegt den Behandlungskontext.'],
+    diga: [-11.1, -9.2, 'DiGA', 'Digitale Gesundheitsanwendung', 0, 'phone', 'diga', 'Eine digitale Gesundheitsanwendung (DiGA) ist eine App mit einem Backend des Herstellers. Versicherte können sich mit ihrer GesundheitsID anmelden, und mit ihrer Einwilligung stellt das Backend Daten in die ePA ein. Wird eine DiGA als E-Rezept verordnet, läuft das über die Krankenkasse: Den Freischaltcode zeigt die E-Rezept-App, eingegeben wird er in der DiGA. Der Hersteller greift nicht auf den E-Rezept-Fachdienst zu.'],
+    apo: [-5.8, 6.6, 'Apotheke', 'AVS', 1, 'house', 'erezept', 'Apothekenverwaltungssystem: ruft E-Rezepte ab, gibt ab und erhält eine signierte Quittung.'],
+    praxis: [-5.4, -7.8, 'Praxis', 'Primärsystem (PVS)', 1, 'house', 'ueberblick', 'Praxisverwaltungssystem mit Kartenterminal. Es steht hier auch für Krankenhäuser und andere Einrichtungen. Liest und schreibt ePA-Dokumente, erstellt E-Rezepte, versendet KIM-Nachrichten.'],
+    hba: [-7.8, -3.2, 'HBA / SMC-B', 'Ausweise', 1, 'card', 'karten', 'Heilberufsausweis (Person, QES) und Institutionskarte SMC-B. Beide stecken in einem Kartenterminal der Einrichtung, angesprochen werden sie über den Konnektor. Die Identität der Einrichtung kann auch in einem HSM liegen.'],
+    kon: [-2, -1.1, 'Konnektor', 'VPN, Karten, Fachmodule', 2, 'box', 'zugang', 'Bindet die Praxis per VPN an die TI an, spricht die Karten an und enthält die Fachmodule VSDM, AMTS und NFDM.'],
+    tig: [-1.9, 7.3, 'TI-Gateway', 'Highspeed-Konnektor im RZ', 2, 'rack', 'zugang', 'TI-Zugang über Highspeed-Konnektor und Zugangsmodul im Rechenzentrum eines Anbieters. Er ersetzt den Konnektor in der Praxis und erreicht dieselben Dienste.'],
+    bc: [0.4, -8.1, 'Basis-Consumer', 'KIM und Basisdienste', 2, 'rack', 'zugang', 'Zugang im Rechenzentrum für Organisationen wie Krankenkassen: KIM-Clientmodul und Basisdienste (Signatur, Verschlüsselung, Zertifikatsprüfung) mit Schlüsseln im HSM. Fachmodule gibt es nicht. Für E-Rezepte zu DiGA erreicht die Kasse darüber auch den E-Rezept-Fachdienst.'],
+    popp: [4.8, -6.2, 'PoPP-Dienst', 'Nachweis Patientenkontakt', 3, 'core', 'popp', 'Stellt ein signiertes Token über den Kontakt zwischen versicherter Person und Einrichtung aus. Erreichbar über einen eigenen ZETA-Guard.'],
+    vzd: [5, -9.9, 'Verzeichnisdienst', 'VZD', 3, 'core', 'kim', 'Telefonbuch der TI: Einträge von Einrichtungen und Personen mit Zertifikaten und KIM-Adressen. Für den TI-Messenger gibt es das FHIR-Directory mit Messenger-Adressen und der Föderationsliste.'],
+    fed: [4.1, -2.1, 'Federation Master', 'Vertrauensanker', 3, 'core', 'gesundheitsid', 'Vertrauensanker der Identitätsföderation: bestätigt, welche Identity Provider und Fachdienste dazugehören.'],
+    idp: [5.2, 2.6, 'Sektoraler IdP', 'GesundheitsID der Kasse', 3, 'core', 'gesundheitsid', 'Identity Provider für die GesundheitsID, betrieben von oder für die Krankenkasse. Er gehört zur Föderation, nicht zu den zentralen Diensten der gematik. Nicht zu verwechseln mit dem zentralen IDP-Dienst.'],
+    idpd: [4, 7, 'IDP-Dienst', 'Anmeldung mit SMC-B oder eGK', 3, 'core', 'erezept', 'Der zentrale Identity Provider der TI prüft, wer sich anmeldet, und stellt dafür ein Token aus. Praxis und Apotheke melden sich mit ihrer SMC-B an, die Krankenkasse mit ihrer SM-B und die E-Rezept-App mit eGK und PIN. Wählt jemand in der E-Rezept-App die GesundheitsID, leitet er an den sektoralen IdP der Kasse weiter. Auch das ePA-Aktensystem lässt Praxen hier anmelden. Der E-Rezept-Fachdienst verlangt bei jedem Aufruf ein ACCESS_TOKEN des IDP-Dienstes. Nicht zu verwechseln mit dem sektoralen IdP der Kasse für die GesundheitsID.'],
+    zeta: [10.4, -2.5, 'ZETA-Guard', 'vor VSDM 2.0 und PoPP', 4, 'gate', 'zerotrust', 'Prüft jede Anfrage: ein gültiges Access Token, per DPoP an einen Schlüssel des Clients gebunden, und wo verlangt ein PoPP-Token. Nutzer, Gerät und Richtlinie prüft der Guard, bevor er das Token ausstellt. Jeder TI-2.0-Dienst hat einen eigenen Guard, vorgeschrieben schon für VSDM 2.0 und den PoPP-Dienst. Die gepunkteten Umrisse vor ePA und E-Rezept sind Zielbild.'],
+    aks: [12.7, 3.9, 'ePA-Aktensystem', 'mit VAU', 4, 'server', 'epa', 'Speichert ePA-Daten verschlüsselt und verarbeitet sie in einer vertrauenswürdigen Ausführungsumgebung. Heute noch ohne ZETA erreichbar.'],
+    erp: [12.2, 0.7, 'E-Rezept-Fachdienst', 'mit VAU', 4, 'server', 'erezept', 'Zentraler Dienst für E-Rezepte. Jeder Aufruf braucht ein ACCESS_TOKEN des IDP-Dienstes.'],
+    kim: [12.6, -9.4, 'KIM-Fachdienst', 'sichere E-Mail', 4, 'server', 'kim', 'Transportiert Ende-zu-Ende-verschlüsselte Nachrichten, etwa die eAU an die Krankenkasse. Es gibt mehrere Anbieter, deren Fachdienste sich Nachrichten gegenseitig zustellen.'],
+    tim: [12.5, 7.3, 'TI-Messenger', 'Matrix', 4, 'server', 'timessenger', 'Föderierter Messenger für Einrichtungen und Versicherte. In Wirklichkeit sind es viele Server verschiedener Anbieter, die untereinander Nachrichten austauschen. Für Versicherte stellt ihn die Krankenkasse bereit.'],
+    vsdm: [12.3, -2.5, 'VSDM 2.0', 'Fachdienst der Kasse', 4, 'server', 'vsdm2', 'Fachdienst der Krankenkasse oder ihres Dienstleisters für den Online-Abruf der Versichertenstammdaten über ZETA. Seit Beginn der kontrollierten Inbetriebnahme läuft er parallel zu VSDM 1.'],
+    vsdm1: [12.4, -6, 'VSDM 1', 'über den Intermediär', 4, 'server', 'vsdm', 'Der bisherige Online-Abgleich der Stammdaten. Das Fachmodul VSDM im Konnektor fragt über den Intermediär beim Fachdienst der Krankenkasse an, ob es Änderungen gibt, aktualisiert die eGK und legt einen Prüfungsnachweis mit Prüfziffer ab.'],
+    kk: [-5.5, 1, 'Krankenkasse', 'Kostenträger', 1, 'house', 'kk-epa-app', 'Bietet ePA, App, TI-Messenger und GesundheitsID an, betreibt ihren VSDM-2-Fachdienst selbst oder über einen Dienstleister und empfängt KIM-Nachrichten.']
   };
+  // ZETA-Guard: x-Lage der Tore (vsdm, popp) und der Umrisse für das Zielbild (aks, erp)
+  const GATES = { vsdm: N.zeta[0], popp: N.popp[0] - 1.5, aks: N.zeta[0], erp: N.zeta[0] };
   // Kurzformen, wenn für den ganzen Namen kein Platz ist (vor allem auf dem Handy)
-  const SHORT = { vers: 'App', egk: 'eGK', diga: 'DiGA', apo: 'Apo.', praxis: 'Praxis', hba: 'HBA', kon: 'Kon.', tig: 'TI-GW', bc: 'BC', popp: 'PoPP', vzd: 'VZD', fed: 'FM', idp: 'IdP', idpd: 'IDP', zeta: 'ZETA', aks: 'ePA', erp: 'E-Rezept', kim: 'KIM', tim: 'TI-M', vsdm: 'VSDM', kk: 'Kasse' };
-  // Verbindungen: [a, b, Erklärung (optional), Linienart (optional: 'dash' nur in einem Fall, 'dot' kein technischer Pfad)]
-  const EDGES = [['vers', 'idp'], ['vers', 'aks'], ['vers', 'zeta'], ['egk', 'praxis'], ['egk', 'apo'], ['praxis', 'kon'], ['apo', 'kon'], ['hba', 'praxis'], ['praxis', 'tig'], ['kon', 'erp'], ['kon', 'kim'], ['kon', 'vzd'], ['kon', 'aks'], ['tig', 'kim'], ['bc', 'kim'], ['bc', 'kk'], ['praxis', 'zeta'], ['zeta', 'popp'], ['zeta', 'aks'], ['zeta', 'erp'], ['zeta', 'vsdm'], ['fed', 'idp'], ['fed', 'aks'], ['aks', 'idp'], ['kk', 'idp'], ['kk', 'vsdm'], ['erp', 'aks'],
-    ['vers', 'idpd', 'E-Rezept-App: Anmeldung mit eGK und PIN'],
-    ['praxis', 'idpd', 'Anmeldung mit der SMC-B über den Konnektor'],
-    ['apo', 'idpd', 'Anmeldung mit der SMC-B über den Konnektor'],
-    ['kk', 'idpd', 'E-Rezept für eine DiGA: Anmeldung der Kasse mit ihrer SM-B'],
-    ['idpd', 'erp', 'ACCESS_TOKEN, das der Fachdienst bei jedem Aufruf verlangt'],
-    ['bc', 'erp', 'Nur beim E-Rezept für DiGA: Netzzugang der Kasse', 'dash'],
+  const SHORT = { vers: 'App', egk: 'eGK', diga: 'DiGA', apo: 'Apo.', praxis: 'Praxis', hba: 'HBA', kon: 'Kon.', tig: 'TI-GW', bc: 'BC', popp: 'PoPP', vzd: 'VZD', fed: 'FM', idp: 'IdP', idpd: 'IDP', zeta: 'ZETA', aks: 'ePA', erp: 'E-Rezept', kim: 'KIM', tim: 'TI-M', vsdm: 'VSDM 2', vsdm1: 'VSDM 1', kk: 'Kasse' };
+  // Verbindungen: [a, b, Erklärung, Art (optional)]. a baut die Verbindung auf, der Pfeil zeigt auf b.
+  // Art: 'dash' nur in einem Sonderfall oder erst geplant · 'dot' kein technischer Pfad ·
+  // 'org' Zuständigkeit der Kasse, kein Datenweg (nur sichtbar, wenn einer der beiden Bausteine gewählt ist).
+  // Jeder Schritt einer Kartenszene braucht hier eine Verbindung, das prüft tools/check.mjs.
+  const EDGES = [
+    // Versicherte: Apps über das Internet
+    ['vers', 'egk', 'eGK per NFC am Smartphone, mit PIN'],
+    ['vers', 'idp', 'Anmeldung mit der GesundheitsID'],
+    ['vers', 'idpd', 'E-Rezept-App: Anmeldung mit eGK und PIN oder GesundheitsID'],
+    ['vers', 'aks', 'ePA-App, über das Internet'],
+    ['vers', 'erp', 'E-Rezept-App, über das Internet'],
+    ['vers', 'tim', 'TI-Messenger in der ePA-App'],
+    ['vers', 'vzd', 'Suche nach Praxen und Apotheken'],
+    ['vers', 'popp', 'Geplant mit PoPP 2.0: Nachweis aus der Ferne', 'dash'],
+    // DiGA: Das Backend braucht für die ePA einen eigenen TI-Zugang
     ['diga', 'vers', 'Kein technischer Pfad: Den Freischaltcode aus der E-Rezept-App tippt die Person selbst in der DiGA ein', 'dot'],
     ['diga', 'idp', 'Anmeldung mit der GesundheitsID'],
+    ['diga', 'fed', 'Welche IdPs gehören zur Föderation?'],
     ['diga', 'idpd', 'Für die ePA: Anmeldung des DiGA-Backends mit SMC-B'],
-    ['diga', 'aks', 'Daten in die ePA, mit Befugnis und Einwilligung der Versicherten'],
-    ['tim', 'vzd', 'FHIR-Directory: Messenger-Adressen und Föderationsliste']];
+    ['diga', 'aks', 'Daten in die ePA, über einen eigenen Konnektor des Herstellers, mit Befugnis und Einwilligung'],
+    // Einrichtungen
+    ['praxis', 'egk', 'eGK im Kartenterminal'],
+    ['apo', 'egk', 'eGK im Kartenterminal'],
+    ['praxis', 'hba', 'Karten im Kartenterminal, angesprochen über den Konnektor'],
+    ['apo', 'hba', 'Karten im Kartenterminal, angesprochen über den Konnektor'],
+    ['praxis', 'kon', 'TI-Zugang mit Konnektor vor Ort'],
+    ['apo', 'kon', 'TI-Zugang mit Konnektor vor Ort'],
+    ['praxis', 'tig', 'oder TI-Zugang über das Rechenzentrum'],
+    ['apo', 'tig', 'oder TI-Zugang über das Rechenzentrum'],
+    ['praxis', 'tim', 'TI-Messenger für Einrichtungen'],
+    // TI 2.0: Das Primärsystem spricht direkt mit dem Dienst, davor steht jeweils ein eigener ZETA-Guard
+    ['praxis', 'popp', 'PoPP-Token holen, durch den ZETA-Guard des PoPP-Dienstes'],
+    ['apo', 'popp', 'PoPP-Token holen, durch den ZETA-Guard des PoPP-Dienstes'],
+    ['praxis', 'zeta', 'Stammdaten mit VSDM 2.0 abrufen'],
+    ['zeta', 'vsdm', 'Nur geprüfte Anfragen kommen durch'],
+    // Heutige TI: Konnektor und TI-Gateway führen zu denselben Diensten
+    ['kon', 'idpd', 'Anmeldung von Praxis und Apotheke mit SMC-B'],
+    ['kon', 'erp', 'E-Rezepte einstellen und abrufen'],
+    ['kon', 'aks', 'ePA lesen und schreiben'],
+    ['kon', 'kim', 'KIM senden und abholen'],
+    ['kon', 'vzd', 'Adressen und Zertifikate suchen'],
+    ['kon', 'vsdm1', 'Stammdaten-Abgleich durch das Fachmodul VSDM'],
+    ['tig', 'idpd', 'Anmeldung von Praxis und Apotheke mit SM-B'],
+    ['tig', 'erp', 'E-Rezepte einstellen und abrufen'],
+    ['tig', 'aks', 'ePA lesen und schreiben'],
+    ['tig', 'kim', 'KIM senden und abholen'],
+    ['tig', 'vzd', 'Adressen und Zertifikate suchen'],
+    ['tig', 'vsdm1', 'Stammdaten-Abgleich durch das Fachmodul VSDM'],
+    // Krankenkasse: Datenwege über den Basis-Consumer
+    ['kk', 'bc', 'TI-Zugang der Kasse'],
+    ['bc', 'kim', 'KIM senden und abholen'],
+    ['bc', 'vzd', 'Adressen und Zertifikate über den LDAP-Proxy'],
+    ['bc', 'idpd', 'Nur beim E-Rezept für DiGA: Anmeldung der Kasse mit ihrer SM-B', 'dash'],
+    ['bc', 'erp', 'Nur beim E-Rezept für DiGA: Netzzugang der Kasse', 'dash'],
+    ['kk', 'idp', 'Zuständigkeit: stellt die GesundheitsID bereit', 'org'],
+    ['kk', 'aks', 'Zuständigkeit: bietet die ePA an', 'org'],
+    ['kk', 'tim', 'Zuständigkeit: bietet den TI-Messenger für Versicherte an', 'org'],
+    ['kk', 'vsdm', 'Zuständigkeit: selbst oder über Dienstleister', 'org'],
+    ['kk', 'vsdm1', 'Zuständigkeit: selbst oder über Dienstleister', 'org'],
+    // Dienste untereinander
+    ['aks', 'idp', 'Anmeldung der Versicherten (PAR, Code gegen ID-Token)'],
+    ['aks', 'idpd', 'ID-Token der Praxis abholen'],
+    ['aks', 'fed', 'Welche IdPs gehören zur Föderation?'],
+    ['aks', 'vzd', 'Zugang der ePA-App zur Suche im Verzeichnis'],
+    ['erp', 'idpd', 'Signaturzertifikat, um Tokens zu prüfen. Das ACCESS_TOKEN selbst bringt der Client mit'],
+    ['erp', 'aks', 'Verordnungen und Abgaben für die Medikationsliste'],
+    ['idpd', 'idp', 'E-Rezept-App mit GesundheitsID: Weiterleitung an die Kasse'],
+    ['idpd', 'fed', 'Welche IdPs gehören zur Föderation?'],
+    ['fed', 'idp', 'Bestätigt den IdP als Mitglied der Föderation'],
+    ['tim', 'idp', 'Anmeldung der Versicherten'],
+    ['tim', 'fed', 'Welche IdPs gehören zur Föderation?'],
+    ['tim', 'vzd', 'FHIR-Directory: Messenger-Adressen und Föderationsliste'],
+    ['kim', 'vzd', 'Account Manager trägt KIM-Adressen ein']];
   // Kartenszenen: der Überblick mit Datenpaketen. sim: passender Ablauf im Ablauf-Simulator (TI.flows),
   // ein viertes Feld im Schritt gilt nur für diesen Schritt. simNote ergänzt den Link.
   const SCEN = {
     erp: { n: 'E-Rezept', steps: [
-      ['praxis', 'hba', 'Die Ärztin erstellt die Verordnung und signiert sie qualifiziert mit ihrem HBA.'],
-      ['praxis', 'kon', 'Das Primärsystem nutzt den Konnektor für die Signatur und die TI-Verbindung.'],
-      ['kon', 'erp', 'Das E-Rezept wird in den E-Rezept-Fachdienst eingestellt.'],
+      ['praxis', 'kon', 'Das Primärsystem geht über seinen TI-Zugang, hier den Konnektor. Ein TI-Gateway leistet dasselbe.'],
+      ['kon', 'idpd', 'Die Praxis meldet sich mit ihrer SMC-B am IDP-Dienst an und bekommt ein ACCESS_TOKEN.'],
+      ['kon', 'erp', 'Mit dem Token legt das Primärsystem im E-Rezept-Fachdienst einen Vorgang an und erhält die Rezept-ID.'],
+      ['hba', 'praxis', 'Die Ärztin signiert die Verordnung qualifiziert mit ihrem HBA. Er steckt im Kartenterminal, der Konnektor steuert die Signatur.'],
+      ['kon', 'erp', 'Das signierte E-Rezept wird in den Fachdienst eingestellt.'],
       ['vers', 'idpd', 'Die E-Rezept-App meldet sich am IDP-Dienst an, etwa mit eGK und PIN. Mit dem ACCESS_TOKEN von dort darf sie den E-Rezept-Fachdienst abfragen.', 'erp-app'],
       ['erp', 'vers', 'Die Versicherte sieht das Rezept in der E-Rezept-App. Wer keine App nutzt, bekommt in der Praxis einen Ausdruck mit dem E-Rezept-Token.', 'erp-app'],
-      ['egk', 'apo', 'In der Apotheke wird die eGK eingelesen oder der Token gescannt.'],
-      ['apo', 'kon', 'Die Apotheke greift über ihren TI-Zugang zu …'],
-      ['kon', 'erp', '… ruft das Rezept ab, gibt ab und erhält eine signierte Quittung.'],
+      ['egk', 'apo', 'In der Apotheke wird die eGK eingelesen oder der Token gescannt. Bei der eGK braucht die Apotheke zusätzlich einen Nachweis: den Prüfungsnachweis aus dem Online-Abgleich oder ein PoPP-Token.'],
+      ['apo', 'kon', 'Auch die Apotheke geht über ihren TI-Zugang und hat sich mit ihrer SMC-B am IDP-Dienst angemeldet.'],
+      ['kon', 'erp', 'Sie ruft das Rezept ab, gibt das Arzneimittel ab und erhält eine signierte Quittung.'],
       ['erp', 'aks', 'Die Daten fließen in die Medikationsliste der ePA, sofern die versicherte Person nicht widersprochen hat.']] },
     epa: { n: 'ePA-Zugriff in der Praxis', steps: [
-      ['egk', 'praxis', 'Die eGK wird in der Praxis eingelesen.'],
-      ['praxis', 'popp', 'Für den Nachweis des Behandlungskontexts nutzt das Primärsystem die Prüfziffer aus dem VSDM-Abgleich oder ein PoPP-Token, das es beim PoPP-Dienst holt. Das Aktensystem nimmt beides an.', 'popp'],
-      ['popp', 'praxis', 'Der PoPP-Dienst stellt ein signiertes Token aus.', 'popp'],
-      ['praxis', 'kon', 'Die Praxis nutzt ihren TI-Zugang, meist den Konnektor.'],
-      ['kon', 'aks', 'Das Primärsystem legt den Nachweis dem Aktensystem vor. Vor dem Aktensystem steht heute noch kein ZETA-Guard.'],
-      ['aks', 'praxis', 'Das Aktensystem prüft den Nachweis in der VAU und legt eine befristete Befugnis an, für Praxen standardmäßig 90 Tage. Danach kann das Primärsystem Dokumente abrufen und einstellen.']] },
+      ['egk', 'praxis', 'Die eGK wird in der Praxis eingelesen. Für den Nachweis des Behandlungskontexts gibt es jetzt zwei Wege.'],
+      ['kon', 'vsdm1', 'Weg 1: Der Konnektor gleicht die Stammdaten online ab. Der Dienst der Kasse liefert dabei eine Prüfziffer.'],
+      ['praxis', 'popp', 'Weg 2: Das Primärsystem holt beim PoPP-Dienst ein PoPP-Token.', 'popp'],
+      ['popp', 'praxis', 'Der PoPP-Dienst stellt das signierte Token aus. Das Aktensystem nimmt beide Nachweise an.', 'popp'],
+      ['praxis', 'kon', 'Zum Aktensystem geht die Praxis über ihren TI-Zugang, hier den Konnektor.'],
+      ['kon', 'aks', 'Das Primärsystem baut einen verschlüsselten Kanal bis in die VAU des Aktensystems auf. Vor dem Aktensystem steht heute noch kein ZETA-Guard.'],
+      ['kon', 'idpd', 'Das Aktensystem leitet zur Anmeldung an den IDP-Dienst weiter. Dort weist sich die Praxis mit ihrer SMC-B aus und bekommt einen Code.'],
+      ['aks', 'idpd', 'Mit dem Code holt das Aktensystem das ID-Token der Praxis beim IDP-Dienst ab.'],
+      ['kon', 'aks', 'Jetzt legt das Primärsystem die Prüfziffer oder das PoPP-Token vor. Das Aktensystem prüft den Nachweis und legt eine befristete Befugnis an, für Praxen standardmäßig 90 Tage.'],
+      ['aks', 'kon', 'Danach kann das Primärsystem auf demselben Weg Dokumente abrufen und einstellen.']] },
     kim: { n: 'KIM an die Kasse', steps: [
-      ['kon', 'vzd', 'Das KIM-Clientmodul der Praxis sucht mit der KIM-Adresse der Kasse deren Verschlüsselungszertifikat im Verzeichnisdienst.'],
-      ['praxis', 'kon', 'Die Nachricht, etwa eine eAU, wird mit der SMC-B signiert und für die Kasse verschlüsselt (S/MIME).'],
+      ['praxis', 'kon', 'Das Primärsystem übergibt die Nachricht, etwa eine eAU, an sein KIM-Clientmodul. Auf der Karte steht es beim TI-Zugang, denn dessen Konnektor braucht es für alle weiteren Schritte.'],
+      ['kon', 'vzd', 'Das Clientmodul sucht mit der KIM-Adresse der Kasse deren Verschlüsselungszertifikat im Verzeichnisdienst. Dann signiert es die Nachricht mit der SMC-B und verschlüsselt sie für die Kasse (S/MIME).'],
       ['kon', 'kim', 'Das Clientmodul übergibt die Nachricht per SMTP an den KIM-Fachdienst.'],
       ['kim', 'bc', 'Die Kasse holt die Nachricht per POP3 über ihren Basis-Consumer ab.'],
       ['bc', 'kk', 'Das KIM-Clientmodul im Basis-Consumer entschlüsselt die Nachricht mit dem Schlüssel der Kasse und prüft die Signatur. Danach geht sie an das System der Kasse.']] },
     login: { n: 'App-Login mit GesundheitsID', sim: 'gid-diga', simNote: 'dort am Beispiel einer DiGA', steps: [
       ['vers', 'aks', 'Die ePA-App möchte auf die Akte zugreifen. Der Autorisierungsdienst des Aktensystems startet die Anmeldung.'],
-      ['fed', 'aks', 'Über den Federation Master weiß das Aktensystem, dass der IdP der Kasse zur Föderation gehört.'],
+      ['aks', 'fed', 'Beim Federation Master erfährt das Aktensystem, dass der IdP der Kasse zur Föderation gehört.'],
       ['aks', 'idp', 'Das Aktensystem schickt per mTLS eine Pushed Authorization Request (PAR) an den IdP der Kasse.'],
       ['vers', 'idp', 'Die Versicherte meldet sich im Authenticator-Modul ihres IdP an, etwa mit eGK und PIN, mit der Online-Ausweisfunktion oder mit einem zuvor gebundenen Gerät.'],
       ['idp', 'vers', 'Der IdP gibt einen Autorisierungscode zurück. Die App reicht nur diesen Code weiter.'],
       ['vers', 'aks', 'Die App übergibt den Code an das Aktensystem.'],
       ['aks', 'idp', 'Das Aktensystem löst den Code per mTLS beim IdP ein und erhält ein nur für sich verschlüsseltes ID-Token. Ist das Gerät registriert, beginnt die Sitzung in der VAU und die Akte öffnet sich.']] },
+    vsdm1: { n: 'VSDM 1', steps: [
+      ['egk', 'praxis', 'Die eGK steckt im Kartenterminal der Praxis.'],
+      ['praxis', 'kon', 'Das Primärsystem ruft im Konnektor das Fachmodul VSDM auf.'],
+      ['kon', 'vsdm1', 'Das Fachmodul fragt über den Intermediär beim Fachdienst der Krankenkasse nach, ob es Änderungen gibt.'],
+      ['vsdm1', 'kon', 'Neue Stammdaten schreibt das Fachmodul auf die eGK. Dazu legt es einen Prüfungsnachweis mit der Prüfziffer der Kasse ab.'],
+      ['kon', 'praxis', 'Das Primärsystem liest Stammdaten und Prüfungsnachweis. Die Prüfziffer kann es danach dem ePA-Aktensystem vorlegen.']] },
     vsdm: { n: 'VSDM 2.0', steps: [
       ['egk', 'praxis', 'Die eGK wird eingelesen.'],
       ['praxis', 'popp', 'Über ZETA holt das Primärsystem beim PoPP-Dienst ein Token. Die Karte authentisiert sich ohne PIN.', 'popp'],
       ['popp', 'praxis', 'Der PoPP-Dienst stellt das signierte Token aus.', 'popp'],
       ['praxis', 'zeta', 'Abruf der Stammdaten über den ZETA-Guard des VSDM-2-Fachdienstes, mit Token.', 'zeta'],
       ['zeta', 'vsdm', 'Der Guard prüft Access Token, DPoP-Nachweis und das PoPP-Token aus dem laufenden Quartal. Erst dann leitet er die Anfrage an den Fachdienst der Kasse oder ihres Dienstleisters weiter, der die Daten über die Versichertennummer im Token findet.', 'zeta'],
-      ['vsdm', 'praxis', 'Der Fachdienst schickt die Stammdaten, wenn sie sich seit dem letzten Abruf geändert haben, und immer eine Prüfziffer für die Abrechnung. Die Karte wird nicht mehr beschrieben.', 'zeta']] },
+      ['vsdm', 'zeta', 'Der Fachdienst schickt die Stammdaten, wenn sie sich seit dem letzten Abruf geändert haben, und immer eine Prüfziffer für die Abrechnung. Die Karte wird nicht mehr beschrieben.', 'zeta'],
+      ['zeta', 'praxis', 'Die Antwort kommt durch den Guard direkt im Primärsystem an. Ein Fachmodul im Konnektor ist nicht mehr beteiligt.', 'zeta']] },
     zeta: { n: 'Zero Trust', sim: 'zeta', steps: [
       ['praxis', 'zeta', 'Der ZETA-Client registriert sich beim Guard des Dienstes, mit einem Schlüssel in geschützter Hardware und einer Attestierung, etwa per TPM.'],
       ['zeta', 'vsdm', 'Jede Anfrage wird einzeln geprüft: Access Token, DPoP-Nachweis und, wo verlangt, das PoPP-Token. Die Richtlinie wertet die Policy Engine aus, bevor ein Token ausgestellt wird. Vorgeschrieben ist der Guard schon vor VSDM 2.0 …'],
-      ['zeta', 'popp', '… und vor dem PoPP-Dienst.'],
-      ['zeta', 'aks', 'Zielbild der TI 2.0: Später sollen auch weitere Dienste wie ePA und E-Rezept hinter einem eigenen Guard stehen.']] }
+      ['praxis', 'popp', '… und vor dem PoPP-Dienst. Der hat einen eigenen Guard, bei dem sich der Client gesondert anmeldet.'],
+      ['kon', 'aks', 'Zum Vergleich die ePA: Hier führt der Weg heute durch den Konnektor und ohne Guard. Zielbild der TI 2.0: Später sollen auch weitere Dienste wie ePA und E-Rezept hinter einem eigenen Guard stehen.']] }
   };
 
   const hex = c => '#' + c.toString(16).padStart(6, '0');
@@ -162,7 +239,7 @@ window.TI3D = (function () {
   const mixC = (a, b, t) => [16, 8, 0].reduce((s, sh) => s | (Math.round(((a >> sh) & 255) * (1 - t) + ((b >> sh) & 255) * t) << sh), 0);
 
   /* Formen der Bausteine, auch für die Komponenten-Simulation (js/innen3d.js). S(rolle) liefert ein beleuchtetes, B(rolle) ein flaches
-     Material; rolle ist eine Zonennummer oder 'body', 'dark2', 'chip'. Die Wand des ZETA-Guards ('gate') baut init() selbst. */
+     Material; rolle ist eine Zonennummer oder 'body', 'dark2', 'chip'. Die Tore des ZETA-Guards ('gate') baut init() selbst. */
   function shape(kind, zi, S, B) {
     const grp = new THREE.Group(); let m;
     switch (kind) {
@@ -191,7 +268,7 @@ window.TI3D = (function () {
     });
   }
 
-  /* 2D-Skizze (Startseite, Rückfall ohne WebGL): eine Spalte je Zone, der ZETA-Guard als Linie vor den Fachdiensten.
+  /* 2D-Skizze (Startseite, Rückfall ohne WebGL): eine Spalte je Zone, der ZETA-Guard als Tor vor VSDM 2.0 und PoPP.
      Auf schmalen Bildschirmen zeigt css/karte.css statt der Skizze ein umbrechendes Raster (.m2-grid).
      o.nodes: hervorgehobene Bausteine · o.static: ohne Links · o.drill: Bausteine als Knöpfe für die Innenansicht */
   const SK = { W: 1000, H: 600, cw: 182, gap: 10, zg: 40, x0: 10, top: 80, bot: 44, bh: 44 };
@@ -212,16 +289,18 @@ window.TI3D = (function () {
     const href = k => (hasEb(k) ? '#karte:' + k : '#karte');
     let s = `<svg class="m2" viewBox="0 0 ${W} ${H}" role="${o.drill ? 'group' : 'img'}" aria-label="Skizze der Telematikinfrastruktur mit fünf Zonen: ${ZONES.map(z => z.n).join(', ')}">`;
     ZONES.forEach((z, zi) => { s += `<rect class="m2-zone" x="${skX(zi)}" y="16" width="${SK.cw}" height="${H - 28}" rx="16" fill="${hex(z.c)}" fill-opacity=".16"/><text class="m2-zl" x="${skX(zi) + SK.cw / 2}" y="46" text-anchor="middle">${esc(z.n)}</text>`; });
-    const gate = `<line class="m2-gate" x1="${skZeta}" y1="62" x2="${skZeta}" y2="${H - 26}"/><text class="m2-gl" x="${skZeta}" y="${H - 8}" text-anchor="middle">ZETA-Guard</text>`;
-    const zOn = !focus.size || focus.has('zeta'), gHit = `<rect class="m2-hit" x="${skZeta - 16}" y="56" width="32" height="${H - 56}"/>`;
+    // Tore nur vor den Diensten, die heute einen Guard haben (durchgezogen), Umriss vor denen des Zielbilds (gestrichelt)
+    const gx = k => (N[k][4] === 4 ? skZeta : box[k].x - box[k].w / 2 - 7), gl = (k, c) => `<line class="m2-gate${c}" x1="${gx(k).toFixed(1)}" y1="${(box[k].y - 27).toFixed(1)}" x2="${gx(k).toFixed(1)}" y2="${(box[k].y + 27).toFixed(1)}"/>`;
+    const gate = `${gl('vsdm', '')}${gl('popp', '')}${gl('aks', ' m2-ziel')}${gl('erp', ' m2-ziel')}<text class="m2-gl" x="${skZeta}" y="${H - 8}" text-anchor="middle">ZETA-Guard</text>`;
+    const zOn = !focus.size || focus.has('zeta'), gHit = `<rect class="m2-hit" x="${skZeta - 16}" y="${(box.vsdm.y - 30).toFixed(1)}" width="32" height="${(H - box.vsdm.y + 30).toFixed(1)}"/>`;
     if (o.drill && zOn) s += `<g class="m2-k m2-zk" data-k="zeta" tabindex="0" role="button" aria-label="ZETA-Guard: Innenansicht öffnen"><title>ZETA-Guard: ${esc(N.zeta[7])}</title>${gHit}${gate}</g>`;
     else if (!o.static && !o.drill && zOn) s += `<a class="m2-zk" href="${href('zeta')}" aria-label="ZETA-Guard, in der Landkarte öffnen"><title>ZETA-Guard: ${esc(N.zeta[7])}</title>${gHit}${gate}</a>`;
     else s += gate;
     // Verbindungen: gerade Linien; liegt in derselben Spalte ein Kasten dazwischen, als Bogen daneben
     EDGES.forEach(([a, b, txt, sty]) => {
-      if (focus.size && !(focus.has(a) && focus.has(b))) return;
+      if (sty === 'org' || (focus.size && !(focus.has(a) && focus.has(b)))) return;
       const cls = 'm2-e' + (sty ? ' m2-' + sty : ''), t = txt ? `<title>${esc(N[a][2])} und ${esc(N[b][2])}: ${esc(txt)}</title>` : '';
-      if (a === 'zeta' || b === 'zeta') { const q = box[a === 'zeta' ? b : a]; s += `<line class="${cls}" x1="${skZeta}" y1="${q.y.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}">${t}</line>`; return; }
+      if (a === 'zeta' || b === 'zeta') { const q = box[a === 'zeta' ? b : a]; s += `<line class="${cls}" x1="${skZeta}" y1="${box.vsdm.y.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}">${t}</line>`; return; }
       const p = box[a], q = box[b];
       const between = N[a][4] === N[b][4] && ks.some(k => k !== a && k !== b && N[k][4] === N[a][4] && (box[k].y - p.y) * (box[k].y - q.y) < 0);
       if (between) {
@@ -292,6 +371,7 @@ window.TI3D = (function () {
       <div class="scen" role="group" aria-label="Kartenszenen"><span class="scen-l" aria-hidden="true">Kartenszenen</span>${scenKeys.map(k => `<button type="button" data-k="${k}" aria-pressed="false">${ic('play')} ${esc(SCEN[k].n)}</button>`).join('')}<button type="button" class="scen-all" data-k="">Alles zeigen</button></div>
       ${note}
       <div class="legend">${ZONES.map(z => `<span class="lg-z"><i style="background:${hex(z.c)}"></i>${z.n}</span>`).join('')}<span class="lg-tip">${fine ? `Wähle einen Baustein, ein Doppelklick öffnet seine Innenansicht bis zu den AFOs. Ziehen dreht die Karte, ${zoomKey} + Mausrad zoomt.` : 'Tippen wählt einen Baustein, „Innenansicht öffnen“ zeigt seine Teile und AFOs. Ein Finger dreht die Karte, zwei Finger zoomen und kippen sie.'}</span></div>
+      <div class="legend lg-lines"><span><i></i>Datenweg heute</span><span><i class="ld"></i>Sonderfall oder geplant</span><span><i class="lp"></i>kein Datenweg</span><span>Ein gewählter Baustein zeigt seine Verbindungen. Der Pfeil zeigt vom Anfragenden zum Dienst.</span></div>
       ${full ? `<details class="ez"${listOpen ? ' open' : ''}><summary>${ic('list')}<span>Alle Bausteine als Liste</span></summary><nav aria-label="Alle Bausteine nach Zonen"><p class="ez-t">Wähle einen Baustein, um seine Innenansicht zu öffnen.</p>${ZONES.map((z, zi) => { const ks = Object.keys(N).filter(k => N[k][4] === zi && vis(k)); return ks.length ? `<div class="ez-z"><span class="ez-h"><i style="background:${hex(z.c)}"></i>${esc(z.n)}</span><div class="ez-c">${ks.map(k => `<button type="button" data-k="${k}">${esc(N[k][2])}</button>`).join('')}</div></div>` : ''; }).join('')}</nav></details>` : ''}
       <div class="nodeinfo"></div>`;
     const wrap = host.querySelector('.stagewrap'), body = wrap.querySelector('.st-body'), st3 = wrap.querySelector('.st-3d'), info = host.querySelector('.nodeinfo');
@@ -399,51 +479,58 @@ window.TI3D = (function () {
         zoneLabels.push({ d, v: new THREE.Vector3(z.x, 0, 9.3), tx: -1, ty: -1, cl: false });
         return m;
       });
-      let gateMat = null, gateBase = .1;
+      const edgeDot = new THREE.LineDashedMaterial({ transparent: true, opacity: .9, dashSize: .12, gapSize: .22 });
+      let gateMat = null, gateBase = .3;
       Object.entries(N).forEach(([k, n]) => {
         const zi = n[4], dim = !isFocus(k), S = r => std(r, dim), B = r => flat(r, dim); let grp;
         if (n[5] === 'gate') {
           grp = new THREE.Group(); gateMat = new THREE.MeshStandardMaterial({ transparent: true, roughness: .3, depthWrite: false });
-          const m = new THREE.Mesh(new THREE.BoxGeometry(.12, 2.2, 18), gateMat); m.position.set(0, 1.1, -1.5); grp.add(m);
+          // ein Tor vor jedem Dienst, der heute schon einen Guard hat, dazu Umrisse vor den Diensten des Zielbilds
+          const geo = new THREE.BoxGeometry(.14, 1.7, 2.2), at = q => [GATES[q] - n[0], .85, N[q][1] - n[1]];
+          ['vsdm', 'popp'].forEach(q => { const m = new THREE.Mesh(geo, gateMat); m.position.set(...at(q)); grp.add(m); });
+          ['aks', 'erp'].forEach(q => { const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeDot); e.computeLineDistances(); e.position.set(...at(q)); grp.add(e); });
         } else { grp = shape(n[5], zi, S, B); outlineAll(grp, outline(dim)); }
-        grp.position.set(n[0], 0, n[5] === 'gate' ? 0 : n[1]);
+        grp.position.set(n[0], 0, n[1]);
         if (!dim) grp.traverse(o => { if (o.isMesh) { o.userData.k = k; picks.push(o); } }); // Körper für Klick und Doppelklick
         scene.add(grp);
         const d = document.createElement('div'); d.className = 'nl' + (dim ? ' dim' : ''); d.dataset.k = k;
         d.innerHTML = `<span class="nl-t">${esc(n[2])}</span><small>${esc(n[3])}</small><span class="nl-s" aria-hidden="true">${esc(SHORT[k] || n[2])}</span>`;
         if (!dim) { d.tabIndex = 0; d.setAttribute('role', 'button'); d.setAttribute('aria-label', `${n[2]}, ${n[3]}`); d.setAttribute('aria-describedby', mid + '-h'); }
         lab.appendChild(d);
-        const ly = { gate: 2.7, rack: 1.9, house: 1.9, phone: 1.75, server: 1.55, card: .95, box: 1.05, core: 1.15 }[n[5]] || 1.4, lz = n[5] === 'gate' ? 8.6 : n[1];
+        const ly = { gate: 1.95, rack: 1.9, house: 1.9, phone: 1.75, server: 1.55, card: .95, box: 1.05, core: 1.15 }[n[5]] || 1.4, lz = n[1];
         nodeLabels.push({ k, d, focus: !dim, v: new THREE.Vector3(n[0], ly, lz), g: new THREE.Vector3(n[0], 0, lz + .95), sz: {}, form: 'f', tx: -1, ty: -1, cl: false, x: 0, y: 0, yb: 0, z: 0, hide: false });
       });
       const labelOf = k => nodeLabels.find(l => l.k === k);
 
       // Verbindungen: dünne Linien; zum gewählten oder berührten Baustein als Band in der Akzentfarbe, mit Erklärung
-      const P = k => new THREE.Vector3(N[k][0], .12, k === 'zeta' ? 0 : N[k][1]);
+      const P = k => new THREE.Vector3(N[k][0], .12, N[k][1]);
       const edgeMat = new THREE.LineBasicMaterial({ transparent: true, opacity: .85 });
       const edgeDash = new THREE.LineDashedMaterial({ transparent: true, opacity: .9, dashSize: .45, gapSize: .3 });
-      const edgeDot = new THREE.LineDashedMaterial({ transparent: true, opacity: .9, dashSize: .12, gapSize: .22 });
       const ribMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, depthWrite: false });
       const edges = [];
       EDGES.forEach(([a, b, txt, sty]) => {
         if (!N[a] || !N[b] || (focus.size && !(focus.has(a) && focus.has(b)))) return;
-        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([P(a), P(b)]), sty === 'dash' ? edgeDash : sty === 'dot' ? edgeDot : edgeMat);
+        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([P(a), P(b)]), sty === 'dash' ? edgeDash : sty === 'dot' || sty === 'org' ? edgeDot : edgeMat);
         if (sty) line.computeLineDistances();
+        line.visible = sty !== 'org'; // Zuständigkeiten sind keine Datenwege und erscheinen erst bei der Auswahl
         scene.add(line);
         edges.push({ a, b, txt: txt || '', sty: sty || '', line, rib: null, d: null, on: false, sz: null, cl: false, tx: -1, ty: -1 });
       });
       function ribbon(e) {
         const A = P(e.a), Bv = P(e.b), dx = Bv.x - A.x, dz = Bv.z - A.z, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, ang = Math.atan2(dz, dx);
-        const g = new THREE.Group(), seg = e.sty === 'dash' ? [.45, .3] : e.sty === 'dot' ? [.13, .22] : [L, 0];
+        const g = new THREE.Group(), seg = e.sty === 'dash' ? [.45, .3] : e.sty === 'dot' || e.sty === 'org' ? [.13, .22] : [L, 0];
         for (let s0 = 0; s0 < L - .01; s0 += seg[0] + seg[1]) {
           const len = Math.min(seg[0], L - s0), geo = new THREE.PlaneGeometry(len, .085);
           geo.rotateX(-Math.PI / 2); geo.rotateY(-ang); geo.translate(A.x + ux * (s0 + len / 2), .13, A.z + uz * (s0 + len / 2));
           g.add(new THREE.Mesh(geo, ribMat));
         }
+        // Pfeilspitze am Ziel: b nimmt die Verbindung an
+        const tip = new THREE.CircleGeometry(.24, 3), ta = Math.max(L * .55, L - 1.05);
+        tip.rotateX(-Math.PI / 2); tip.rotateY(-ang); tip.translate(A.x + ux * ta, .14, A.z + uz * ta); g.add(new THREE.Mesh(tip, ribMat));
         g.renderOrder = 2; return g;
       }
 
-      // Markierung der Auswahl (kräftig) und unter dem Mauszeiger (zart): Ring am Boden, beim ZETA-Guard die Wand
+      // Markierung der Auswahl (kräftig) und unter dem Mauszeiger (zart): Ring am Boden, beim ZETA-Guard die Tore
       const ringGeo = new THREE.RingGeometry(1.02, 1.2, 56), ringMats = [];
       const mkRing = op => { const mm = new THREE.MeshBasicMaterial({ transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide }); ringMats.push(mm); const m = new THREE.Mesh(ringGeo, mm); m.rotation.x = -Math.PI / 2; m.position.y = .03; m.visible = false; scene.add(m); return m; };
       const selRing = mkRing(.95), hovRing = mkRing(.4);
@@ -469,7 +556,7 @@ window.TI3D = (function () {
         [ribMat, ...ringMats].forEach(m => m.color.setHex(pal.accent));
         pkMat.color.setHex(pal.accent); pkMat.emissive.setHex(pal.accent);
         if (gateMat) gateMat.color.setHex(pal.accent);
-        gateBase = D ? .13 : .08; gateHL();
+        gateBase = D ? .34 : .28; gateHL();
       }
       applyPalette();
 
@@ -495,14 +582,13 @@ window.TI3D = (function () {
           kick();
         });
       }
-      const nodeView = k => ({ th, ph: Math.min(ph, .74), rad: Math.min(rad, 13 * Math.min(2.8, Math.max(1, 1.6 / cam.aspect))), tgt: new THREE.Vector3(N[k][0], 0, k === 'zeta' ? 0 : N[k][1]) });
+      const nodeView = k => ({ th, ph: Math.min(ph, .74), rad: Math.min(rad, 13 * Math.min(2.8, Math.max(1, 1.6 / cam.aspect))), tgt: new THREE.Vector3(N[k][0], 0, N[k][1]) });
 
       const tv = new THREE.Vector3();
       function fitPts() { // Grundriss der Bausteine und Anker ihrer Beschriftungen (Zonennamen nur, wenn Platz bleibt)
         const pts = [];
         Object.keys(N).filter(isFocus).forEach(k => {
           const l = labelOf(k); if (l) pts.push(l.v.clone());
-          if (k === 'zeta') { pts.push(new THREE.Vector3(N.zeta[0], 0, 0)); return; }
           const x = N[k][0], z = N[k][1];
           [[-1, -1], [1, 1], [-1, 1], [1, -1]].forEach(([a, b]) => pts.push(new THREE.Vector3(x + a, 0, z + b)));
         });
@@ -578,13 +664,13 @@ window.TI3D = (function () {
         ray.setFromCamera(ndc, cam);
         const hits = ray.intersectObjects(picks, false);
         if (hits.length) {
-          const solid = hits.find(hh => hh.object.userData.k !== 'zeta'); // ZETA-Guard ist eine durchsichtige Wand: Körper dahinter haben Vorrang
+          const solid = hits.find(hh => hh.object.userData.k !== 'zeta'); // Die Tore des ZETA-Guards sind durchsichtig: Körper dahinter haben Vorrang
           return (solid || hits[0]).object.userData.k;
         }
         if (!tol) return null;
         let best = null, bd = tol; // Finger: nächster Baustein im Umkreis
         Object.keys(N).forEach(k => {
-          if (k === 'zeta' || !isFocus(k)) return;
+          if (!isFocus(k)) return;
           tv.set(N[k][0], .5, N[k][1]).project(cam);
           const d = Math.hypot(r.left + (tv.x + 1) / 2 * r.width - cx, r.top + (1 - tv.y) / 2 * r.height - cy);
           if (d < bd) { bd = d; best = k; }
@@ -714,7 +800,7 @@ window.TI3D = (function () {
           if (on === e.on) return; e.on = on;
           if (on && !e.rib) { e.rib = ribbon(e); scene.add(e.rib); }
           if (e.rib) e.rib.visible = on;
-          e.line.visible = !on;
+          e.line.visible = !on && e.sty !== 'org';
           if (e.txt) {
             if (!e.d) { e.d = document.createElement('div'); e.d.className = 'el'; e.d.textContent = e.txt; e.d.setAttribute('aria-hidden', 'true'); lab.appendChild(e.d); }
             e.d.hidden = !on;
@@ -758,7 +844,6 @@ window.TI3D = (function () {
         // Körper der Bausteine: Beschriftungen sollen möglichst keinen anderen Baustein verdecken
         const order = nodeLabels.filter(l => l.focus && !l.hide).sort((a, b) => rank(b) - rank(a) || a.z - b.z), bodies = [];
         order.forEach(l => {
-          if (l.k === 'zeta') { l.xl = l.x - 6; l.xr = l.x + 6; l.ym = l.y; return; }
           const n = N[l.k]; tv.set(n[0] - .65, .2, n[1]).project(cam); const xa = (tv.x + 1) / 2 * w;
           tv.set(n[0] + .65, .2, n[1]).project(cam); const xb = (tv.x + 1) / 2 * w;
           tv.set(n[0], 0, n[1] + .5).project(cam); const yb = (1 - tv.y) / 2 * h;
@@ -892,7 +977,7 @@ window.TI3D = (function () {
         fly(k, ms) { if (!saved) saved = { th, ph, rad, tgt: tgt.clone() }; return camTo(nodeView(k), ms); },
         snap(k) { camTo(nodeView(k), 0); },
         home(ms) { const to = saved || home; saved = null; return camTo({ th: to.th, ph: to.ph, rad: to.rad, tgt: to.tgt.clone() }, ms); },
-        screen(k) { applyShift(); place(); tv.set(N[k][0], .6, k === 'zeta' ? 0 : N[k][1]).project(cam); return { x: (tv.x + 1) / 2 * st3.clientWidth, y: (1 - tv.y) / 2 * st3.clientHeight }; },
+        screen(k) { applyShift(); place(); tv.set(N[k][0], .6, N[k][1]).project(cam); return { x: (tv.x + 1) / 2 * st3.clientWidth, y: (1 - tv.y) / 2 * st3.clientHeight }; },
         label: k => { const l = labelOf(k); return l ? l.d : null; },
         pause() { paused = true; },
         resume() { const fresh = !ren && running; if (fresh) mkRen(); if (!paused && !fresh) return; paused = false; last = 0; if (needSize || fresh) { needSize = false; size(); } kick(); },

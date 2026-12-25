@@ -3,7 +3,7 @@ TI.stage({ n: 4, title: 'Anwendungen', sub: 'Womit Menschen in der TI arbeiten: 
 TI.module({
   id: 'vsdm', stage: 4, order: 1, title: 'Versichertenstammdaten heute (VSDM)', minutes: 10, icon: 'folder',
   short: 'Was beim Einlesen der eGK passiert, was die Prüfziffer ist und warum sie für die ePA wichtig wurde.',
-  map: ['egk', 'praxis', 'kon', 'kk'],
+  map: ['egk', 'praxis', 'kon', 'vsdm1', 'kk'], scen: 'vsdm1',
   goals: [
     'Du beschreibst, was beim Einlesen der eGK in der Praxis technisch passiert.',
     'Du erklärst, was der Prüfungsnachweis und die Prüfziffer belegen.',
@@ -24,6 +24,7 @@ TI.module({
 <li>Falls ja, werden die neuen Stammdaten auf die Karte geschrieben, etwa nach einem Umzug.</li>
 <li>Das Fachmodul legt einen <b>Prüfungsnachweis</b> ab. Er enthält eine <b>Prüfziffer</b>, die der Dienst der Kasse mit einem geheimen Schlüssel als MAC berechnet hat.</li>
 </ol>
+${MAP3D('vsdm1', ['egk', 'praxis', 'kon', 'vsdm1'])}
 <h2>Vom Prüfungsnachweis zur ePA-Befugnis</h2>
 <p>Die Prüfziffer belegt, dass die Karte zu einem bestimmten Zeitpunkt online geprüft wurde. Genau das braucht die ePA: einen Nachweis, dass die Patientin gerade in der Einrichtung ist. Das Primärsystem legt die Prüfziffer dem Aktensystem vor, und die Einrichtung erhält eine zeitlich begrenzte Befugnis ${S('ilf-ps-epa')}. Die Bundesregierung bezeichnet dieses Verfahren als „VSDM++“ ${S('bt-20-14953')}. Mit PoPP kommt ein zweiter Nachweis dazu, das PoPP-Token (Stufe 5). Laut PoPP-Konzept sollen ePA und E-Rezept beide Nachweise parallel annehmen ${S('kpt-popp', 'vsdm-zeta-popp')}.</p>
 ${WARN(`<p>Wer den Schlüssel hinter der Prüfziffer kennt oder Prüfziffern für fremde Karten erzeugen kann, kommt an Patientenakten. Nach den Angriffen Ende 2024 kündigte die Bundesregierung deshalb an, das Verfahren zu verschärfen ${S('bt-20-14953')}.</p>`, 'Angriffsziel Prüfziffer')}
