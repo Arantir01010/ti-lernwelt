@@ -175,7 +175,7 @@ window.QUELLEN = (function () {
       <p class="q-pk">Steckbrief <span class="mono">${esc(ST.p)}</span></p>
       <h2 id="qpT">${esc(p.produkt || ST.p)}</h2>
       ${fassung(p, typ) ? `<p class="q-pv">${esc(fassung(p, typ))}</p>` : ''}
-      ${zs && zs.text ? `<div class="q-zus"><p>${esc(zs.text)}</p>${einstiege(zs.ids)}</div>` : ''}
+      ${zs && zs.text ? `<div class="q-zus"><p>${esc(zs.text)}</p>${window.HOER ? HOER.knopf('st:' + ST.p) : ''}${einstiege(zs.ids)}</div>` : ''}
       <div class="q-fort"><p><b>${nf(sV)} von ${nf(total)} AFOs verstanden</b><span>${offen ? `${nf(sE)} sind erklärt, ${nf(offen)} noch nicht` : 'alle sind erklärt'}</span></p><div class="q-bar" aria-hidden="true"><i class="q-v" style="width:${pc(sV)}%"></i></div></div>
       <p class="q-pl">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Steckbrief im Original ${ic('external')}</a>` : ''}${knoten && E(knoten) ? `<a href="#karte:${esc(knoten)}">${esc(E(knoten).title)} in der Landkarte ${ic('chevron')}</a>` : ''}</p>
       ${neuer ? `<p class="q-aus q-warn">${ic('warn')}<span>Auf gemspec gibt es eine neuere ${esc(fassung(sd, typ))}. Die Liste unten stammt aus der älteren Fassung.</span></p>` : ''}

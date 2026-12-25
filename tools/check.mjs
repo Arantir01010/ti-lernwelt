@@ -18,6 +18,14 @@ for (const [wo, o] of [...Object.entries(TI.zusammen), ...ord.filter(m => m.afoB
   if (!o.text) err.push(`${wo}: Zusammenfassung ohne Text`);
   for (const [id] of o.ids || []) if (!TI.wissenHat(id)) err.push(`${wo}: Einstiegs-AFO ${id} hat keine Erklärung`);
 }
+const hoerIds = new Set(Object.keys(TI.sprech).map(k => 'komp-' + k));
+for (const r of TI.hoer) for (const s of r.gruppen.flatMap(g => g.s)) {
+  if (!s.x) { if (!hoerIds.has(s.id)) err.push(`Hörreihe ${r.id}: ${s.id} ohne Text`); continue; }
+  if (hoerIds.has(s.id)) err.push(`Hörreihe ${r.id}: ${s.id} doppelt`); hoerIds.add(s.id);
+  if (s.afo && !TI.wissenHat(s.afo)) err.push(`Hörreihe ${r.id}: AFO ${s.afo} unbekannt`);
+  if (s.st && !TI.produkte[s.st]) err.push(`Hörreihe ${r.id}: Steckbrief ${s.st} unbekannt`);
+  if (s.teil && !TI.ebenen[r.knoten].parts.some(p => p.id === s.teil)) err.push(`Hörreihe ${r.id}: Teil ${s.teil} unbekannt`);
+}
 for (const k of Object.keys(TI.produkte)) if (!TI.zusammen[k]) warn.push(`Steckbrief ${k} ohne Zusammenfassung`);
 for (const m of ord) {
   const h = m.html || '';

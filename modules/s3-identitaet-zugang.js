@@ -163,7 +163,7 @@ TI.module({
 <p>Konnektoren werden nach Common Criteria gegen Schutzprofile des BSI zertifiziert ${S('spec-kon', 'bsi-pp-ehealth')}. Ihre Identitäten liegen auf der gSMC-K ${S('spec-kon')}.</p>
 <h2>Der Basis-Consumer</h2>
 <p>Der Basis-Consumer richtet sich an Organisationen mit einer SMC-B für Kostenträger oder sonstige Organisationen. Er enthält ein integriertes KIM-Clientmodul, einen Proxy für den Verzeichnisdienst und kryptografische Grunddienste. Die Schlüssel liegen in einem HSM oder auf einer Karte. Fachmodule wie der Konnektor hat er nicht. Im Systemüberblick seiner Spezifikation steht: „Der Zugriff auf Fachanwendungen der TI ist dieser Nutzergruppe nicht gestattet.“ Dieser Satz ist keine AFO ${S('spec-bc')}. Für das E-Rezept zu DiGA legt das Feature-Dokument gemF_eRp_DiGA fest: Das Clientsystem der Kasse verbindet sich über den Basis-Consumer mit dem zentralen Netz der TI. Er dient dort der Anbindung an IDP-Dienst und E-Rezept-Fachdienst, die Anmeldung am IDP-Dienst signiert er mit der SM-B KTR ${S('eb-f-erp-diga-1-0-0')}. Mehr dazu im Modul ${ML('diga', 'DiGA in der TI')}. Angebunden wird er über einen sicheren zentralen Zugangspunkt, nicht über das VPN eines Konnektors ${S('spec-bc')}.</p>
-<p>Alle Teile des Basis-Consumers mit ihren AFOs, vom Netzanschluss über die Basisdienste bis zum KIM-Clientmodul, zeigt seine Innenansicht auf der <a href="#karte:bc">Landkarte</a>.</p>
+<p>Alle Teile des Basis-Consumers mit ihren AFOs, vom Netzanschluss über die Basisdienste bis zum KIM-Clientmodul, zeigt seine Innenansicht auf der <a href="#karte:bc">Landkarte</a>. Zum Zuhören gibt es eine <a href="#sprecher:bc">Hörreihe</a> mit kurzen Erklärungen.</p>
 ${MAP3D('kim', ['praxis', 'kon', 'kim', 'vzd', 'bc', 'kk'])}
 <h2>Roadmap</h2>
 <ul>

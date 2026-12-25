@@ -323,17 +323,19 @@
     $$('.seg button').forEach(b => b.onclick = () => { $$('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); const k = b.dataset.k; $$('.srcs > li').forEach(li => li.hidden = !!k && li.dataset.k !== k); $$('.srcg').forEach(sec => sec.hidden = !$$('.srcs > li', sec).some(li => !li.hidden)); });
     if (focus) { const el = $('#src-' + focus); if (el) { requestAnimationFrame(() => { el.scrollIntoView({ block: 'center' }); el.classList.add('focus'); setTimeout(() => el.classList.remove('focus'), 2600); }); } }
   };
-  V.sprecher = () => {
+  V.sprecher = arg => {
     const A = window.TIW_AUDIO || { files: {} }, komp = Object.keys(TI.sprech).filter(k => TI.ebenen[k]);
     main.innerHTML = `<div class="wrap page">
-      <header class="page-h"><p class="eyebrow">Sprecher</p><h1>Sprechertexte</h1><p class="lead">Jedes Modul und die wichtigsten Bausteine der Landkarte haben einen Sprechertext. Wo „Aufnahme“ steht, hörst du eine fertige, mit KI erzeugte Sprecherstimme. Sonst liest die Sprachausgabe deines Browsers vor.</p></header>
+      <header class="page-h"><p class="eyebrow">Sprecher</p><h1>Sprechertexte</h1><p class="lead">Jedes Modul und die wichtigsten Bausteine der Landkarte haben einen Sprechertext. Zum Basis-Consumer gibt es eine eigene Hörreihe. Wo „Aufnahme“ steht, hörst du eine fertige, mit KI erzeugte Sprecherstimme. Sonst liest die Sprachausgabe deines Browsers vor.</p></header>
       <div class="actions"><button class="btn small sec" id="dlall" type="button">${I('download')} Alle Texte herunterladen</button></div>
+      ${window.HOER ? TI.hoer.map(HOER.reiheHTML).join('') : ''}
       ${komp.length ? `<h2>Bausteine der Landkarte</h2>${komp.map(k => `<div class="narr-h"><h3>${esc(TI.ebenen[k].title)}</h3><span>${A.files['komp-' + k] ? '<span class="chip g">Aufnahme</span> ' : ''}<button class="btn small sec" data-komp="${k}" type="button">${I('play')} Anhören</button></span></div><div class="narr">${esc(TI.sprech[k])}</div>`).join('')}<h2>Module des Lernpfads</h2>` : ''}
       ${ORD.filter(m => m.narration).map(m => `<div class="narr-h"><h3>${esc(m.title)}</h3><span>${A.files[m.id] ? '<span class="chip g">Aufnahme</span> ' : ''}<button class="btn small sec" data-say="${m.id}" type="button">${I('play')} Anhören</button></span></div><div class="narr">${esc(m.narration)}</div>`).join('')}
     </div>`;
     $$('[data-say]').forEach(b => b.onclick = () => { const m = TI.byId[b.dataset.say]; TTS.open(m.id, m.title, m.narration); });
+    if (arg) { const ziel = document.getElementById('hoer-' + arg); if (ziel) requestAnimationFrame(() => ziel.scrollIntoView({ block: 'start' })); }
     $$('[data-komp]').forEach(b => b.onclick = () => { const k = b.dataset.komp; TTS.open('komp-' + k, TI.ebenen[k].title, TI.sprech[k]); });
-    $('#dlall').onclick = () => download('sprechertexte.txt', ORD.filter(m => m.narration).map(m => `### ${m.id} – ${m.title}\n\n${m.narration}\n`).join('\n'));
+    $('#dlall').onclick = () => download('sprechertexte.txt', TI.hoer.flatMap(r => (window.HOER ? HOER.stuecke(r) : [])).map(s => `### ${s.id} – ${s.title}\n\n${s.text}\n`).join('\n') + '\n' + ORD.filter(m => m.narration).map(m => `### ${m.id} – ${m.title}\n\n${m.narration}\n`).join('\n'));
   };
 
   /* ---------- Modul ---------- */
@@ -645,7 +647,7 @@
     V[view](arg); curView = view;
     const key = view === 'm' ? 'pfad' : view;
     $$('.topnav a').forEach(a => { if (a.dataset.nav === key) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    if (!((view === 'quellen' || view === 'pfad') && arg)) window.scrollTo(0, 0);
+    if (!((view === 'quellen' || view === 'pfad' || view === 'sprecher') && arg)) window.scrollTo(0, 0);
     main.focus({ preventScroll: true });
   }
   window.addEventListener('hashchange', route);

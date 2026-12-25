@@ -5,7 +5,7 @@ window.TI = (function () {
   const stages = [], modules = [], sources = {}, glossary = [], roadmap = { items: [], meta: {} }, sims = {}, byId = {}, ebenen = {}, afos = {}, flows = {}, produkte = {};
   const meta = { stand: 'Dezember 2026', expertStage: 6 };
   const arr = v => (Array.isArray(v) ? v : []);
-  const AFOSIMS = {}, zusammen = {}, blicke = {}, sprech = {};
+  const AFOSIMS = {}, zusammen = {}, blicke = {}, sprech = {}, hoer = [];
   const WI = { roh: null, map: null, data: {}, lauf: {} };
   // Index erst beim ersten Zugriff aufschlüsseln (Aufbau: tools/wissen-bauen.mjs)
   function wiMap() {
@@ -52,6 +52,7 @@ window.TI = (function () {
     produkteAll(o) { Object.keys(o || {}).forEach(k => (produkte[k] = o[k])); },
     /* Zusammenfassungen je Steckbrief und je Modul (data/zusammenfassungen.js, muss vor den Modulen geladen sein) */
     zusammen, zusammenfassungen(o) { Object.assign(zusammen, o); }, afoBlicke(o) { Object.assign(blicke, o); }, sprech, sprechtexte(o) { Object.assign(sprech, o); },
+    hoer, hoerreihe(o) { hoer.push(o); },   // Hörreihen zu einem Baustein (data/hoerreihen.js)
     /* AFO-Labor: Erklärung und Simulation je AFO, erzeugt von tools/wissen-bauen.mjs.
        data/wissen-index.js ruft TI.wissenIndex(…) auf und liegt sofort vor, data/wissen/<Stück>.js ruft TI.wissen(…) auf und lädt erst bei Bedarf.
          TI.wissenHat(id)    → true, wenn es zu der AFO eine Erklärung mit Simulation gibt

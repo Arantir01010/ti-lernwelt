@@ -600,9 +600,10 @@ window.EBENEN = (function () {
     }
     // Überblick: Zusammenfassung (schmal gekürzt), Teile mit ihrer Zahl an AFOs, Nachbarn mit Ziel
     function overviewSum(e) {
+      const reihe = window.HOER ? HOER.link(e.node) : '';
       const audio = window.TIW_AUDIO && TIW_AUDIO.files && TIW_AUDIO.files['komp-' + e.node];
       return `<section class="eb-sec eb-s0"><h4>Überblick</h4>${S.layout === 'wide' ? `<div class="eb-sum"><p>${esc(e.summary)}${cite(e.src)}</p></div>` : more(esc(e.summary) + cite(e.src), e.summary.length, 4)}
-        ${audio ? `<p class="eb-say"><button class="btn small sec" type="button" data-act="say">${ic('play')} Anhören</button></p>` : ''}</section>`;
+        ${audio ? `<p class="eb-say"><button class="btn small sec" type="button" data-act="say">${ic('play')} Anhören</button>${reihe}</p>` : ''}</section>`;
     }
     function partList(e) {
       return `<section class="eb-sec"><h4>Teile <span class="eb-n">${e.parts.length}</span></h4><p class="eb-sl">Öffnen zeigt die Anforderungen (AFOs)</p><ul class="eb-links eb-pl">${e.parts.map(p => { const path = pathOf(e.node, p.id);
@@ -667,11 +668,12 @@ window.EBENEN = (function () {
 
     /* Infofeld auf Ebene 1. Breit steht die Überschrift im Rahmen des Diagramms, sonst hier */
     function overviewHead(e) {
+      const reihe = window.HOER ? HOER.link(e.node) : '';
       const k = e.node, n = N(k), z = zoneOf(k), wide = S.layout === 'wide';
       const audio = window.TIW_AUDIO && TIW_AUDIO.files && TIW_AUDIO.files['komp-' + k];
       const kick = `<p class="eb-k">${z ? `<i style="background:${zoneCss(z)}"></i>${esc(z.n)}` : 'Baustein'}</p>`;
       return `${wide ? kick : `<div class="eb-ph">${kick}<h3 class="eb-h" tabindex="-1">${esc(e.title)}</h3><p class="eb-sub">${esc(n[3])}</p></div>`}
-        ${audio ? `<p class="eb-say"><button class="btn small sec" type="button" data-act="say">${ic('play')} Anhören</button></p>` : ''}
+        ${audio ? `<p class="eb-say"><button class="btn small sec" type="button" data-act="say">${ic('play')} Anhören</button>${reihe}</p>` : ''}
         ${wide ? `<div class="eb-sum"><p>${esc(e.summary)}${cite(e.src)}</p></div>` : more(esc(e.summary) + cite(e.src), e.summary.length, S.layout === 'narrow' ? 3 : 4)}`;
     }
     // „Kartenszenen“ sind die animierten Wege der 3D-Karte, „Abläufe“ die Schritte im Ablauf-Simulator
@@ -714,6 +716,7 @@ window.EBENEN = (function () {
       const m = p.mod && TI.byId[p.mod];
       return `<div class="eb-ph"><p class="eb-k">Teil von ${esc(e.title)}</p><h3 class="eb-h" tabindex="-1">${esc(p.n)}</h3><p class="eb-sub">${esc(p.sub)}</p></div>
         <div class="eb-sum"><p>${esc(p.d)}${cite(p.src)}</p></div>
+        ${window.HOER ? HOER.teilKnopf(e.node, p.id) : ''}
         ${m ? `<p class="eb-lp"><a class="eb-go" href="#m/${esc(m.id)}">${ic('book')}<span>Im Lernpfad: ${esc(m.title)}</span>${ic('chevron')}</a></p>` : ''}
         ${conn(e, p)}
         <h4 class="eb-gh">Wichtige Anforderungen (AFOs)<span class="eb-n">${afosOf(p).length}</span></h4>

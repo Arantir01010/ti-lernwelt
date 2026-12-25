@@ -25,6 +25,8 @@ js/flows.js             Ablauf-Simulator (Schritte in der App und zwischen Anwen
 js/afosim.js            AFO-Prüfstände: einzelne Anforderungen mit Stellschrauben ausprobieren
 js/afolab.js            AFO-Labor: Erklärung und Simulation zu jeder einzelnen AFO (Daten in data/wissen/)
 js/quellen.js           Quellenstand und Produkt-Steckbriefe (aus data/stand.js, data/produkte.js)
+data/hoerreihen.js      Hörreihen: kurze Sprechertexte zu einem Baustein (Basis-Consumer)
+js/hoeren.js            Knöpfe „Anhören“ für AFOs, Steckbriefe, Teile und Hörreihen
 data/zusammenfassungen.js  Zusammenfassung je Steckbrief und je Modul mit Einstiegs-AFOs
 data/ebenen.js          Innenansichten der Bausteine; data/afos*.js AFO-Katalog; data/flows.js Abläufe;
                         data/afosim.js Prüfstände; data/register.js, stand.js, produkte.js Quellen-Update

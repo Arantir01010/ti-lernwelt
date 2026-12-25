@@ -484,8 +484,9 @@
     zustand: ['Löse Ereignisse aus', 'Jedes Ereignis führt in einen neuen Zustand. Probiere alle Wege aus.'],
     zugriff: ['Wer darf was?', ''], reihe: ['Bring die Schritte in Ordnung', '']
   };
-  const textHTML = (r, h) => `<section class="al-text">
+  const textHTML = (r, h, id) => `<section class="al-text">
       <p class="al-memo">${esc(r.k)}</p>
+      ${id && window.HOER ? HOER.knopf('afo:' + id) : ''}
       <div class="al-g"><section class="al-c is-w"><h${h}>Was verlangt wird</h${h}><p>${esc(r.w)}</p></section><section class="al-c"><h${h}>Warum das wichtig ist</h${h}><p>${esc(r.y)}</p></section><section class="al-c"><h${h}>Wo sie greift</h${h}><p>${esc(r.o)}</p></section></div>
       <p class="al-own">Eigene Worte, nicht der Originaltext.${r.f ? ` Grundlage ist die Fassung <span class="mono">${esc(r.f)}</span>, im Wortlaut kann es Unterschiede geben.` : ''}</p></section>`;
   const belegHTML = (r, h) => `<section class="al-beleg"><h${h}>Woran man es in der Prüfung erkennt</h${h}><p class="al-own">Fachliche Einschätzung, keine gematik-Vorgabe.</p><ul>${r.b.map(x => `<li>${ic('check')}<span>${esc(x)}</span></li>`).join('')}</ul></section>`;
@@ -500,7 +501,7 @@
     const api = { id, host, destroy() { if (dead) return; dead = true; if (sim) { try { sim.destroy(); } catch (e) { /* schon weg */ } } LIVE.delete(api); if (host.__afolab === api) host.__afolab = null; } };
     host.__afolab = api; LIVE.add(api);
     function render(r) {
-      host.innerHTML = (teil === 'alles' || teil === 'text' ? textHTML(r, h) : '') + (teil === 'alles' || teil === 'sim' ? simHTML(r, h) : '') + (teil === 'alles' || teil === 'beleg' ? belegHTML(r, h) : '');
+      host.innerHTML = (teil === 'alles' || teil === 'text' ? textHTML(r, h, id) : '') + (teil === 'alles' || teil === 'sim' ? simHTML(r, h) : '') + (teil === 'alles' || teil === 'beleg' ? belegHTML(r, h) : '');
       host.removeAttribute('aria-busy');
       const box = host.querySelector('.al-host'); if (!box) return;
       try { sim = SIM[r.s.typ](box, id, r.s, Math.min(6, h + 1)); } catch (e) { console.error(e); box.innerHTML = '<p class="al-err">Die Simulation konnte nicht gestartet werden.</p>'; }
