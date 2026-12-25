@@ -326,7 +326,7 @@
   V.sprecher = arg => {
     const A = window.TIW_AUDIO || { files: {} }, komp = Object.keys(TI.sprech).filter(k => TI.ebenen[k]);
     main.innerHTML = `<div class="wrap page">
-      <header class="page-h"><p class="eyebrow">Sprecher</p><h1>Sprechertexte</h1><p class="lead">Jedes Modul und die wichtigsten Bausteine der Landkarte haben einen Sprechertext. Zum Basis-Consumer gibt es eine eigene Hörreihe. Wo „Aufnahme“ steht, hörst du eine fertige, mit KI erzeugte Sprecherstimme. Sonst liest die Sprachausgabe deines Browsers vor.</p></header>
+      <header class="page-h"><p class="eyebrow">Sprecher</p><h1>Sprechertexte</h1><p class="lead">Jedes Modul und die wichtigsten Bausteine der Landkarte haben einen Sprechertext. Zum Basis-Consumer gibt es eine eigene Hörreihe. Wo „Aufnahme“ steht, hörst du eine mit KI erzeugte Sprecherstimme. Die übrigen Stücke spricht eine einfachere Computerstimme. Bei einzelnen AFOs liest dein Browser vor.</p></header>
       <div class="actions"><button class="btn small sec" id="dlall" type="button">${I('download')} Alle Texte herunterladen</button></div>
       ${window.HOER ? TI.hoer.map(HOER.reiheHTML).join('') : ''}
       ${komp.length ? `<h2>Bausteine der Landkarte</h2>${komp.map(k => `<div class="narr-h"><h3>${esc(TI.ebenen[k].title)}</h3><span>${A.files['komp-' + k] ? '<span class="chip g">Aufnahme</span> ' : ''}<button class="btn small sec" data-komp="${k}" type="button">${I('play')} Anhören</button></span></div><div class="narr">${esc(TI.sprech[k])}</div>`).join('')}<h2>Module des Lernpfads</h2>` : ''}

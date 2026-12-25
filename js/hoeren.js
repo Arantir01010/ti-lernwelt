@@ -1,6 +1,6 @@
 /* Anhören: Knöpfe für AFOs, Steckbriefe und Teile der Landkarte, dazu die Hörreihen aus data/hoerreihen.js.
    Schlüssel: 'afo:<Nummer>', 'st:<Steckbrief>', 'reihe:<id>' (alles ab Anfang) oder die id eines Stücks.
-   Gibt es zu einem Stück keine Aufnahme in audio/, liest die Sprachausgabe des Browsers (js/tts.js). */
+   Gibt es zu einem Stück keine Datei in audio/, liest die Sprachausgabe des Browsers (js/tts.js). */
 window.HOER = (function () {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ic = n => (window.ICON ? ICON(n) : '');
@@ -28,7 +28,11 @@ window.HOER = (function () {
     const s = alle().find(x => (art === 'afo' ? x.afo === id : art === 'st' ? x.st === id : x.id === key));
     if (s) { TTS.open(s.id, s.t, text(s)); return; }
     if (art === 'st' && TI.zusammen[id]) TTS.open(key, (TI.produkte[id] || {}).produkt || id, TI.zusammen[id].text);
-    if (art === 'afo') TI.wissenLaden(id).then(r => TTS.open(key, id, [r.k, r.w, r.y].join('\n'))).catch(() => { /* Datenstück nicht erreichbar */ });
+    if (art === 'afo') {
+      const los = r => TTS.open(key, id, [r.k, r.w, r.y].join('\n')), da = TI.wissenDa(id);
+      // Schon geladen: direkt im Fingertipp starten, sonst sperren iPhone und iPad den Ton
+      if (da) los(da); else TI.wissenLaden(id).then(los).catch(() => { /* Datenstück nicht erreichbar */ });
+    }
   }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hoer]'); if (b) { e.preventDefault(); spiele(b.dataset.hoer); } });
   return { knopf, teilKnopf, link, reiheHTML, stuecke, aufnahme };

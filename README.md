@@ -140,6 +140,8 @@ Die Bausteine der Landkarte haben eigene, kurze Texte (`TI.sprechtexte` in `data
 
 Der API-Schlüssel gehört niemals in den Quellcode oder ins Repository (`.gitignore` schließt `.env` aus). Im Browser wird kein Schlüssel verwendet.
 
+Für Stücke ohne Aufnahme liegt eine Computerstimme bei (`audio/stimme/`, Liste in `audio/ersatz.js`). Sie entsteht kostenlos und ohne Internetdienst mit `tools/computerstimme.py` (Piper, Stimme „Thorsten“, Datensatz CC0). Eine Aufnahme in `audio/manifest.js` hat immer Vorrang. `node tools/check.mjs` warnt, wenn sich ein Text seit der Erzeugung geändert hat. Die einzelnen AFOs liest die Sprachausgabe des Browsers vor.
+
 Eigener Anbieter im Browser: `TTS.use({ name, speak(text, {rate, onend, onstate}), stop() })`.
 
 ## Quellen

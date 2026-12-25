@@ -26,6 +26,15 @@ for (const r of TI.hoer) for (const s of r.gruppen.flatMap(g => g.s)) {
   if (s.st && !TI.produkte[s.st]) err.push(`Hörreihe ${r.id}: Steckbrief ${s.st} unbekannt`);
   if (s.teil && !TI.ebenen[r.knoten].parts.some(p => p.id === s.teil)) err.push(`Hörreihe ${r.id}: Teil ${s.teil} unbekannt`);
 }
+{ // Computerstimme: passt die Tondatei noch zum Text?
+  const { createHash } = await import('node:crypto'), datei = path.join(root, 'audio/stimme/texte.json');
+  const summen = fs.existsSync(datei) ? JSON.parse(fs.readFileSync(datei, 'utf8')) : {}, stuecke = Object.fromEntries(TI.hoer.flatMap(r => r.gruppen.flatMap(g => g.s)).map(s => [s.id, s.x]));
+  for (const [k, h] of Object.entries(summen)) {
+    const m = ord.find(x => x.id === k), t = k.startsWith('st:') ? (TI.zusammen[k.slice(3)] || {}).text : m ? m.narration : stuecke[k];
+    if (!t || createHash('sha256').update(t).digest('hex').slice(0, 12) !== h) warn.push(`Computerstimme ${k}: Text geändert, Tondatei neu erzeugen`);
+    if (!fs.existsSync(path.join(root, 'audio/stimme', k.replace(':', '-') + '.mp3'))) err.push(`Computerstimme ${k}: Datei fehlt`);
+  }
+}
 for (const k of Object.keys(TI.produkte)) if (!TI.zusammen[k]) warn.push(`Steckbrief ${k} ohne Zusammenfassung`);
 for (const m of ord) {
   const h = m.html || '';
