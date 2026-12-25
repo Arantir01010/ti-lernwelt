@@ -4,3 +4,4 @@ Im Steckbrief gibt es keine eigene Spalte für die Nachweisart. Sie ergibt sich 
 Muss und darf nicht sind verpflichtend, soll ist eine starke Empfehlung, kann ist freigestellt.
 Welche Versionen gerade zugelassen werden können, steht in einem eigenen Dokument der gematik, den Festlegungen. Ein Steckbrief, der schon auf gemspec steht, ist deshalb noch nicht automatisch zulassungsfähig. Und Roadmap-Angaben sind Planungen, keine Fristen.
 Für ein Gutachten heißt das: Steckbrief in der beantragten Version holen, alle Anforderungen aus dem Kapitel Sicherheitsgutachten herausziehen und daraus die Prüfmatrix bauen.
+Beim Lesen einer Anforderung helfen vier Fragen: Wer muss etwas tun? Was genau? In welcher Situation? Und woran erkennt man, dass es erfüllt ist? Viele Anforderungen verweisen auf Tabellen. Ohne diese Tabelle ist die Anforderung nicht vollständig, sie gehört also in die Prüfunterlagen.

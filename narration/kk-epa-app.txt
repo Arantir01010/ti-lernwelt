@@ -5,3 +5,4 @@ Die App braucht eine Produktzulassung mit Tests, einem Sicherheitsgutachten des 
 Vor dem Start beschreibt der Antragsteller die kontrollierte Inbetriebnahme. Nach dem Bescheid läuft sie an, dann folgen Abschlussbericht und Abschlussgespräch.
 Im Betrieb geben neue Releases und ablaufende Gutachten den Takt vor. Jede Änderung der App bewertet der Hersteller. Ist sie wesentlich, meldet er sie, und die App wird erneut begutachtet, denn Delta-Gutachten gibt es bei der App nicht.
 Und die App ist nur ein Teil: Eine Kasse braucht auch Nachweise für ihre Kartenprozesse, ihre VSDM-Schnittstellen, die GesundheitsID und ihre Cloud-Dienste.
+Die App selbst hat mehr als fünfhundert Anforderungen. Viele betreffen die Bedienung, nicht nur die Sicherheit: Eine Praxis findet man über ein einziges Suchfeld, mehrere Praxen lassen sich auf einmal berechtigen, und die App muss auch ohne Zustimmung zum Tracking funktionieren.

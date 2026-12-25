@@ -3,3 +3,4 @@ Bisher diente dafür die Prüfziffer aus dem Stammdatenabgleich. Mit PoPP kommt 
 Im Token stehen die Versichertennummer, die Kennung der Einrichtung und ein Zeitstempel. Es ist weder Unterschrift noch Leistungsnachweis. Achtung: Das Konzept sah eine Bindung des Tokens an einen Schlüssel des Praxissystems vor. In der aktuellen Spezifikation ist nur das Zugriffstoken von ZETA so gebunden.
 Das Token legt das Praxissystem dem Fachdienst vor. Bei VSDM 2.0 läuft das über ZETA, bei ePA und E-Rezept derzeit noch direkt.
 PoPP eins für das Einlesen vor Ort ist im Betrieb. PoPP zwei soll die Telemedizin abdecken, die GesundheitsID zusätzlich zur Karte nutzbar machen und das Übergangsverfahren CardLink ablösen.
+Die Anforderungen beschreiben den Dialog mit der Karte bis zum einzelnen Befehl. Nach dem Token oder einem Fehler beendet der Dienst alle Verbindungen, und von den Daten bleibt nichts im Speicher. Beim Abruf von E-Rezepten gilt ein solcher Nachweis nur dreißig Minuten.

@@ -5,7 +5,7 @@ window.TI = (function () {
   const stages = [], modules = [], sources = {}, glossary = [], roadmap = { items: [], meta: {} }, sims = {}, byId = {}, ebenen = {}, afos = {}, flows = {}, produkte = {};
   const meta = { stand: 'Dezember 2026', expertStage: 6 };
   const arr = v => (Array.isArray(v) ? v : []);
-  const AFOSIMS = {};
+  const AFOSIMS = {}, zusammen = {}, blicke = {};
   const WI = { roh: null, map: null, data: {}, lauf: {} };
   // Index erst beim ersten Zugriff aufschlüsseln (Aufbau: tools/wissen-bauen.mjs)
   function wiMap() {
@@ -28,6 +28,7 @@ window.TI = (function () {
       m.quiz = arr(m.quiz); m.sources = arr(m.sources);
       m.goals = arr(m.goals); m.pre = arr(m.pre); m.key = arr(m.key);
       m.html = m.html || ''; m.narration = m.narration || '';
+      if (blicke[m.id] && blicke[m.id].text) { m.afoBlick = blicke[m.id]; if (m.narration) m.narration += '\n' + blicke[m.id].text; }
       modules.push(m); byId[m.id] = m;
     },
     source(id, s) { sources[id] = s; },
@@ -49,6 +50,8 @@ window.TI = (function () {
     innen(d) { if (!d || !d.node) return; const o = this.innenSim[d.node] || (this.innenSim[d.node] = { node: d.node, szenen: [] }); Object.keys(d).forEach(k => { if (k !== 'szenen' && k !== 'node') o[k] = d[k]; }); (d.szenen || []).forEach(z => o.szenen.push(z)); },
     /* AFO-Listen der Steckbriefe (data/produkte.js, erzeugt von tools/quellen-update.mjs); Quellenstand in TI.stand, Register in TI.register */
     produkteAll(o) { Object.keys(o || {}).forEach(k => (produkte[k] = o[k])); },
+    /* Zusammenfassungen je Steckbrief und je Modul (data/zusammenfassungen.js, muss vor den Modulen geladen sein) */
+    zusammen, zusammenfassungen(o) { Object.assign(zusammen, o); }, afoBlicke(o) { Object.assign(blicke, o); },
     /* AFO-Labor: Erklärung und Simulation je AFO, erzeugt von tools/wissen-bauen.mjs.
        data/wissen-index.js ruft TI.wissenIndex(…) auf und liegt sofort vor, data/wissen/<Stück>.js ruft TI.wissen(…) auf und lädt erst bei Bedarf.
          TI.wissenHat(id)    → true, wenn es zu der AFO eine Erklärung mit Simulation gibt

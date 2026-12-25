@@ -446,6 +446,7 @@
         ${m.goals.length ? `<section class="goals" aria-label="Lernziele"><h2 class="lbl">${I('target')} Lernziele</h2><ul>${m.goals.map(g => `<li>${I('tick')}<span>${g}</span></li>`).join('')}</ul></section>` : ''}
         ${m.pre.filter(p => TI.byId[p]).length ? `<p class="pre"><span>Vorwissen</span>${m.pre.filter(p => TI.byId[p]).map(p => `<a class="chip${DONE.has(p) ? ' g' : ''}" href="#m/${p}">${DONE.has(p) ? I('tick') : ''}${esc(TI.byId[p].title)}</a>`).join('')}</p>` : ''}
         <div class="prose mbody" id="prose">${m.html}</div>
+        ${m.afoBlick ? `<section class="afob"><h2 class="lbl">${I('list')} Was die AFOs verlangen</h2><p>${esc(m.afoBlick.text)}</p>${QUELLEN.einstiege(m.afoBlick.ids)}</section>` : ''}
         ${m.key.length ? `<section class="key"><h2 class="lbl">${I('bulb')} Das Wichtigste</h2><ul>${m.key.map(k => `<li>${k}</li>`).join('')}</ul></section>` : ''}
         ${m.sources.length ? `<section class="msrc" id="msrc"><h2>Quellen dieses Moduls</h2><ol>${m.sources.filter(s => TI.sources[s]).sort((a, b) => srcNo(a) - srcNo(b)).map(s => `<li value="${srcNo(s)}"><a href="${esc(TI.sources[s].u)}" target="_blank" rel="noopener">${esc(TI.sources[s].t)}</a> <span>(${esc(TI.sources[s].p)}${TI.sources[s].v ? ', ' + esc(TI.sources[s].v) : ''})</span></li>`).join('')}</ol></section>` : ''}
         <section class="quiz" id="quiz"></section>

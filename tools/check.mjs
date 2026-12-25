@@ -14,6 +14,11 @@ const t3 = fs.readFileSync(path.join(root, 'js/ti3d.js'), 'utf8');
 const scen = new Set([...t3.slice(t3.indexOf('const SCEN')).matchAll(/^\s{4}([a-z0-9]+): \{ n:/gm)].map(m => m[1]));
 const nodeMods = [...t3.slice(t3.indexOf('const N = {'), t3.indexOf('const EDGES')).matchAll(/'(?:phone|card|house|box|rack|core|gate|server)', '([a-z0-9-]+)'/g)].map(m => m[1]);
 let uv = 0, cites = 0; const wissenText = [];
+for (const [wo, o] of [...Object.entries(TI.zusammen), ...ord.filter(m => m.afoBlick).map(m => ['Modul ' + m.id, m.afoBlick])]) {
+  if (!o.text) err.push(`${wo}: Zusammenfassung ohne Text`);
+  for (const [id] of o.ids || []) if (!TI.wissenHat(id)) err.push(`${wo}: Einstiegs-AFO ${id} hat keine Erklärung`);
+}
+for (const k of Object.keys(TI.produkte)) if (!TI.zusammen[k]) warn.push(`Steckbrief ${k} ohne Zusammenfassung`);
 for (const m of ord) {
   const h = m.html || '';
   for (const [, id] of h.matchAll(/data-s="([^"]+)"/g)) { cites++; if (!TI.sources[id]) err.push(`${m.id}: Quelle ${id} fehlt`); else if (!m.sources.includes(id)) warn.push(`${m.id}: ${id} zitiert, aber nicht in sources[]`); }

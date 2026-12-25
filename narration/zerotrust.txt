@@ -4,3 +4,4 @@ Der Guard hat zwei Teile. Ein Durchsetzungspunkt nimmt alle Anfragen entgegen. E
 Auf der anderen Seite steckt im Praxissystem oder in der App ein ZETA-Client. Er registriert sich bei jedem Guard, belegt den Zustand des Geräts und holt die Tokens.
 ZETA kommt in Ausbaustufen. Die erste für Einrichtungen läuft bereits, die ersten Dienste dahinter sind VSDM 2.0 und der PoPP-Dienst. Die zweite für Versicherte ist für 2027 eingeplant. ePA und E-Rezept erreicht man heute noch ohne ZETA.
 Für Gutachten heißt das: weniger Netzgrenzen, mehr Richtlinien, Geräteprüfung, Tokens und Protokolle.
+Die Anforderungen an den Guard zeigen, was das im Alltag heißt. Jeder Client registriert sich je Guard genau einmal und erneuert seine Schlüssel regelmäßig. Alles, was hereinkommt, wird vor der Nutzung geprüft. Und nach außen darf der Guard nur Verbindungen aufbauen, die auf einer Erlaubnisliste stehen.

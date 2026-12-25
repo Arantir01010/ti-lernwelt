@@ -4,3 +4,4 @@ Dazu kommen vier Rollen. Der Hersteller entwickelt das Produkt. Der Anbieter bie
 Nachgewiesen wird auf sechs Arten: durch eigene Tests des Herstellers, durch Tests der gematik, durch Erklärungen, durch ein Sicherheitsgutachten über die Prozesse, durch ein Produktgutachten oder Zertifikat über das Produkt selbst und durch eine Prozessprüfung der gematik.
 Wichtig ist das Wort vorgelagert. Ein Sicherheitsgutachten wird in einem eigenen Verfahren bestätigt, bevor es im Zulassungsverfahren als Nachweis dient.
 Und Vorsicht bei Wörtern mit zwei Bedeutungen: Bestätigung, Zertifikat, Stufe und Token meinen je nach Zusammenhang Verschiedenes.
+An den Anforderungen sieht man den Unterschied zwischen Produkt und Anbieter gut. Beim Produkt geht es um Funktionen, Schnittstellen und Kryptografie. Beim Anbieter geht es vor allem um den Betrieb: Störungen, Änderungen, Meldewege und Personal.

@@ -158,7 +158,10 @@ window.QUELLEN = (function () {
     return (PZ[sb] = [...m.values()].sort((a, b) => natural(a.id, b.id)));
   }
   // Kopf: Produkt, Steckbrief, Fassung, Fortschritt und Auswahl nach Stand; alle: ganzer Steckbrief, vor: nach Suche und Filtern
+  // Einstiegs-AFOs einer Zusammenfassung: [[AFO, Merksatz], …], auch vom Modul genutzt (js/app.js)
+  const einstiege = ids => ((ids || []).length ? `<ul class="afo-ein">${ids.map(([i, k]) => `<li><a href="#afo:${encodeURIComponent(i)}"><span>${esc(k)}</span><small class="mono">${esc(i)}</small>${ic('chevron')}</a></li>`).join('')}</ul>` : '');
   function produktKopf(ST, alle, vor) {
+    const zs = TI.zusammen[ST.p];
     const p = PR()[ST.p] || {}, E = k => (k && TI.ebenen[k]) || null, total = alle.length, L = lern();
     const typ = docTyp(ST.p), reg = (TI.register && TI.register.docs && TI.register.docs[ST.p]) || {};
     const knoten = p.knoten || reg.knoten, url = p.url || reg.url_latest;
@@ -172,6 +175,7 @@ window.QUELLEN = (function () {
       <p class="q-pk">Steckbrief <span class="mono">${esc(ST.p)}</span></p>
       <h2 id="qpT">${esc(p.produkt || ST.p)}</h2>
       ${fassung(p, typ) ? `<p class="q-pv">${esc(fassung(p, typ))}</p>` : ''}
+      ${zs && zs.text ? `<div class="q-zus"><p>${esc(zs.text)}</p>${einstiege(zs.ids)}</div>` : ''}
       <div class="q-fort"><p><b>${nf(sV)} von ${nf(total)} AFOs verstanden</b><span>${offen ? `${nf(sE)} sind erklärt, ${nf(offen)} noch nicht` : 'alle sind erklärt'}</span></p><div class="q-bar" aria-hidden="true"><i class="q-v" style="width:${pc(sV)}%"></i></div></div>
       <p class="q-pl">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Steckbrief im Original ${ic('external')}</a>` : ''}${knoten && E(knoten) ? `<a href="#karte:${esc(knoten)}">${esc(E(knoten).title)} in der Landkarte ${ic('chevron')}</a>` : ''}</p>
       ${neuer ? `<p class="q-aus q-warn">${ic('warn')}<span>Auf gemspec gibt es eine neuere ${esc(fassung(sd, typ))}. Die Liste unten stammt aus der älteren Fassung.</span></p>` : ''}
@@ -237,5 +241,5 @@ window.QUELLEN = (function () {
     return steckbriefListe(id, !occ);
   }
 
-  return { standHinweis, standTag, produktFilter, produktArg, produktZeilen, produktKopf, produktUebersicht, afoHinweis, pruefListe, originalLink, vorkommen, rang };
+  return { einstiege, standHinweis, standTag, produktFilter, produktArg, produktZeilen, produktKopf, produktUebersicht, afoHinweis, pruefListe, originalLink, vorkommen, rang };
 })();

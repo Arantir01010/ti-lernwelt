@@ -3,3 +3,4 @@ Die Lernwelt hat acht Stufen, gezählt von null bis sieben. In Stufe null bekomm
 In den letzten beiden Stufen wird es praktisch. In Stufe sechs verstehst du Zulassungsverfahren, lernst Gutachten zu bewerten und kennst die Technische Richtlinie TR-03161 des BSI. In Stufe sieben liest du die Roadmap der gematik und gehst den kompletten Weg einer ePA-App an den Markt.
 Achte auf die Markierungen. Hochgestellte Zahlen sind Quellen. Gestrichelt unterstrichene Aussagen sind nicht gegen eine Primärquelle geprüft. Und in den Kästen mit der Überschrift Prüfblick erfährst du, worauf man in einer Prüfung achtet.
 Wenn du die TI schon kennst, lies zuerst die Grundbegriffe der Zulassung und beginne dann mit Stufe sechs.
+Im AFO-Labor findest du zu jeder Anforderung der gematik einen Merksatz, eine Erklärung, den Grund und eine eigene Simulation. Du kannst nach Produkten vorgehen und abhaken, was du verstanden hast.
