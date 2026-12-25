@@ -22,7 +22,7 @@ AUSSPRACHE = [
     (r'Anmeldecodes', 'Anmelde-Kohds'), (r'Quellcode', 'Quell-Kohd'), (r'\bPUK\b', 'Puck'), (r'\bPIN\b', 'Pinn'), (r'\bISMS\b', 'I S M S'),
     (r'\bISO\b', 'I S O'), (r'\bIDP\b', 'I D P'), (r'\bIdP\b', 'I D P'), (r'\bIdPs\b', 'I D Pes'), (r'\bMAC\b', 'M A C'), (r'\bOCSP\b', 'O C S P'),
     (r'\bEUDI-Wallet\b', 'E U D I Wollet'), (r'Wallet', 'Wollet'), (r'Smartphone', 'Smartfohn'), (r'\bReleases\b', 'Relihses'),
-    (r'\bRelease\b', 'Relihs'), (r'Mailserver', 'Mail-Server'), (r'\bServern\b', 'Sörwern'), (r'Default Deny', 'Difolt Dinai'), (r'\bTR\b', 'T R'),
+    (r'\bRelease\b', 'Relihs'), (r'Mailserver', 'Mail-Server'), (r'\bServern\b', 'Sörwern'), (r'Default Deny', 'Difohlt Dinai'), (r'\bTR\b', 'T R'),
     (r'Sicherheitsupdates', 'Sicherheits-Apdehts'), (r'\bUpdates\b', 'Apdehts'), (r'\bOpenID\b', 'Ohpen Ei Di'), (r'\bOAuth\b', 'Oh Oth'),
     (r'\bBackend\b', 'Bäckend'), (r'Backlog', 'Bäcklog'), (r'\bPI\b', 'P I'), (r'\bFHIR\b', 'Feier'), (r'\bProxy\b', 'Proxi'), (r'\bOpen\b', 'Ohpen'),
     (r'CardLink', 'Kahrd-Link'), (r'eHealth', 'I-Hälth'), (r'\bChat\b', 'Tschätt'), (r'Authenticator', 'Authentikehter'), (r'\bAPI\b', 'A P I'),
@@ -72,7 +72,7 @@ def main():
         if alt.get(k) == neu[k] and os.path.exists(ziel):
             continue
         stimme = stimme or PiperVoice.load(sys.argv[1])
-        sprich(stimme, SynthesisConfig(length_scale=1.05), text, ziel)
+        sprich(stimme, SynthesisConfig(noise_scale=0.3,noise_w_scale=0.4,length_scale=1.12), text, ziel)
         print(k, flush=True)
     for k in alt.keys() - neu.keys():   # inzwischen aufgenommen oder entfallen
         datei = os.path.join(STIMME, k.replace(':', '-') + '.mp3')
