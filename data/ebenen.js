@@ -1273,7 +1273,7 @@ TI.ebene({
 TI.ebene({
  "node": "tig",
  "title": "TI-Gateway",
- "summary": "Das TI-Gateway ist ein zentraler Zugang zur TI, der den Konnektor vor Ort ersetzen kann. Ein Anbieter betreibt in seinem Rechenzentrum ein Zugangsmodul mit Nutzerportal und VPN-Zugang sowie Highspeed-Konnektoren (HSK), auf denen jeder Kunde eigene virtuelle Konnektor-Instanzen erhält. Die Einrichtung verbindet sich per VPN über das Internet, ihre Kartenterminals bleiben vor Ort, und das TI-Gateway ist über einen sicheren zentralen Zugangspunkt (SZZP) an die TI angebunden. Lokale Konnektorfunktionen wie der Schutz des Praxisnetzes, der Sichere Internet Service und der Zeitdienst entfallen und müssen anders gelöst werden.",
+ "summary": "Das TI-Gateway ist ein zentraler Zugang zur TI, der den Konnektor vor Ort ersetzen kann. Ein Anbieter betreibt in seinem Rechenzentrum ein Zugangsmodul mit Nutzerportal und VPN-Zugang sowie Highspeed-Konnektoren (HSK), auf denen jeder Kunde eigene virtuelle Konnektor-Instanzen erhält. Die Einrichtung verbindet sich per VPN über das Internet, ihre Kartenterminals bleiben vor Ort, und das TI-Gateway ist über einen sicheren zentralen Zugangspunkt (SZZP) an die TI angebunden. Lokale Konnektorfunktionen wie der Schutz des Praxisnetzes, der Sichere Internet Service und der Zeitdienst entfallen und müssen anders gelöst werden. Die Dienste des Konnektors und seiner Fachmodule bleiben nutzbar, dazu offene Fachdienste und WANDA. Nur VSDM im Offline- und im Standalone-Betrieb gibt es hier nicht.",
  "src": [
   "eb-f-ti-gateway-1-8-0",
   "eb-f-highspeed-konnektor-1-9-0"
@@ -4367,6 +4367,7 @@ TI.ebene({
   "diga-sgbv-33a",
   "sgbv-139e",
   "diga-digav-7",
+  "eb-f-epa-diga-anbindung-1-1-0",
   "diga-digav-6a",
   "eb-f-erp-diga-1-0-0",
   "diga-sgbv-374a",
@@ -4660,7 +4661,7 @@ TI.ebene({
  ],
  "open": [
   "Für den Teil Gerätedaten gibt es keine AFOs der gematik. Nicht geprüft: ob die Festlegungen zu HDDT eigene prüfbare Anforderungen enthalten.",
-  "Nicht geprüft: welche Form des TI-Zugangs ein DiGA-Hersteller für die ePA nutzt, etwa Konnektor oder TI-Gateway. Belegt ist die Anmeldung mit einer SMC-B über den IDP-Dienst (gemSST_CS_ePA_DiGA).",
+  "Der Zugang des Herstellers über einen eigenen Konnektor mit SMC-B steht in gemF_ePA_DiGA_Anbindung 1.1.0, einer Vorabveröffentlichung von 2022. Die aktuelle gemSST_CS_ePA_DiGA verlangt die Anmeldung mit einer SMC-B über den IDP-Dienst. Ob ein Hersteller stattdessen ein TI-Gateway nutzen kann, sagen beide nicht.",
   "Die Bezugsversion für die Anmeldung ist uneinheitlich: gemAnw_DiGA 2.1.0 verweist auf gemSpec_IDP_FD 2.1.0, die AFOs hier stammen aus Version 2.2.0. Vier Nummern haben dort eine neue Endung, sechs fehlen ganz. Die Liste steht im Modul „DiGA in der TI“."
  ]
 });

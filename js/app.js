@@ -107,7 +107,7 @@
     const R = TI.roadmap.meta || {}, prs = prList(), nAfo = TI.wissenAlle().length || Object.keys(TI.afos).length, nLab = TI.wissenAlle().filter(TI.wissenHat).length, nf = n => n.toLocaleString('de-DE');
     const map2d = TI3D.svg2d(), toKarte = /href="#karte:/.test(map2d);
     const tools = [
-      ['#karte', 'cube', 'Landkarte', `${TI3D.ZONES.length} Zonen, ${Object.keys(TI3D.N).length} Bausteine und ${Object.keys(TI3D.SCEN).length} animierte Abläufe. Fast jeder Baustein hat eine Innenansicht bis zu den AFOs.`],
+      ['#karte', 'cube', 'Landkarte', `${TI3D.ZONES.length} Zonen, ${Object.keys(TI3D.N).length} Bausteine und ${Object.keys(TI3D.SCEN).length} animierte Abläufe. Jeder Baustein hat eine Innenansicht bis zu den AFOs.`],
       ['#simulator', 'play', 'Ablauf-Simulator', `${Object.keys(TI.flows).length} Abläufe Schritt für Schritt: was in der App passiert und was zwischen den Diensten, mit den passenden AFOs.`],
       window.AFOSIM && ['#pruefstand', 'wrench', 'AFO-Prüfstand', `${prs.length ? plural(prs.length, 'Prüfstand', 'Prüfstände') + '. ' : ''}Stelle ein, was bei einem Produkt ankommt, und sieh, welche AFO entscheidet.`],
       ['#afo', 'list', 'AFO-Verzeichnis', `${nf(nAfo)} Anforderungen der gematik, nach Produkt, Thema oder Dokument geordnet. ${nLab ? (nLab === nAfo ? 'Jede' : nf(nLab)) + ' mit Erklärung und Simulation.' : ''}`],
